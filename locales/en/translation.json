@@ -1,0 +1,31 @@
+{
+  "_meta": { "name": "English", "dir": "ltr" },
+  "app": { "name": "Matgr" },
+  "preferences": { "language": "Language", "darkMode": "Dark mode", "lightMode": "Light mode" },
+  "common": { "chooseFile": "Choose file", "noFile": "No file chosen", "close": "Close", "retry": "Try again", "loading": "Loading…", "search": "Search" },
+  "state": { "errorTitle": "Something went wrong", "emptyTitle": "No data yet" },
+  "table": {
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {{page}} of {{total}}",
+    "results_zero": "No results",
+    "results_one": "1 result",
+    "results_other": "{{count}} results"
+  },
+  "showcase": {
+    "title": "Component showcase",
+    "form": "Form fields",
+    "storeName": "Store name",
+    "currency": "Currency",
+    "currencyEgp": "Egyptian pound",
+    "currencyUsd": "US dollar",
+    "logo": "Logo",
+    "required": "This field is required",
+    "save": "Save",
+    "saved": "Saved",
+    "table": "Data table",
+    "product": "Product",
+    "stock": "Stock",
+    "sample": "Sample product {{number}}"
+  }
+}

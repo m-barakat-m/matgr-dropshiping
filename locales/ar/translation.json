@@ -1,0 +1,34 @@
+{
+  "_meta": { "name": "العربية", "dir": "rtl" },
+  "app": { "name": "متجر" },
+  "preferences": { "language": "اللغة", "darkMode": "الوضع الداكن", "lightMode": "الوضع الفاتح" },
+  "common": { "chooseFile": "اختيار ملف", "noFile": "لم يُختر ملف", "close": "إغلاق", "retry": "إعادة المحاولة", "loading": "جارٍ التحميل…", "search": "بحث" },
+  "state": { "errorTitle": "حدث خطأ", "emptyTitle": "لا توجد بيانات" },
+  "table": {
+    "previous": "السابق",
+    "next": "التالي",
+    "page": "صفحة {{page}} من {{total}}",
+    "results_zero": "لا نتائج",
+    "results_one": "نتيجة واحدة",
+    "results_two": "نتيجتان",
+    "results_few": "{{count}} نتائج",
+    "results_many": "{{count}} نتيجة",
+    "results_other": "{{count}} نتيجة"
+  },
+  "showcase": {
+    "title": "معرض المكونات",
+    "form": "حقول الإدخال",
+    "storeName": "اسم المتجر",
+    "currency": "العملة",
+    "currencyEgp": "جنيه مصري",
+    "currencyUsd": "دولار أمريكي",
+    "logo": "الشعار",
+    "required": "هذا الحقل مطلوب",
+    "save": "حفظ",
+    "saved": "تم الحفظ",
+    "table": "جدول البيانات",
+    "product": "المنتج",
+    "stock": "المخزون",
+    "sample": "منتج تجريبي {{number}}"
+  }
+}
