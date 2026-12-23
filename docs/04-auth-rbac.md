@@ -1,0 +1,6 @@
+stores (id, merchant_id FK, name, subdomain UNIQUE, logo_url, settings JSONB, theme_id FK, language, currency, plan_type, is_paid, created_at, updated_at)
+products (id, store_id FK, name, slug, description, price, images JSONB, is_active, created_at, updated_at)
+product_variants (id, product_id FK, name, price, stock, attributes JSONB, created_at, updated_at)
+categories (id, store_id FK, name, parent_id FK, created_at, updated_at)
+store_customers (id, store_id FK, user_id FK, created_at, updated_at)
+customer_addresses (id, customer_id FK, country_id FK, governorate_id FK, city_id FK, address_line, created_at, updated_at)
