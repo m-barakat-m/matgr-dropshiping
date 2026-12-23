@@ -41,7 +41,7 @@ export function DashboardLayout({ storeName, children }: { storeName: string; ch
         <p className="mb-4 text-xl font-bold">{t("app.name")}</p>
         <Nav />
       </aside>
-      <div className="min-w-0 flex-1">
+      <main className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-3 p-4">
           <span className="lg:hidden">
             <Button variant="secondary" onClick={() => setOpen(true)}>
@@ -54,7 +54,7 @@ export function DashboardLayout({ storeName, children }: { storeName: string; ch
           </span>
         </div>
         {children}
-      </div>
+      </main>
       <Drawer open={open} title={t("app.name")} onClose={() => setOpen(false)}>
         <Nav />
       </Drawer>
