@@ -1,5 +1,5 @@
-import { Showcase } from "@/features/showcase/Showcase";
+import { redirect } from "next/navigation";
 
 export default function Page() {
-  return <Showcase />;
+  redirect("/login");
 }

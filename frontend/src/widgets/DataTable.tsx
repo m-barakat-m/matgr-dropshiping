@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useTable, type CellValue } from "@/hooks/useTable";
 import { Button } from "./Button";
@@ -11,6 +11,8 @@ export interface Column<Row> {
   key: string;
   header: string;
   value: (row: Row) => CellValue;
+  /** عرض مخصص، ويبقى value للبحث والترتيب */
+  render?: (row: Row) => ReactNode;
 }
 
 interface Props<Row> {
@@ -76,7 +78,7 @@ export function DataTable<Row>({ caption, columns, rows, rowKey, pageSize = 10 }
                 <tr key={rowKey(row)} className="border-t border-line">
                   {columns.map((column) => (
                     <td key={column.key} className="px-3 py-2">
-                      {column.value(row)}
+                      {column.render ? column.render(row) : column.value(row)}
                     </td>
                   ))}
                 </tr>

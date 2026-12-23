@@ -1,9 +1,32 @@
 {
-  "_meta": { "name": "English", "dir": "ltr" },
-  "app": { "name": "Matgr" },
-  "preferences": { "language": "Language", "darkMode": "Dark mode", "lightMode": "Light mode" },
-  "common": { "chooseFile": "Choose file", "noFile": "No file chosen", "close": "Close", "retry": "Try again", "loading": "Loading…", "search": "Search" },
-  "state": { "errorTitle": "Something went wrong", "emptyTitle": "No data yet" },
+  "_meta": {
+    "name": "English",
+    "dir": "ltr"
+  },
+  "app": {
+    "name": "Matgr"
+  },
+  "preferences": {
+    "language": "Language",
+    "darkMode": "Dark mode",
+    "lightMode": "Light mode"
+  },
+  "common": {
+    "chooseFile": "Choose file",
+    "noFile": "No file chosen",
+    "close": "Close",
+    "retry": "Try again",
+    "loading": "Loading…",
+    "search": "Search",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "remove": "Remove {{label}}",
+    "breadcrumbs": "Breadcrumb"
+  },
+  "state": {
+    "errorTitle": "Something went wrong",
+    "emptyTitle": "No data yet"
+  },
   "table": {
     "previous": "Previous",
     "next": "Next",
@@ -26,6 +49,75 @@
     "table": "Data table",
     "product": "Product",
     "stock": "Stock",
-    "sample": "Sample product {{number}}"
+    "sample": "Sample product {{number}}",
+    "overlays": "Dialogs and tags",
+    "delete": "Delete product",
+    "deleteMessage": "Delete this product?",
+    "deleted": "Deleted",
+    "tag": "Large size",
+    "helpTitle": "What are variants?",
+    "helpText": "Product options such as size and color."
+  },
+  "auth": {
+    "pitch": "Create your store and manage products and orders in one place.",
+    "google": "Continue with Google",
+    "notConnected": "Sign-in is not connected to the server yet",
+    "login": {
+      "title": "Log in",
+      "submit": "Log in",
+      "switch": "No account? Sign up"
+    },
+    "signup": {
+      "title": "Create account",
+      "submit": "Sign up",
+      "switch": "Have an account? Log in"
+    },
+    "fields": {
+      "name": "Name",
+      "email": "Email",
+      "password": "Password"
+    },
+    "errors": {
+      "required": "This field is required",
+      "email": "Invalid email address",
+      "password": "At least 8 characters"
+    }
+  },
+  "nav": {
+    "label": "Main menu",
+    "menu": "Menu",
+    "overview": "Overview",
+    "products": "Products",
+    "orders": "Orders",
+    "team": "Team",
+    "themes": "Themes",
+    "wallet": "Wallet",
+    "settings": "Settings"
+  },
+  "stats": {
+    "sales": "Sales",
+    "orders": "Orders",
+    "products": "Products",
+    "wallet": "Wallet balance",
+    "trend": "{{value}} vs previous period"
+  },
+  "dashboard": {
+    "sample": "Sample data",
+    "usage": "Orders used this month: {{used}} of {{total}}",
+    "week": "Week",
+    "month": "Month",
+    "recentOrders": "Recent orders"
+  },
+  "orders": {
+    "number": "Order",
+    "customer": "Customer",
+    "total": "Total",
+    "status": {
+      "label": "Status",
+      "pending": "Pending",
+      "shipped": "Shipped",
+      "delivered": "Delivered",
+      "cancelled": "Cancelled"
+    }
   }
 }
