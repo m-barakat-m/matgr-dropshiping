@@ -1,9 +1,32 @@
 {
-  "_meta": { "name": "العربية", "dir": "rtl" },
-  "app": { "name": "متجر" },
-  "preferences": { "language": "اللغة", "darkMode": "الوضع الداكن", "lightMode": "الوضع الفاتح" },
-  "common": { "chooseFile": "اختيار ملف", "noFile": "لم يُختر ملف", "close": "إغلاق", "retry": "إعادة المحاولة", "loading": "جارٍ التحميل…", "search": "بحث" },
-  "state": { "errorTitle": "حدث خطأ", "emptyTitle": "لا توجد بيانات" },
+  "_meta": {
+    "name": "العربية",
+    "dir": "rtl"
+  },
+  "app": {
+    "name": "متجر"
+  },
+  "preferences": {
+    "language": "اللغة",
+    "darkMode": "الوضع الداكن",
+    "lightMode": "الوضع الفاتح"
+  },
+  "common": {
+    "chooseFile": "اختيار ملف",
+    "noFile": "لم يُختر ملف",
+    "close": "إغلاق",
+    "retry": "إعادة المحاولة",
+    "loading": "جارٍ التحميل…",
+    "search": "بحث",
+    "cancel": "إلغاء",
+    "confirm": "تأكيد",
+    "remove": "إزالة {{label}}",
+    "breadcrumbs": "مسار التنقل"
+  },
+  "state": {
+    "errorTitle": "حدث خطأ",
+    "emptyTitle": "لا توجد بيانات"
+  },
   "table": {
     "previous": "السابق",
     "next": "التالي",
@@ -29,6 +52,75 @@
     "table": "جدول البيانات",
     "product": "المنتج",
     "stock": "المخزون",
-    "sample": "منتج تجريبي {{number}}"
+    "sample": "منتج تجريبي {{number}}",
+    "overlays": "النوافذ والوسوم",
+    "delete": "حذف المنتج",
+    "deleteMessage": "هل تريد حذف هذا المنتج؟",
+    "deleted": "تم الحذف",
+    "tag": "مقاس كبير",
+    "helpTitle": "ما هي الـ variants؟",
+    "helpText": "خيارات للمنتج مثل المقاس واللون."
+  },
+  "auth": {
+    "pitch": "أنشئ متجرك وأدر منتجاتك وطلباتك من مكان واحد.",
+    "google": "المتابعة باستخدام Google",
+    "notConnected": "الدخول غير مربوط بالخادم بعد",
+    "login": {
+      "title": "تسجيل الدخول",
+      "submit": "دخول",
+      "switch": "ليس لديك حساب؟ أنشئ حساباً"
+    },
+    "signup": {
+      "title": "إنشاء حساب",
+      "submit": "إنشاء الحساب",
+      "switch": "لديك حساب؟ سجّل الدخول"
+    },
+    "fields": {
+      "name": "الاسم",
+      "email": "البريد الإلكتروني",
+      "password": "كلمة المرور"
+    },
+    "errors": {
+      "required": "هذا الحقل مطلوب",
+      "email": "بريد إلكتروني غير صحيح",
+      "password": "8 أحرف على الأقل"
+    }
+  },
+  "nav": {
+    "label": "القائمة الرئيسية",
+    "menu": "القائمة",
+    "overview": "نظرة عامة",
+    "products": "المنتجات",
+    "orders": "الطلبات",
+    "team": "فريق العمل",
+    "themes": "القوالب",
+    "wallet": "المحفظة",
+    "settings": "الإعدادات"
+  },
+  "stats": {
+    "sales": "المبيعات",
+    "orders": "الطلبات",
+    "products": "المنتجات",
+    "wallet": "رصيد المحفظة",
+    "trend": "{{value}} عن الفترة السابقة"
+  },
+  "dashboard": {
+    "sample": "بيانات تجريبية",
+    "usage": "استهلاك الطلبات هذا الشهر: {{used}} من {{total}}",
+    "week": "أسبوع",
+    "month": "شهر",
+    "recentOrders": "أحدث الطلبات"
+  },
+  "orders": {
+    "number": "رقم الطلب",
+    "customer": "العميل",
+    "total": "الإجمالي",
+    "status": {
+      "label": "الحالة",
+      "pending": "قيد الانتظار",
+      "shipped": "تم الشحن",
+      "delivered": "تم التسليم",
+      "cancelled": "ملغي"
+    }
   }
 }

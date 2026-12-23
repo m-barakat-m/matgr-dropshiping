@@ -7,10 +7,19 @@
 | `Button` | `variant`: primary \| secondary، وخصائص `<button>` | `type="button"` افتراضياً |
 | `FormField` | `label`, `error?`, `as`: input \| select، `options` مع select | يربط رسالة الخطأ بالحقل |
 | `FileField` | `label`، وخصائص `<input type="file">` | نصوص مترجمة |
-| `DataTable` | `caption`, `columns[{key, header, value}]`, `rows`, `rowKey`, `pageSize?` | ترتيب وبحث وصفحات في المتصفح |
+| `DataTable` | `caption`, `columns[{key, header, value}]`, `rows`, `rowKey`، و `render?` لكل عمود, `pageSize?` | ترتيب وبحث وصفحات في المتصفح |
 | `ToastProvider` / `useToast` | `toast(message, "success" \| "danger")` | تُغلق يدوياً |
 | `EmptyState`, `LoadingState` | — | |
 | `ErrorState` | `onRetry` | |
+| `StatCard` | `label`, `value`, `trend?` | |
+| `Modal`, `Drawer` | `open`, `title`, `onClose`, `children` | مبنيان على `<dialog>` |
+| `ConfirmDialog` | `open`, `title`, `message`, `onConfirm`, `onClose` | |
+| `Tabs` | `label`, `items[{key, title, content}]` | أسهم لوحة المفاتيح تراعي RTL |
+| `Accordion` | `items[{key, title, content}]` | |
+| `Breadcrumbs` | `items[{label, href?}]` | |
+| `Avatar` | `name` | |
+| `Badge` | `tone`, `children` | |
+| `Tag` | `label`, `onRemove` | |
 | `Preferences` | `languages`, `initialMode` | مبدّل اللغة والوضع |
 
 ## مثال
@@ -20,5 +29,4 @@
 ```
 
 ## لم يُبن بعد
-StatCard, Modal, Drawer, ConfirmDialog, FilterBar, Tabs, Accordion, Breadcrumbs, Avatar, Badge, Tag.
-`Pagination` و `SearchBar` جزء من `DataTable` حالياً.
+`FilterBar` (ينتظر معاملات الفلترة في العقود). `Pagination` و `SearchBar` جزء من `DataTable`.
