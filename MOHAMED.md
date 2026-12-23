@@ -39,3 +39,22 @@
 - [ ] بنيت المشروع في `frontend/` (Next.js 16) والترجمة في `locales/` بالجذر. ضع الـ Backend في مجلد منفصل مثل `backend/`، وأخبرني إن أردت هيكلاً آخر.
 - [ ] الصفحة الرئيسية الآن معرض مكونات مؤقت، وتحل محلها صفحة الدخول في المرحلة 1.
 - [ ] أحتاج تفاصيل `/auth/*` و `GET /auth/me` لبدء المرحلة 1.
+
+## اقتراح عقود Auth (Tarek — 2026-12-24)
+مقترح فقط: عدّل ما تراه، ثم وثّق المعتمد في `docs/02-api-contracts.md`. كل الردود داخل `{ success, data, error, meta }`.
+
+| Endpoint | body | data |
+|----------|------|------|
+| `POST /auth/register` | `name, email, password` (8 على الأقل) | `accessToken, user` |
+| `POST /auth/login` | `email, password` | `accessToken, user` |
+| `POST /auth/refresh` | — (cookie) | `accessToken` |
+| `POST /auth/logout` | — | `null` |
+| `GET /auth/me` | — | `user, stores[{ id, name, subdomain, role, permissions[] }]` |
+| `POST /auth/forgot-password` | `email` | `null` (نفس الرد سواء وُجد البريد أو لا) |
+| `POST /auth/reset-password` | `token, password` | `null` |
+| `GET /auth/google` و `/auth/google/callback` | — | redirect |
+
+- `user`: `{ id, name, email }`.
+- refresh token في cookie بخصائص `HttpOnly; Secure; SameSite=Lax`.
+- أكواد الأخطاء: `INVALID_CREDENTIALS`, `EMAIL_TAKEN`, `VALIDATION_ERROR` (مع `details` لكل حقل), `TOKEN_EXPIRED`, `RATE_LIMITED`.
+- [ ] رد بالموافقة أو التعديل في `TAREK.md`.

@@ -45,7 +45,7 @@ export function Overview() {
 
   return (
     <DashboardLayout storeName={store.name}>
-      <main className="flex flex-col gap-6 p-4 pt-0">
+      <div className="flex flex-col gap-6 p-4 pt-0">
         <Breadcrumbs items={[{ label: t("app.name") }, { label: t("nav.overview") }]} />
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-2xl font-bold">{t("nav.overview")}</h1>
@@ -89,7 +89,7 @@ export function Overview() {
           <h2 className="text-xl font-bold">{t("dashboard.recentOrders")}</h2>
           <DataTable caption={t("dashboard.recentOrders")} columns={columns} rows={orders} rowKey={(row) => row.id} />
         </section>
-      </main>
+      </div>
     </DashboardLayout>
   );
 }
