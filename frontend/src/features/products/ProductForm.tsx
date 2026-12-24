@@ -11,12 +11,14 @@ import { FormField } from "@/widgets/FormField";
 import type { Language } from "@/widgets/Preferences";
 import { useToast } from "@/widgets/Toast";
 import { categories } from "./sample";
-import { buildVariants, type ProductOption } from "./variants";
+import { buildVariants, parseValues, resolvePrice, valueKey, type ProductOption } from "./variants";
 
 const card = "flex flex-col gap-3 rounded-lg border border-line p-4";
 
+const priceProps = { type: "number", min: "0", step: "0.01", inputMode: "decimal" } as const;
+
 export function ProductForm({ languages, defaultLanguage }: { languages: Language[]; defaultLanguage: string }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const toast = useToast();
   const [names, setNames] = useState<Record<string, string>>({});
   const [submitted, setSubmitted] = useState(false);
@@ -24,7 +26,11 @@ export function ProductForm({ languages, defaultLanguage }: { languages: Languag
     { name: "", values: "" },
     { name: "", values: "" },
   ]);
+  const [base, setBase] = useState("");
+  const [byValue, setByValue] = useState<Record<string, string>>({});
+  const [byVariant, setByVariant] = useState<Record<string, string>>({});
   const variants = buildVariants(options);
+  const money = new Intl.NumberFormat(`${i18n.language}-u-nu-latn`, { style: "currency", currency: store.currency });
   const missingName = !names[defaultLanguage]?.trim();
 
   function setOption(index: number, patch: Partial<ProductOption>) {
@@ -69,36 +75,69 @@ export function ProductForm({ languages, defaultLanguage }: { languages: Languag
         </section>
 
         <section className={`${card} sm:grid sm:grid-cols-2`}>
-          <FormField type="number" min="0" step="0.01" inputMode="decimal" label={t("products.price")} />
-          <FormField type="number" min="0" step="1" inputMode="numeric" label={t("products.stock")} />
+          <FormField {...priceProps} label={t("products.basePrice")} value={base} onChange={(event) => setBase(event.target.value)} />
+          {/* مع وجود variants يكون المخزون لكل منها */}
+          {variants.length === 0 && <FormField type="number" min="0" step="1" inputMode="numeric" label={t("products.stock")} />}
         </section>
 
         <section className={card}>
           <h2 className="text-xl font-bold">{t("products.variants")}</h2>
           {options.map((option, index) => (
-            <div key={index} className="grid gap-3 sm:grid-cols-2">
-              <FormField
-                label={t("products.optionName", { number: index + 1 })}
-                value={option.name}
-                onChange={(event) => setOption(index, { name: event.target.value })}
-              />
-              <FormField
-                label={t("products.optionValues", { number: index + 1 })}
-                value={option.values}
-                onChange={(event) => setOption(index, { values: event.target.value })}
-              />
+            <div key={index} className="flex flex-col gap-3 border-b border-line pb-3">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <FormField
+                  label={t("products.optionName", { number: index + 1 })}
+                  value={option.name}
+                  onChange={(event) => setOption(index, { name: event.target.value })}
+                />
+                <FormField
+                  label={t("products.optionValues", { number: index + 1 })}
+                  value={option.values}
+                  onChange={(event) => setOption(index, { values: event.target.value })}
+                />
+              </div>
+              <div className="grid gap-3 sm:grid-cols-4">
+                {parseValues(option.values).map((value) => {
+                  const key = valueKey(index, value);
+                  return (
+                    <FormField
+                      key={key}
+                      {...priceProps}
+                      label={t("products.valuePrice", { value })}
+                      value={byValue[key] ?? ""}
+                      onChange={(event) => setByValue((current) => ({ ...current, [key]: event.target.value }))}
+                    />
+                  );
+                })}
+              </div>
             </div>
           ))}
           {variants.length > 0 && (
-            <ul className="flex flex-col gap-3">
-              {variants.map((variant) => (
-                <li key={variant} className="grid items-end gap-3 border-t border-line pt-3 sm:grid-cols-3">
-                  <span className="font-bold">{variant}</span>
-                  <FormField type="number" min="0" step="0.01" label={t("products.variantPrice", { variant })} />
-                  <FormField type="number" min="0" step="1" label={t("products.variantStock", { variant })} />
-                </li>
-              ))}
-            </ul>
+            <>
+              <p className="text-sm text-muted">{t("products.priceHelp")}</p>
+              <ul className="flex flex-col gap-3">
+                {variants.map((variant) => {
+                  const price = resolvePrice(variant, { base, byValue, byVariant });
+                  return (
+                    <li key={variant.label} className="grid items-end gap-3 border-t border-line pt-3 sm:grid-cols-3">
+                      <div>
+                        <p className="font-bold">{variant.label}</p>
+                        <p className="text-sm text-muted">
+                          {price === undefined ? t("products.noPrice") : t("products.finalPrice", { price: money.format(price) })}
+                        </p>
+                      </div>
+                      <FormField
+                        {...priceProps}
+                        label={t("products.variantPrice", { variant: variant.label })}
+                        value={byVariant[variant.label] ?? ""}
+                        onChange={(event) => setByVariant((current) => ({ ...current, [variant.label]: event.target.value }))}
+                      />
+                      <FormField type="number" min="0" step="1" label={t("products.variantStock", { variant: variant.label })} />
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
           )}
         </section>
 
