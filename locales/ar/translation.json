@@ -122,5 +122,41 @@
       "delivered": "تم التسليم",
       "cancelled": "ملغي"
     }
+  },
+  "products": {
+    "name": "المنتج",
+    "category": "التصنيف",
+    "price": "السعر",
+    "stock": "المخزون",
+    "add": "إضافة منتج",
+    "images": "صور المنتج",
+    "variants": "الخيارات (مقاس، لون…)",
+    "optionName": "اسم الخيار {{number}}",
+    "optionValues": "قيم الخيار {{number}} مفصولة بفاصلة",
+    "variantPrice": "سعر {{variant}}",
+    "variantStock": "مخزون {{variant}}",
+    "nameRequired": "اسم المنتج ({{language}})",
+    "nameOptional": "اسم المنتج ({{language}}) - اختياري",
+    "notConnected": "الحفظ غير مربوط بالخادم بعد",
+    "categories": {
+      "clothes": "ملابس",
+      "shoes": "أحذية",
+      "accessories": "إكسسوارات"
+    },
+    "stockState": {
+      "out": "نفد المخزون",
+      "low_one": "متبقي قطعة واحدة",
+      "low_two": "متبقي قطعتان",
+      "low_few": "متبقي {{count}} قطع",
+      "low_many": "متبقي {{count}} قطعة",
+      "low_other": "متبقي {{count}} قطعة",
+      "low_zero": "متبقي {{count}}",
+      "in_one": "متوفر: قطعة واحدة",
+      "in_two": "متوفر: قطعتان",
+      "in_few": "متوفر: {{count}} قطع",
+      "in_many": "متوفر: {{count}} قطعة",
+      "in_other": "متوفر: {{count}} قطعة",
+      "in_zero": "متوفر: {{count}}"
+    }
   }
 }

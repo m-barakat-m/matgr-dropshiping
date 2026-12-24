@@ -119,5 +119,33 @@
       "delivered": "Delivered",
       "cancelled": "Cancelled"
     }
+  },
+  "products": {
+    "name": "Product",
+    "category": "Category",
+    "price": "Price",
+    "stock": "Stock",
+    "add": "Add product",
+    "images": "Product images",
+    "variants": "Variants (size, color…)",
+    "optionName": "Option {{number}} name",
+    "optionValues": "Option {{number}} values, comma separated",
+    "variantPrice": "Price for {{variant}}",
+    "variantStock": "Stock for {{variant}}",
+    "nameRequired": "Product name ({{language}})",
+    "nameOptional": "Product name ({{language}}) - optional",
+    "notConnected": "Saving is not connected to the server yet",
+    "categories": {
+      "clothes": "Clothes",
+      "shoes": "Shoes",
+      "accessories": "Accessories"
+    },
+    "stockState": {
+      "out": "Out of stock",
+      "low_one": "Only {{count}} left",
+      "low_other": "Only {{count}} left",
+      "in_one": "{{count}} in stock",
+      "in_other": "{{count}} in stock"
+    }
   }
 }
