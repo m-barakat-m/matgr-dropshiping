@@ -7,6 +7,9 @@
 | `dashboard-ar.png` / `dashboard-ar-dark.png` | لوحة التاجر، فاتح وداكن |
 | `dashboard-mobile-ar.png` / `menu-mobile-ar.png` | الموبايل والقائمة |
 | `widgets-ar.png` | معرض المكونات |
+| `store-new-ar.png` | إنشاء متجر |
+| `wallet-ar.png` / `wallet-mobile-ar.png` | المحفظة |
+| `product-price-required-ar.png` | إلزام سعر المنتج |
 | `products-ar.png` | قائمة المنتجات |
 | `product-new-ar.png` / `product-new-mobile-ar.png` | إضافة منتج |
 

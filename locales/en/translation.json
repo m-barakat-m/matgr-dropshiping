@@ -169,11 +169,12 @@
       "in_one": "{{count}} in stock",
       "in_other": "{{count}} in stock"
     },
-    "basePrice": "Default price",
+    "basePrice": "Product price",
     "valuePrice": "Special price for {{value}} (optional)",
-    "priceHelp": "Leave a special price empty to use the default. A combination price beats a size or color price; if two apply, the higher one is used.",
+    "priceHelp": "Property prices are optional; without one the product price applies. A combination price beats a size or color price; if two apply, the higher one is used.",
     "finalPrice": "Applied price: {{price}}",
-    "noPrice": "No price set"
+    "noPrice": "No price set",
+    "priceRequired": "Enter the product price (above zero)"
   },
   "roles": {
     "owner": "Owner",
@@ -207,5 +208,40 @@
     "OAUTH_FAILED": "Google sign-in failed",
     "NETWORK": "Cannot reach the server",
     "UNKNOWN": "Something unexpected happened"
+  },
+  "stores": {
+    "create": "Create store",
+    "name": "Store name",
+    "subdomain": "Store address (subdomain)",
+    "defaultLanguage": "Default store language",
+    "notConnected": "Store creation is not connected to the server yet",
+    "subdomainErrors": {
+      "format": "3 to 63 characters: a-z, 0-9 and -, not starting or ending with -",
+      "reserved": "This address is reserved"
+    }
+  },
+  "wallet": {
+    "available": "Available credit",
+    "limit": "Credit limit",
+    "negative": "Your balance is negative. Top up before reaching the limit.",
+    "topup": "Request a top-up",
+    "method": "Transfer method",
+    "methods": {
+      "vodafone_cash": "Vodafone Cash",
+      "instapay": "InstaPay"
+    },
+    "amount": "Amount",
+    "invalidAmount": "Enter an amount above zero",
+    "senderName": "Sender name",
+    "senderPhone": "Sender phone",
+    "receipt": "Receipt image",
+    "send": "Send request",
+    "requests": "Top-up requests",
+    "status": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "notConnected": "Sending is not connected to the server yet"
   }
 }
