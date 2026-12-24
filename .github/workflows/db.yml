@@ -1,0 +1,29 @@
+name: database
+on:
+  pull_request:
+    paths: ['db/**', 'scripts/seed/**', '.github/workflows/db.yml']
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: postgres, POSTGRES_DB: matgr }
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/matgr?sslmode=disable
+    steps:
+      - uses: actions/checkout@v4
+      - name: up, rollback all, up again
+        run: |
+          dbm() { docker run --rm --network host -v "$PWD/db:/db" -e DATABASE_URL ghcr.io/amacneil/dbmate:2 --no-dump-schema "$@"; }
+          dbm up
+          dbm rollback && dbm rollback && dbm rollback
+          dbm up
+      - name: seed twice (idempotency)
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/seed/001_rbac.sql
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/seed/001_rbac.sql
+      - name: RLS tests
+        run: psql "$DATABASE_URL" -f db/tests/rls_test.sql
