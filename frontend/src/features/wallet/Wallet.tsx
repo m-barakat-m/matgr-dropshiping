@@ -1,0 +1,77 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { useTranslation } from "react-i18next";
+import { DashboardLayout } from "@/features/dashboard/DashboardLayout";
+import { store } from "@/features/dashboard/sample";
+import { Badge, type BadgeTone } from "@/widgets/Badge";
+import { Breadcrumbs } from "@/widgets/Breadcrumbs";
+import { Button } from "@/widgets/Button";
+import { DataTable, type Column } from "@/widgets/DataTable";
+import { FileField } from "@/widgets/FileField";
+import { FormField } from "@/widgets/FormField";
+import { StatCard } from "@/widgets/StatCard";
+import { useToast } from "@/widgets/Toast";
+import { topups, wallet } from "./sample";
+
+type Topup = (typeof topups)[number];
+const tones: Record<Topup["status"], BadgeTone> = { pending: "warning", approved: "success", rejected: "danger" };
+
+export function Wallet() {
+  const { t, i18n } = useTranslation();
+  const toast = useToast();
+  const [amount, setAmount] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+  const invalid = !(Number(amount) > 0);
+  const money = new Intl.NumberFormat(`${i18n.language}-u-nu-latn`, { style: "currency", currency: store.currency });
+  const columns: Column<Topup>[] = [
+    { key: "method", header: t("wallet.method"), value: (row) => t(`wallet.methods.${row.method}`) },
+    { key: "amount", header: t("wallet.amount"), value: (row) => row.amount, render: (row) => money.format(row.amount) },
+    {
+      key: "status",
+      header: t("orders.status.label"),
+      value: (row) => t(`wallet.status.${row.status}`),
+      render: (row) => <Badge tone={tones[row.status]}>{t(`wallet.status.${row.status}`)}</Badge>,
+    },
+  ];
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    setSubmitted(true);
+    if (!invalid) toast(t("wallet.notConnected"), "danger");
+  }
+
+  return (
+    <DashboardLayout storeName={store.name} requires="wallet:read">
+      <div className="flex flex-col gap-6 p-4 pt-0">
+        <Breadcrumbs items={[{ label: t("nav.overview"), href: "/dashboard" }, { label: t("nav.wallet") }]} />
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="text-2xl font-bold">{t("nav.wallet")}</h1>
+          <Badge tone="warning">{t("dashboard.sample")}</Badge>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <StatCard label={t("stats.wallet")} value={money.format(wallet.balance)} />
+          <StatCard label={t("wallet.available")} value={money.format(wallet.availableCredit)} />
+          <StatCard label={t("wallet.limit")} value={money.format(wallet.creditLimit)} />
+        </div>
+        {wallet.balance < 0 && <p className="text-warning">{t("wallet.negative")}</p>}
+
+        <form noValidate onSubmit={submit} className="flex max-w-xl flex-col gap-3 rounded-lg border border-line p-4">
+          <h2 className="text-xl font-bold">{t("wallet.topup")}</h2>
+          <FormField as="select" label={t("wallet.method")} options={(["vodafone_cash", "instapay"] as const).map((value) => ({ value, label: t(`wallet.methods.${value}`) }))} />
+          <FormField type="number" min="1" inputMode="decimal" required label={t("wallet.amount")} value={amount}
+            onChange={(event) => setAmount(event.target.value)} error={submitted && invalid ? t("wallet.invalidAmount") : undefined} />
+          <FormField label={t("wallet.senderName")} />
+          <FormField type="tel" dir="ltr" label={t("wallet.senderPhone")} />
+          <FileField label={t("wallet.receipt")} accept="image/*" />
+          <Button type="submit">{t("wallet.send")}</Button>
+        </form>
+
+        <section className="flex flex-col gap-3">
+          <h2 className="text-xl font-bold">{t("wallet.requests")}</h2>
+          <DataTable caption={t("wallet.requests")} columns={columns} rows={[...topups]} rowKey={(row) => row.id} />
+        </section>
+      </div>
+    </DashboardLayout>
+  );
+}

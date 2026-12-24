@@ -80,7 +80,29 @@
     "errors": {
       "required": "This field is required",
       "email": "Invalid email address",
-      "password": "At least 8 characters"
+      "password": "8 to 128 characters"
+    },
+    "logout": "Log out",
+    "checkEmail": {
+      "title": "Check your email",
+      "message": "We sent a confirmation link to {{email}}"
+    },
+    "verify": {
+      "title": "Verify your email",
+      "submit": "Verify",
+      "success": "Email verified, you can log in"
+    },
+    "forgot": {
+      "link": "Forgot password?",
+      "title": "Reset your password",
+      "submit": "Send link",
+      "success": "If the email is registered you will get a reset link"
+    },
+    "reset": {
+      "title": "New password",
+      "newPassword": "New password",
+      "submit": "Save",
+      "success": "Password changed"
     }
   },
   "nav": {
@@ -92,7 +114,8 @@
     "team": "Team",
     "themes": "Themes",
     "wallet": "Wallet",
-    "settings": "Settings"
+    "settings": "Settings",
+    "roles": "Roles & permissions"
   },
   "stats": {
     "sales": "Sales",
@@ -117,8 +140,17 @@
       "pending": "Pending",
       "shipped": "Shipped",
       "delivered": "Delivered",
-      "cancelled": "Cancelled"
-    }
+      "cancelled": "Cancelled",
+      "confirmed": "Confirmed",
+      "returned": "Returned"
+    },
+    "date": "Date",
+    "all": "All statuses",
+    "from": "From date",
+    "to": "To date",
+    "locked": "Locked",
+    "lockedHelp_one": "1 locked order: customer details are hidden until you top up the wallet",
+    "lockedHelp_other": "{{count}} locked orders: customer details are hidden until you top up the wallet"
   },
   "products": {
     "name": "Product",
@@ -147,10 +179,191 @@
       "in_one": "{{count}} in stock",
       "in_other": "{{count}} in stock"
     },
-    "basePrice": "Default price",
+    "basePrice": "Product price",
     "valuePrice": "Special price for {{value}} (optional)",
-    "priceHelp": "Leave a special price empty to use the default. A combination price beats a size or color price; if two apply, the higher one is used.",
+    "priceHelp": "Property prices are optional; without one the product price applies. A combination price beats a size or color price; if two apply, the higher one is used.",
     "finalPrice": "Applied price: {{price}}",
-    "noPrice": "No price set"
+    "noPrice": "No price set",
+    "priceRequired": "Enter the product price (above zero)"
+  },
+  "roles": {
+    "owner": "Owner",
+    "general_manager": "General manager",
+    "general_supervisor": "General supervisor",
+    "supervision_manager": "Supervision manager",
+    "supervisor": "Supervisor",
+    "accounts_manager": "Accounts manager",
+    "accountant": "Accountant",
+    "warehouse_manager": "Warehouse manager",
+    "warehouse_staff": "Warehouse staff",
+    "products_manager": "Products manager",
+    "products_officer": "Products officer",
+    "data_analyst": "Data analyst",
+    "moderator": "Moderator",
+    "media_buyer": "Media buyer",
+    "viewer": "Viewer"
+  },
+  "errors": {
+    "EMAIL_TAKEN": "Email is already registered",
+    "INVALID_CREDENTIALS": "Wrong email or password",
+    "EMAIL_NOT_VERIFIED": "Verify your email first",
+    "TOKEN_INVALID_OR_EXPIRED": "The link is invalid or has expired",
+    "TOKEN_EXPIRED": "Session expired, log in again",
+    "REFRESH_REUSED": "Session expired, log in again",
+    "CSRF_INVALID": "Request check failed, reload the page",
+    "UNAUTHENTICATED": "Log in first",
+    "FORBIDDEN": "You do not have permission",
+    "VALIDATION_ERROR": "Check the entered data",
+    "RATE_LIMITED": "Too many attempts, wait a moment",
+    "OAUTH_FAILED": "Google sign-in failed",
+    "NETWORK": "Cannot reach the server",
+    "UNKNOWN": "Something unexpected happened"
+  },
+  "stores": {
+    "create": "Create store",
+    "name": "Store name",
+    "subdomain": "Store address (subdomain)",
+    "defaultLanguage": "Default store language",
+    "notConnected": "Store creation is not connected to the server yet",
+    "subdomainErrors": {
+      "format": "3 to 63 characters: a-z, 0-9 and -, not starting or ending with -",
+      "reserved": "This address is reserved"
+    }
+  },
+  "wallet": {
+    "available": "Available credit",
+    "limit": "Credit limit",
+    "negative": "Your balance is negative. Top up before reaching the limit.",
+    "topup": "Request a top-up",
+    "method": "Transfer method",
+    "methods": {
+      "vodafone_cash": "Vodafone Cash",
+      "instapay": "InstaPay"
+    },
+    "amount": "Amount",
+    "invalidAmount": "Enter an amount above zero",
+    "senderName": "Sender name",
+    "senderPhone": "Sender phone",
+    "receipt": "Receipt image",
+    "send": "Send request",
+    "requests": "Top-up requests",
+    "status": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "notConnected": "Sending is not connected to the server yet"
+  },
+  "team": {
+    "member": "Member",
+    "members": "Members",
+    "roles": "Roles",
+    "actions": "Actions",
+    "editRoles": "Edit roles",
+    "removeMessage": "Remove {{name}} from the store?",
+    "revokeMessage": "Revoke the invitation ({{email}})?",
+    "revoke": "Revoke",
+    "byLink": "Link invitation",
+    "expires": "Expires",
+    "invite": "Invite a member",
+    "inviteHelp": "An invitation works once and expires after 7 days. Without an email you get a link to share yourself.",
+    "emailOptional": "Email (optional)",
+    "rolesRequired": "Choose at least one role",
+    "send": "Create invitation",
+    "pending": "Pending invitations",
+    "save": "Save",
+    "notConnected": "Team is not connected to the server yet",
+    "remove": "Remove"
+  },
+  "permissions": {
+    "settings_read": "View settings",
+    "settings_update": "Edit settings",
+    "store_delete": "Delete the store",
+    "staff_read": "View team and roles",
+    "staff_invite": "Invite members",
+    "staff_update": "Change member roles",
+    "staff_remove": "Remove members",
+    "roles_manage": "Manage custom roles",
+    "audit_read": "View audit log",
+    "products_read": "View products",
+    "products_create": "Add products",
+    "products_update": "Edit products",
+    "products_delete": "Delete products",
+    "categories_read": "View categories",
+    "categories_create": "Add categories",
+    "categories_update": "Edit categories",
+    "categories_delete": "Delete categories",
+    "inventory_read": "View inventory",
+    "inventory_adjust": "Adjust inventory",
+    "orders_read": "View orders",
+    "orders_create": "Create orders",
+    "orders_update": "Edit orders",
+    "orders_update_status": "Change order status",
+    "orders_cancel": "Cancel orders",
+    "orders_refund": "Refund orders",
+    "customers_read": "View customers",
+    "customers_export": "Export customers",
+    "invoices_print": "Print invoices",
+    "wallet_read": "View wallet",
+    "wallet_topup_request": "Request wallet top-up",
+    "gateways_read": "View payment gateways",
+    "gateways_manage": "Manage payment gateways",
+    "stats_read": "View statistics",
+    "stats_export": "Export statistics",
+    "marketing_manage": "Manage marketing",
+    "themes_read": "View themes",
+    "themes_customize": "Customize themes"
+  },
+  "permissionGroups": {
+    "settings": "Settings",
+    "store": "Store",
+    "staff": "Team",
+    "roles": "Roles",
+    "audit": "Audit log",
+    "products": "Products",
+    "categories": "Categories",
+    "inventory": "Inventory",
+    "orders": "Orders",
+    "customers": "Customers",
+    "invoices": "Invoices",
+    "wallet": "Wallet",
+    "gateways": "Payment gateways",
+    "stats": "Statistics",
+    "marketing": "Marketing",
+    "themes": "Themes"
+  },
+  "rolesPage": {
+    "role": "Role",
+    "system": "Built-in role",
+    "custom": "Custom role",
+    "count_one": "1 permission",
+    "count_other": "{{count}} permissions",
+    "create": "New role",
+    "edit": "Edit role",
+    "delete": "Delete role",
+    "deleteMessage": "Delete the role {{name}}?",
+    "name": "Role name",
+    "copyFrom": "Start from a role",
+    "choose": "Choose a role",
+    "permissionRequired": "Choose at least one permission",
+    "single": "Role permissions",
+    "compare": "Compare roles",
+    "permission": "Permission",
+    "allowed": "Allowed",
+    "denied": "Not allowed",
+    "help": "Built-in roles are fixed. To change one, create a new role that starts from it and edit it.",
+    "notConnected": "Roles are not connected to the server yet"
+  },
+  "reliability": {
+    "title": "Customer record",
+    "level": {
+      "new": "New customer",
+      "good": "Reliable",
+      "medium": "Average",
+      "risk": "High risk"
+    },
+    "confirmed": "Confirmed {{done}} of {{total}}",
+    "received": "Received {{done}} of {{total}}",
+    "help": "The customer record comes from their previous orders in your store only."
   }
 }

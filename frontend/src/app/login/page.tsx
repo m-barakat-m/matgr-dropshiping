@@ -3,6 +3,7 @@ import { AuthScreen } from "@/features/auth/AuthScreen";
 
 export const generateMetadata = () => pageMetadata("auth.login.title");
 
-export default function Page() {
-  return <AuthScreen mode="login" />;
+export default async function Page({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  const { error } = await searchParams;
+  return <AuthScreen mode="login" oauthError={error} />;
 }

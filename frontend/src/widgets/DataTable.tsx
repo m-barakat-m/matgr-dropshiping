@@ -87,7 +87,7 @@ export function DataTable<Row>({ caption, columns, rows, rowKey, pageSize = 10 }
           </table>
         </div>
       )}
-      <nav className="flex items-center justify-between gap-2">
+      <nav aria-label={caption} className="flex items-center justify-between gap-2">
         <Button variant="secondary" disabled={table.page === 1} onClick={() => table.setPage(table.page - 1)}>
           {t("table.previous")}
         </Button>
