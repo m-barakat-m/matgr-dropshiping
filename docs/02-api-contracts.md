@@ -69,7 +69,7 @@
 
 ### تسعير المتغيرات (المرحلة 2)
 - body الإنشاء والتعديل: `basePrice`، و`options: [{ name, values: [{ value, price? }] }]`، و`variants: [{ values[], price?, stock }]`.
-- السعر: سعر التوليفة، ثم أعلى سعر خاص بين قيمها (ينتظر تأكيد صاحب المشروع)، ثم `basePrice`.
+- السعر: سعر التوليفة، ثم أعلى سعر خاص بين قيمها (ينتظر تأكيد صاحب المشروع)، ثم `basePrice`. أي خاصية بلا سعر تأخذ `basePrice`.
 - الطلب يرسل `variantId` و`quantity` فقط، والخادم يحسب السعر.
 
 ### GET /stores/:storeId/products
