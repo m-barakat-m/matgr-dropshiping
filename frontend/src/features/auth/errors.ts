@@ -1,0 +1,23 @@
+import { ApiError } from "@/lib/api";
+
+const known = [
+  "EMAIL_TAKEN",
+  "INVALID_CREDENTIALS",
+  "EMAIL_NOT_VERIFIED",
+  "TOKEN_INVALID_OR_EXPIRED",
+  "TOKEN_EXPIRED",
+  "REFRESH_REUSED",
+  "CSRF_INVALID",
+  "UNAUTHENTICATED",
+  "FORBIDDEN",
+  "VALIDATION_ERROR",
+  "RATE_LIMITED",
+  "OAUTH_FAILED",
+  "NETWORK",
+];
+
+/** مفتاح الترجمة لكود الخطأ القادم من الخادم */
+export function errorKey(error: unknown): string {
+  const code = error instanceof ApiError ? error.code : String(error);
+  return `errors.${known.includes(code) ? code : "UNKNOWN"}`;
+}

@@ -83,7 +83,29 @@
     "errors": {
       "required": "هذا الحقل مطلوب",
       "email": "بريد إلكتروني غير صحيح",
-      "password": "8 أحرف على الأقل"
+      "password": "من 8 إلى 128 حرفاً"
+    },
+    "logout": "تسجيل الخروج",
+    "checkEmail": {
+      "title": "تأكيد البريد",
+      "message": "أرسلنا رابط التأكيد إلى {{email}}"
+    },
+    "verify": {
+      "title": "تأكيد البريد الإلكتروني",
+      "submit": "تأكيد",
+      "success": "تم تأكيد بريدك، يمكنك الدخول"
+    },
+    "forgot": {
+      "link": "نسيت كلمة المرور؟",
+      "title": "استعادة كلمة المرور",
+      "submit": "إرسال الرابط",
+      "success": "إذا كان البريد مسجلاً فسيصلك رابط الاستعادة"
+    },
+    "reset": {
+      "title": "كلمة مرور جديدة",
+      "newPassword": "كلمة المرور الجديدة",
+      "submit": "حفظ",
+      "success": "تم تغيير كلمة المرور"
     }
   },
   "nav": {
@@ -163,5 +185,38 @@
     "priceHelp": "اترك السعر الخاص فارغاً لاعتماد السعر الافتراضي. سعر التوليفة يتقدم على سعر المقاس أو اللون، وعند اجتماع سعرين يُعتمد الأعلى.",
     "finalPrice": "السعر المعتمد: {{price}}",
     "noPrice": "لم يُحدد سعر"
+  },
+  "roles": {
+    "owner": "المالك",
+    "general_manager": "مدير عام",
+    "general_supervisor": "مشرف عام",
+    "supervision_manager": "مدير إشراف",
+    "supervisor": "مشرف",
+    "accounts_manager": "مدير حسابات",
+    "accountant": "محاسب",
+    "warehouse_manager": "مدير مخازن",
+    "warehouse_staff": "موظف مخازن",
+    "products_manager": "مدير المنتجات",
+    "products_officer": "مسؤول المنتجات",
+    "data_analyst": "محلل بيانات",
+    "moderator": "مودريتور",
+    "media_buyer": "ميديا باير",
+    "viewer": "مشاهد"
+  },
+  "errors": {
+    "EMAIL_TAKEN": "البريد مسجل بالفعل",
+    "INVALID_CREDENTIALS": "البريد أو كلمة المرور غير صحيحة",
+    "EMAIL_NOT_VERIFIED": "أكّد بريدك الإلكتروني أولاً",
+    "TOKEN_INVALID_OR_EXPIRED": "الرابط غير صالح أو انتهت صلاحيته",
+    "TOKEN_EXPIRED": "انتهت الجلسة، سجّل الدخول من جديد",
+    "REFRESH_REUSED": "انتهت الجلسة، سجّل الدخول من جديد",
+    "CSRF_INVALID": "تعذر التحقق من الطلب، حدّث الصفحة",
+    "UNAUTHENTICATED": "سجّل الدخول أولاً",
+    "FORBIDDEN": "ليست لديك صلاحية",
+    "VALIDATION_ERROR": "تحقق من البيانات المدخلة",
+    "RATE_LIMITED": "محاولات كثيرة، انتظر قليلاً",
+    "OAUTH_FAILED": "تعذر الدخول باستخدام Google",
+    "NETWORK": "تعذر الاتصال بالخادم",
+    "UNKNOWN": "حدث خطأ غير متوقع"
   }
 }
