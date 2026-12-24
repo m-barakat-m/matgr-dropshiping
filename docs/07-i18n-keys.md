@@ -79,9 +79,11 @@
 - `orders.lockedHelp`
 - `orders.number`
 - `orders.status.cancelled`
+- `orders.status.confirmed`
 - `orders.status.delivered`
 - `orders.status.label`
 - `orders.status.pending`
+- `orders.status.returned`
 - `orders.status.shipped`
 - `orders.to`
 - `orders.total`
@@ -167,6 +169,14 @@
 - `products.variantPrice`
 - `products.variantStock`
 - `products.variants`
+- `reliability.confirmed`
+- `reliability.help`
+- `reliability.level.good`
+- `reliability.level.medium`
+- `reliability.level.new`
+- `reliability.level.risk`
+- `reliability.received`
+- `reliability.title`
 - `roles.accountant`
 - `roles.accounts_manager`
 - `roles.data_analyst`

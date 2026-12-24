@@ -2,23 +2,16 @@
 
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { Badge, type BadgeTone } from "@/widgets/Badge";
+import { orderColumns } from "@/features/orders/columns";
+import { orders } from "@/features/orders/sample";
+import { Badge } from "@/widgets/Badge";
 import { Breadcrumbs } from "@/widgets/Breadcrumbs";
-import { DataTable, type Column } from "@/widgets/DataTable";
+import { DataTable } from "@/widgets/DataTable";
 import { StatCard } from "@/widgets/StatCard";
 import { Tabs } from "@/widgets/Tabs";
 import { DashboardLayout } from "./DashboardLayout";
 import { SalesChart } from "./SalesChart";
-import { orders, sales, stats, store, type OrderStatus } from "./sample";
-
-const tones: Record<OrderStatus, BadgeTone> = {
-  pending: "warning",
-  shipped: "neutral",
-  delivered: "success",
-  cancelled: "danger",
-};
-
-type Order = (typeof orders)[number];
+import { sales, stats, store } from "./sample";
 
 export function Overview() {
   const { t, i18n } = useTranslation();
@@ -28,20 +21,7 @@ export function Overview() {
     () => new Intl.NumberFormat(locale, { style: "currency", currency: store.currency, maximumFractionDigits: 0 }),
     [locale],
   );
-  const columns = useMemo<Column<Order>[]>(
-    () => [
-      { key: "id", header: t("orders.number"), value: (row) => row.id },
-      { key: "customer", header: t("orders.customer"), value: (row) => row.customer },
-      { key: "total", header: t("orders.total"), value: (row) => row.total, render: (row) => money.format(row.total) },
-      {
-        key: "status",
-        header: t("orders.status.label"),
-        value: (row) => t(`orders.status.${row.status}`),
-        render: (row) => <Badge tone={tones[row.status]}>{t(`orders.status.${row.status}`)}</Badge>,
-      },
-    ],
-    [t, money],
-  );
+  const columns = useMemo(() => orderColumns(t, money), [t, money]);
 
   return (
     <DashboardLayout storeName={store.name}>
@@ -87,7 +67,7 @@ export function Overview() {
         </section>
         <section className="flex flex-col gap-3">
           <h2 className="text-xl font-bold">{t("dashboard.recentOrders")}</h2>
-          <DataTable caption={t("dashboard.recentOrders")} columns={columns} rows={orders} rowKey={(row) => row.id} />
+          <DataTable caption={t("dashboard.recentOrders")} columns={columns} rows={orders.slice(0, 5)} rowKey={(row) => row.id} />
         </section>
       </div>
     </DashboardLayout>

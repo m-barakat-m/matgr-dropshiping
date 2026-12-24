@@ -3,18 +3,15 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { DashboardLayout } from "@/features/dashboard/DashboardLayout";
-import { store, type OrderStatus } from "@/features/dashboard/sample";
-import { Badge, type BadgeTone } from "@/widgets/Badge";
+import { store } from "@/features/dashboard/sample";
+import { Badge } from "@/widgets/Badge";
 import { Breadcrumbs } from "@/widgets/Breadcrumbs";
 import { DataTable, type Column } from "@/widgets/DataTable";
 import { FormField } from "@/widgets/FormField";
+import { orderColumns } from "./columns";
 import { filterOrders } from "./filter";
+import { statuses } from "./OrderCells";
 import { orders, type Order } from "./sample";
-
-const statuses: OrderStatus[] = ["pending", "shipped", "delivered", "cancelled"];
-const tones: Record<OrderStatus, BadgeTone> = {
-  pending: "warning", shipped: "neutral", delivered: "success", cancelled: "danger",
-};
 
 export function Orders() {
   const { t, i18n } = useTranslation();
@@ -24,27 +21,11 @@ export function Orders() {
   const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
   const locked = orders.filter((order) => !order.customer).length;
 
+  const [number, ...rest] = orderColumns(t, money);
   const columns: Column<Order>[] = [
-    { key: "number", header: t("orders.number"), value: (row) => row.id },
+    number!,
     { key: "date", header: t("orders.date"), value: (row) => row.date, render: (row) => date.format(new Date(row.date)) },
-    {
-      key: "customer",
-      header: t("orders.customer"),
-      value: (row) => row.customer ? `${row.customer.name} ${row.customer.phone}` : t("orders.locked"),
-      render: (row) => row.customer ? (
-        <span className="flex flex-col">
-          <span>{row.customer.name}</span>
-          <span dir="ltr" className="text-start text-sm text-muted">{row.customer.phone}</span>
-        </span>
-      ) : <Badge tone="warning">{t("orders.locked")}</Badge>,
-    },
-    { key: "total", header: t("orders.total"), value: (row) => row.total, render: (row) => money.format(row.total) },
-    {
-      key: "status",
-      header: t("orders.status.label"),
-      value: (row) => t(`orders.status.${row.status}`),
-      render: (row) => <Badge tone={tones[row.status]}>{t(`orders.status.${row.status}`)}</Badge>,
-    },
+    ...rest,
   ];
 
   return (
@@ -56,6 +37,7 @@ export function Orders() {
           <Badge tone="warning">{t("dashboard.sample")}</Badge>
         </div>
         {locked > 0 && <p className="text-warning">{t("orders.lockedHelp", { count: locked })}</p>}
+        <p className="text-sm text-muted">{t("reliability.help")}</p>
         <div className="grid gap-3 sm:grid-cols-3">
           <FormField as="select" label={t("orders.status.label")} value={filter.status}
             onChange={(event) => setFilter({ ...filter, status: event.target.value })}
