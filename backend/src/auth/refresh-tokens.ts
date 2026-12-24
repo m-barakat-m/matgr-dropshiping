@@ -14,6 +14,7 @@ export interface RefreshTokenRepository {
   /** عملية ذرية: ترجع false إن كان الرمز مستخدماً من قبل */
   markUsed(tokenHash: string, at: Date): Promise<boolean>;
   revokeFamily(familyId: string): Promise<void>;
+  revokeSubject(subjectId: string): Promise<void>;
 }
 
 export class RefreshError extends Error {
@@ -51,5 +52,15 @@ export class RefreshTokenService {
       throw new RefreshError('REFRESH_REUSED');
     }
     return { subjectId: record.subjectId, token: await this.issue(record.subjectId, record.familyId) };
+  }
+
+  /** تسجيل الخروج من هذه الجلسة */
+  async revoke(token: string): Promise<void> {
+    const record = await this.repository.find(hash(token));
+    if (record) await this.repository.revokeFamily(record.familyId);
+  }
+
+  async revokeAll(subjectId: string): Promise<void> {
+    await this.repository.revokeSubject(subjectId);
   }
 }

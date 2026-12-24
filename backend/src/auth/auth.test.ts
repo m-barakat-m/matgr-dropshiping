@@ -1,25 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { RefreshTokenService, type RefreshRecord, type RefreshTokenRepository } from './refresh-tokens.ts';
+import { RefreshTokenService } from './refresh-tokens.ts';
+import { memoryRefreshRepository as memory } from './memory-refresh-repository.ts';
 import { isAllowedOrigin } from '../security/origin.ts';
 import { isValidSubdomain, tenantMatches } from '../tenancy/subdomain.ts';
-
-function memory(): RefreshTokenRepository {
-  const rows = new Map<string, RefreshRecord>();
-  return {
-    async insert(r) { rows.set(r.tokenHash, r); },
-    async find(h) { return rows.get(h) ?? null; },
-    async markUsed(h, at) {
-      const r = rows.get(h);
-      if (!r || r.usedAt) return false;
-      r.usedAt = at;
-      return true;
-    },
-    async revokeFamily(id) {
-      for (const [h, r] of rows) if (r.familyId === id) rows.delete(h);
-    },
-  };
-}
 
 test('rotation returns a new token', async () => {
   const service = new RefreshTokenService(memory());

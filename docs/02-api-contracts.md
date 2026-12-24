@@ -41,7 +41,7 @@
 | GET | /stores/check-subdomain?subdomain= | مسجل | `{ available }` | |
 | GET | /stores/:storeId | settings:read | `{ store }` | 404 STORE_NOT_FOUND |
 | PATCH | /stores/:storeId | settings:update | name?, defaultLocale?, currency? | |
-| DELETE | /stores/:storeId | store:delete | 204 | |
+| DELETE | /stores/:storeId | store:delete | 204 | 409 STORE_HAS_ORDERS |
 
 ## Store Staff
 | Method | Path | Permission | Body / Success | Errors |
@@ -68,7 +68,7 @@
 ## Products
 
 ### تسعير المتغيرات (المرحلة 2)
-- body الإنشاء والتعديل: `basePrice`، و`options: [{ name, values: [{ value, price? }] }]`، و`variants: [{ values[], price?, stock }]`.
+- body الإنشاء والتعديل: `basePrice` (إلزامي لكل منتج، مستقل عن الخصائص)، و`options: [{ name, values: [{ value, price? }] }]`، و`variants: [{ values[], price?, stock }]`.
 - السعر: سعر التوليفة، ثم أعلى سعر خاص بين قيمها (ينتظر تأكيد صاحب المشروع)، ثم `basePrice`. أي خاصية بلا سعر تأخذ `basePrice`.
 - الطلب يرسل `variantId` و`quantity` فقط، والخادم يحسب السعر.
 
@@ -86,8 +86,19 @@
 
 ## Orders
 ### GET /stores/:storeId/orders
+`orders:read` — query: `page, limit, sort=-createdAt, status, from, to, search` (التاريخ `YYYY-MM-DD` بتوقيت القاهرة، والطرفان مشمولان).
+
+`status`: `pending, confirmed, processing, shipped, delivered, returned, cancelled, refunded`
+
+`data: Order[]`، و`Order = { id, number, status, isLocked, total, currency, itemsCount, createdAt, customer: { name, phone } | null }`
+
+المبالغ نص عشري مثل `"150.00"`. **الطلب المحجوب:** `isLocked: true` و`customer: null`، والبحث لا يطابق بيانات عميله.
+
 ### GET /stores/:storeId/orders/:id
+`orders:read` — `Order` مع `items: [{ productId, variantId, name, quantity, unitPrice }]` و`shippingAddress`، والأخير `null` للمحجوب. خطأ: 404 NOT_FOUND.
+
 ### PATCH /stores/:storeId/orders/:id/status
+`orders:update_status` — body: `{ status, cancelledBy?, cancelReason? }`، والأخيران إلزاميان عند `cancelled` (من الأسباب `unreachable`، والقيم كما في `docs/03-db-schema.md`). والإلغاء يتطلب `orders:cancel`. خطأ: 409 INVALID_STATUS_TRANSITION، 409 ORDER_LOCKED.
 
 ## Themes
 ### GET /themes

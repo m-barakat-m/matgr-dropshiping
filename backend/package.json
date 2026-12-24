@@ -6,6 +6,7 @@
     "node": ">=22.6"
   },
   "scripts": {
+    "dev": "node --experimental-strip-types src/server/dev.ts",
     "test": "node --experimental-strip-types --test \"src/**/*.test.ts\""
   }
 }
