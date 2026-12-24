@@ -80,7 +80,29 @@
     "errors": {
       "required": "This field is required",
       "email": "Invalid email address",
-      "password": "At least 8 characters"
+      "password": "8 to 128 characters"
+    },
+    "logout": "Log out",
+    "checkEmail": {
+      "title": "Check your email",
+      "message": "We sent a confirmation link to {{email}}"
+    },
+    "verify": {
+      "title": "Verify your email",
+      "submit": "Verify",
+      "success": "Email verified, you can log in"
+    },
+    "forgot": {
+      "link": "Forgot password?",
+      "title": "Reset your password",
+      "submit": "Send link",
+      "success": "If the email is registered you will get a reset link"
+    },
+    "reset": {
+      "title": "New password",
+      "newPassword": "New password",
+      "submit": "Save",
+      "success": "Password changed"
     }
   },
   "nav": {
@@ -152,5 +174,38 @@
     "priceHelp": "Leave a special price empty to use the default. A combination price beats a size or color price; if two apply, the higher one is used.",
     "finalPrice": "Applied price: {{price}}",
     "noPrice": "No price set"
+  },
+  "roles": {
+    "owner": "Owner",
+    "general_manager": "General manager",
+    "general_supervisor": "General supervisor",
+    "supervision_manager": "Supervision manager",
+    "supervisor": "Supervisor",
+    "accounts_manager": "Accounts manager",
+    "accountant": "Accountant",
+    "warehouse_manager": "Warehouse manager",
+    "warehouse_staff": "Warehouse staff",
+    "products_manager": "Products manager",
+    "products_officer": "Products officer",
+    "data_analyst": "Data analyst",
+    "moderator": "Moderator",
+    "media_buyer": "Media buyer",
+    "viewer": "Viewer"
+  },
+  "errors": {
+    "EMAIL_TAKEN": "Email is already registered",
+    "INVALID_CREDENTIALS": "Wrong email or password",
+    "EMAIL_NOT_VERIFIED": "Verify your email first",
+    "TOKEN_INVALID_OR_EXPIRED": "The link is invalid or has expired",
+    "TOKEN_EXPIRED": "Session expired, log in again",
+    "REFRESH_REUSED": "Session expired, log in again",
+    "CSRF_INVALID": "Request check failed, reload the page",
+    "UNAUTHENTICATED": "Log in first",
+    "FORBIDDEN": "You do not have permission",
+    "VALIDATION_ERROR": "Check the entered data",
+    "RATE_LIMITED": "Too many attempts, wait a moment",
+    "OAUTH_FAILED": "Google sign-in failed",
+    "NETWORK": "Cannot reach the server",
+    "UNKNOWN": "Something unexpected happened"
   }
 }
