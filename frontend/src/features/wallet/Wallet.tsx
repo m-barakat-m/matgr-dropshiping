@@ -42,7 +42,7 @@ export function Wallet() {
   }
 
   return (
-    <DashboardLayout storeName={store.name}>
+    <DashboardLayout storeName={store.name} requires="wallet:read">
       <div className="flex flex-col gap-6 p-4 pt-0">
         <Breadcrumbs items={[{ label: t("nav.overview"), href: "/dashboard" }, { label: t("nav.wallet") }]} />
         <div className="flex flex-wrap items-center gap-3">

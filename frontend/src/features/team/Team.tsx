@@ -91,7 +91,7 @@ export function Team() {
   }
 
   return (
-    <DashboardLayout storeName={store.name}>
+    <DashboardLayout storeName={store.name} requires="staff:read">
       <div className="flex flex-col gap-6 p-4 pt-0">
         <Breadcrumbs items={[{ label: t("nav.overview"), href: "/dashboard" }, { label: t("nav.team") }]} />
         <div className="flex flex-wrap items-center gap-3">
