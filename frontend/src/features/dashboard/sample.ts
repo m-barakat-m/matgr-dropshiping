@@ -12,13 +12,3 @@ export const sales = {
   week: [4200, 6100, 5300, 7900, 6800, 9400, 8550],
   month: [9800, 11200, 13500, 13750],
 };
-
-export type OrderStatus = "pending" | "shipped" | "delivered" | "cancelled";
-
-export const orders: { id: string; customer: string; total: number; status: OrderStatus }[] = [
-  { id: "1064", customer: "Ahmed Ali", total: 850, status: "pending" },
-  { id: "1063", customer: "Mona Samir", total: 1240, status: "shipped" },
-  { id: "1062", customer: "Youssef Adel", total: 430, status: "delivered" },
-  { id: "1061", customer: "Sara Nabil", total: 990, status: "delivered" },
-  { id: "1060", customer: "Omar Fathy", total: 275, status: "cancelled" },
-];

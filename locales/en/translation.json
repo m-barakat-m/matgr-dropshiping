@@ -140,7 +140,9 @@
       "pending": "Pending",
       "shipped": "Shipped",
       "delivered": "Delivered",
-      "cancelled": "Cancelled"
+      "cancelled": "Cancelled",
+      "confirmed": "Confirmed",
+      "returned": "Returned"
     },
     "date": "Date",
     "all": "All statuses",
@@ -351,5 +353,17 @@
     "denied": "Not allowed",
     "help": "Built-in roles are fixed. To change one, create a new role that starts from it and edit it.",
     "notConnected": "Roles are not connected to the server yet"
+  },
+  "reliability": {
+    "title": "Customer record",
+    "level": {
+      "new": "New customer",
+      "good": "Reliable",
+      "medium": "Average",
+      "risk": "High risk"
+    },
+    "confirmed": "Confirmed {{done}} of {{total}}",
+    "received": "Received {{done}} of {{total}}",
+    "help": "The customer record comes from their previous orders in your store only."
   }
 }
