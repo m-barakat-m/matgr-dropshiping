@@ -1,0 +1,11 @@
+{
+  "name": "matgr-backend",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.6"
+  },
+  "scripts": {
+    "test": "node --experimental-strip-types --test \"src/**/*.test.ts\""
+  }
+}

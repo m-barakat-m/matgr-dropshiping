@@ -6,31 +6,64 @@
 ## Convention
 - Base URL: `https://api.platform.com/v1`
 - Auth: `Authorization: Bearer <jwt>`
-- Tenancy: `X-Store-Subdomain: store1` (أو من subdomain)
-- Response: `{ success, data, error, meta }`
-- Errors: `{ success: false, error: { code, message, details } }`
+- Tenancy: من المسار (`:storeId` أو `:subdomain`)، و`X-Store-Subdomain` اختياري ويجب أن يطابقه.
+- Response: `{ success: true, data, meta? }`
+- Errors: `{ success: false, error: { code, details?: [{ field, code }] } }` — أكواد ثابتة تترجمها الواجهة.
+- Pagination: `?page=1&limit=20&sort=-createdAt&search=` و`meta: { page, limit, total, totalPages }`. الحد الأقصى `limit=100`. الفلاتر بأسماء الحقول.
+- كل endpoint قد يرجع `400 VALIDATION_FAILED` و`429 RATE_LIMITED`، والمحمي `401 UNAUTHENTICATED` و`403 FORBIDDEN`.
+
+`Session = { accessToken, expiresIn, user: { id, name, email, locale } }`
 
 ## Auth
-### POST /auth/register
-### POST /auth/login
-### POST /auth/refresh
-### POST /auth/logout
-### POST /auth/forgot-password
-### POST /auth/reset-password
+| Method | Path | Body | Success | Errors |
+|---|---|---|---|---|
+| POST | /auth/register | name, email, password, locale | 201 `{ user }` | 409 EMAIL_TAKEN |
+| POST | /auth/verify-email | token | 204 | 400 TOKEN_INVALID_OR_EXPIRED |
+| POST | /auth/login | email, password | 200 Session + cookie | 401 INVALID_CREDENTIALS, 403 EMAIL_NOT_VERIFIED |
+| POST | /auth/refresh | — | 200 Session | 401 REFRESH_REUSED, 403 CSRF_INVALID |
+| POST | /auth/logout | — | 204 | 403 CSRF_INVALID |
+| POST | /auth/logout-all | — | 204 | |
+| POST | /auth/forgot-password | email | 202 دائماً | |
+| POST | /auth/reset-password | token, password | 204 | 400 TOKEN_INVALID_OR_EXPIRED |
+| GET | /auth/me | — | `{ user, memberships: [{ storeId, subdomain, roles[], permissions[] }] }` | |
+| PATCH | /auth/me | name?, locale? | `{ user }` | |
+| POST | /auth/change-password | currentPassword, newPassword | 204 ويلغي باقي الجلسات | 401 INVALID_CREDENTIALS |
+
+### OAuth (Google فقط)
+- `GET /auth/oauth/google?returnTo=` تحويل إلى Google. `returnTo` مسار من قائمة مسموحة.
+- `GET /auth/oauth/google/callback` يضبط cookie ويحوّل إلى الواجهة، ثم تستدعي `/auth/refresh`. الفشل: `?error=OAUTH_FAILED`.
 
 ## Stores
-### GET /stores
-### POST /stores
-### GET /stores/:id
-### PATCH /stores/:id
-### DELETE /stores/:id
-### GET /stores/check-subdomain?subdomain=xxx
+| Method | Path | Permission | Body / Success | Errors |
+|---|---|---|---|---|
+| GET | /stores | مسجل | متاجر المستخدم | |
+| POST | /stores | مسجل | name, subdomain, defaultLocale, currency → 201 والمنشئ owner | 409 SUBDOMAIN_TAKEN |
+| GET | /stores/check-subdomain?subdomain= | مسجل | `{ available }` | |
+| GET | /stores/:storeId | settings:read | `{ store }` | 404 STORE_NOT_FOUND |
+| PATCH | /stores/:storeId | settings:update | name?, defaultLocale?, currency? | |
+| DELETE | /stores/:storeId | store:delete | 204 | |
 
 ## Store Staff
-### GET /stores/:storeId/staff
-### POST /stores/:storeId/staff/invite
-### PATCH /stores/:storeId/staff/:userId
-### DELETE /stores/:storeId/staff/:userId
+| Method | Path | Permission | Body / Success | Errors |
+|---|---|---|---|---|
+| GET | /stores/:storeId/staff | staff:read | أعضاء مع roles[] | |
+| POST | /stores/:storeId/staff/invite | staff:invite | roleIds[], email? → 201 `{ id, inviteUrl, expiresAt }` | 409 ALREADY_MEMBER |
+| GET | /stores/:storeId/invitations | staff:read | المعلقة | |
+| DELETE | /stores/:storeId/invitations/:id | staff:invite | 204 | |
+| POST | /invitations/accept | مسجل | token → `{ storeId, roles[] }` | 400 TOKEN_INVALID_OR_EXPIRED |
+| PATCH | /stores/:storeId/staff/:userId | staff:update | roleIds[] | 409 LAST_OWNER |
+| DELETE | /stores/:storeId/staff/:userId | staff:remove | 204 | 409 LAST_OWNER |
+| GET | /permissions | مسجل | `string[]` | |
+| GET | /stores/:storeId/roles | staff:read | `{ id, key, name, isSystem, permissions[] }` | |
+| POST | /stores/:storeId/roles | roles:manage | name, permissions[] → 201 | |
+| PATCH | /stores/:storeId/roles/:roleId | roles:manage | name?, permissions[] (المخصصة فقط) | |
+| DELETE | /stores/:storeId/roles/:roleId | roles:manage | 204 | 409 ROLE_IN_USE |
+| GET | /stores/:storeId/audit-logs | audit:read | سجل التدقيق | |
+
+الدعوة لمرة واحدة، مدتها 7 أيام، وبالرابط أو بالبريد. إن حُدد email فلا يقبلها غيره.
+
+## Customer Auth
+حساب العميل عام لكل المتاجر، ويرتبط بالمتجر عبر `store_customers` عند أول تسجيل أو دخول فيه. البادئة `/storefront/:subdomain/auth`، والمسارات `register, login, refresh, logout, forgot-password, reset-password` و`GET me`، بنفس أجسام Auth دون memberships ودون اشتراط تأكيد البريد. خطأ: 404 STORE_NOT_FOUND، 409 EMAIL_TAKEN.
 
 ## Products
 ### GET /stores/:storeId/products
@@ -55,11 +88,11 @@
 ### GET /stores/:storeId/theme
 ### PATCH /stores/:storeId/theme
 
-## Wallet
-### GET /stores/:storeId/wallet
-### POST /stores/:storeId/wallet/topup-requests
-### GET /stores/:storeId/wallet/topup-requests
-### GET /stores/:storeId/wallet/transactions
+## Wallet (محفظة واحدة لكل تاجر)
+### GET /wallet
+### POST /wallet/topup-requests
+### GET /wallet/topup-requests
+### GET /wallet/transactions
 
 ## Payment Gateways
 ### GET /stores/:storeId/payment-gateways
@@ -93,7 +126,7 @@
 ### GET /stores/:storeId/i18n/:locale
 
 ## Rate Limits
-- Auth: 10 req/min
+- Auth: 10 req/min لكل IP
 - API: 100 req/min per user
 - Storefront: 300 req/min per store
 

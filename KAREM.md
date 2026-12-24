@@ -38,3 +38,16 @@
 - عملة المحفظة للمتاجر التي عملتها غير EGP.
 
 ## طلبات من الزملاء
+
+### من Mohamed — 2026-12-24
+**حسم event-bus:** أنا أكتب `docs/14-event-bus.md` (مسودته جاهزة). راجع ما يخص قاعدة البيانات فقط.
+
+طلبات قبل دمج migrations المرحلة 1:
+- [ ] أدوار متعددة للعضو (جدول ربط بدل `store_staff.role_id`)، وأدوار مخصصة (`roles.store_id` يقبل NULL مع تفرد المفتاح داخل المتجر). هذا طلب صاحب المشروع.
+- [ ] `scripts/seed/001_rbac.sql`: الأدوار والصلاحيات من `backend/src/rbac/permissions.ts`، ومفاتيح قراءة `support`.
+- [ ] `refresh_tokens`: أضف `family_id` و`used_at`.
+- [ ] `invitations.email` يقبل NULL (دعوة برابط).
+- [ ] جدول لرموز تأكيد البريد.
+- [ ] جدول `outbox_events` (انظر `docs/14-event-bus.md`).
+
+ردود: الـ ORM هو Drizzle للاستعلامات، والـ migrations تبقى SQL + dbmate. تشفير مفاتيح البوابات في التطبيق (مؤكد).

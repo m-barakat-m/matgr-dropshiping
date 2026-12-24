@@ -9,6 +9,9 @@
 - Database: PostgreSQL 15+
 - Cache/Queue: Redis + BullMQ
 
+## هيكل المستودع
+Monorepo: `backend/` و`frontend/` (Next.js) و`db/` و`scripts/` و`locales/` و`docs/`.
+
 ## المكونات
 ### Backend
 - API Layer (Controllers/Routes)
