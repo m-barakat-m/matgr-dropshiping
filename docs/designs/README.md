@@ -12,5 +12,7 @@
 | `product-price-required-ar.png` | إلزام سعر المنتج |
 | `products-ar.png` | قائمة المنتجات |
 | `product-new-ar.png` / `product-new-mobile-ar.png` | إضافة منتج |
+| `team-desktop.png` / `team-mobile.png` | الفريق والدعوات |
+| `orders-desktop.png` / `orders-mobile.png` | الطلبات، ومنها طلب محجوب |
 
 لقطات من البيئة التي لا تحتوي Tahoma، فيظهر فيها الخط البديل Noto Kufi Arabic.

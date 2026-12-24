@@ -6,6 +6,7 @@
 |--------|-------|---------|
 | `Button` | `variant`: primary \| secondary، وخصائص `<button>` | `type="button"` افتراضياً |
 | `FormField` | `label`, `error?`, `as`: input \| select، `options` مع select | يربط رسالة الخطأ بالحقل |
+| `CheckboxGroup` | `legend`, `options[{value,label}]`, `selected`, `onChange`, `error?` | `<fieldset>` لاختيار متعدد |
 | `FileField` | `label`، وخصائص `<input type="file">` | نصوص مترجمة |
 | `DataTable` | `caption`, `columns[{key, header, value}]`, `rows`, `rowKey`، و `render?` لكل عمود, `pageSize?` | ترتيب وبحث وصفحات في المتصفح |
 | `ToastProvider` / `useToast` | `toast(message, "success" \| "danger")` | تُغلق يدوياً |

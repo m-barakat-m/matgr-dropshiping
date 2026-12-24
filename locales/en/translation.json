@@ -140,7 +140,14 @@
       "shipped": "Shipped",
       "delivered": "Delivered",
       "cancelled": "Cancelled"
-    }
+    },
+    "date": "Date",
+    "all": "All statuses",
+    "from": "From date",
+    "to": "To date",
+    "locked": "Locked",
+    "lockedHelp_one": "1 locked order: customer details are hidden until you top up the wallet",
+    "lockedHelp_other": "{{count}} locked orders: customer details are hidden until you top up the wallet"
   },
   "products": {
     "name": "Product",
@@ -243,5 +250,26 @@
       "rejected": "Rejected"
     },
     "notConnected": "Sending is not connected to the server yet"
+  },
+  "team": {
+    "member": "Member",
+    "members": "Members",
+    "roles": "Roles",
+    "actions": "Actions",
+    "editRoles": "Edit roles",
+    "removeMessage": "Remove {{name}} from the store?",
+    "revokeMessage": "Revoke the invitation ({{email}})?",
+    "revoke": "Revoke",
+    "byLink": "Link invitation",
+    "expires": "Expires",
+    "invite": "Invite a member",
+    "inviteHelp": "An invitation works once and expires after 7 days. Without an email you get a link to share yourself.",
+    "emailOptional": "Email (optional)",
+    "rolesRequired": "Choose at least one role",
+    "send": "Create invitation",
+    "pending": "Pending invitations",
+    "save": "Save",
+    "notConnected": "Team is not connected to the server yet",
+    "remove": "Remove"
   }
 }
