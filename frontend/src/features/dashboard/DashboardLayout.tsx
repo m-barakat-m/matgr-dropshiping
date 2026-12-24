@@ -28,6 +28,8 @@ const required: Partial<Record<(typeof sections)[number], string>> = {
 const routes: Partial<Record<(typeof sections)[number], string>> = {
   overview: "/dashboard",
   products: "/dashboard/products",
+  orders: "/dashboard/orders",
+  team: "/dashboard/team",
   wallet: "/dashboard/wallet",
 };
 
