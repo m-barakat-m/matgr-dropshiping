@@ -49,6 +49,9 @@
 |------|-------|-------------|
 | `customer` | حسابه فقط | `profile:read`, `profile:update`, `orders:read_own`, `orders:create`, `addresses:*` |
 
+## حسابات العملاء
+خاصة بكل متجر. رمز الوصول للعميل يحمل `storeId` ويُرفض في أي متجر آخر، وcookie التجديد بالمسار `/v1/storefront/:subdomain/auth`.
+
 ## Middleware Chain
 1. **Tenancy:** يحدد المتجر من `:storeId` أو `:subdomain`. إن وُجد `X-Store-Subdomain` وخالفه: `400 TENANT_MISMATCH`. المتجر الموقوف يُرفض.
 2. **Auth:** يتحقق من JWT ونوع الهوية (`merchant` / `customer` / `admin`).

@@ -10,7 +10,7 @@
 - Response: `{ success: true, data, meta? }`
 - Errors: `{ success: false, error: { code, details?: [{ field, code }] } }` — أكواد ثابتة تترجمها الواجهة.
 - Pagination: `?page=1&limit=20&sort=-createdAt&search=` و`meta: { page, limit, total, totalPages }`. الحد الأقصى `limit=100`. الفلاتر بأسماء الحقول.
-- كل endpoint قد يرجع `400 VALIDATION_FAILED` و`429 RATE_LIMITED`، والمحمي `401 UNAUTHENTICATED` و`403 FORBIDDEN`.
+- كل endpoint قد يرجع `400 VALIDATION_ERROR` و`429 RATE_LIMITED`، والمحمي `401 UNAUTHENTICATED` أو `401 TOKEN_EXPIRED` (تستدعي الواجهة refresh) و`403 FORBIDDEN`.
 
 `Session = { accessToken, expiresIn, user: { id, name, email, locale } }`
 
@@ -25,13 +25,13 @@
 | POST | /auth/logout-all | — | 204 | |
 | POST | /auth/forgot-password | email | 202 دائماً | |
 | POST | /auth/reset-password | token, password | 204 | 400 TOKEN_INVALID_OR_EXPIRED |
-| GET | /auth/me | — | `{ user, memberships: [{ storeId, subdomain, roles[], permissions[] }] }` | |
+| GET | /auth/me | — | `{ user, stores: [{ id, name, subdomain, roles[], permissions[] }] }` | |
 | PATCH | /auth/me | name?, locale? | `{ user }` | |
 | POST | /auth/change-password | currentPassword, newPassword | 204 ويلغي باقي الجلسات | 401 INVALID_CREDENTIALS |
 
 ### OAuth (Google فقط)
-- `GET /auth/oauth/google?returnTo=` تحويل إلى Google. `returnTo` مسار من قائمة مسموحة.
-- `GET /auth/oauth/google/callback` يضبط cookie ويحوّل إلى الواجهة، ثم تستدعي `/auth/refresh`. الفشل: `?error=OAUTH_FAILED`.
+- `GET /auth/google?returnTo=` تحويل إلى Google. `returnTo` مسار من قائمة مسموحة.
+- `GET /auth/google/callback` يضبط cookie ويحوّل إلى الواجهة، ثم تستدعي `/auth/refresh`. الفشل: `?error=OAUTH_FAILED`.
 
 ## Stores
 | Method | Path | Permission | Body / Success | Errors |
@@ -63,9 +63,15 @@
 الدعوة لمرة واحدة، مدتها 7 أيام، وبالرابط أو بالبريد. إن حُدد email فلا يقبلها غيره.
 
 ## Customer Auth
-حساب العميل عام لكل المتاجر، ويرتبط بالمتجر عبر `store_customers` عند أول تسجيل أو دخول فيه. البادئة `/storefront/:subdomain/auth`، والمسارات `register, login, refresh, logout, forgot-password, reset-password` و`GET me`، بنفس أجسام Auth دون memberships ودون اشتراط تأكيد البريد. خطأ: 404 STORE_NOT_FOUND، 409 EMAIL_TAKEN.
+حساب العميل **خاص بكل متجر**، والبريد فريد داخل المتجر فقط، ورمز متجر مرفوض في غيره. البادئة `/storefront/:subdomain/auth`، والمسارات `register, login, refresh, logout, forgot-password, reset-password` و`GET me`، بنفس أجسام Auth دون stores ودون اشتراط تأكيد البريد. خطأ: 404 STORE_NOT_FOUND، 409 EMAIL_TAKEN.
 
 ## Products
+
+### تسعير المتغيرات (المرحلة 2)
+- body الإنشاء والتعديل: `basePrice`، و`options: [{ name, values: [{ value, price? }] }]`، و`variants: [{ values[], price?, stock }]`.
+- السعر: سعر التوليفة، ثم أعلى سعر خاص بين قيمها (ينتظر تأكيد صاحب المشروع)، ثم `basePrice`.
+- الطلب يرسل `variantId` و`quantity` فقط، والخادم يحسب السعر.
+
 ### GET /stores/:storeId/products
 ### POST /stores/:storeId/products
 ### GET /stores/:storeId/products/:id
@@ -90,6 +96,7 @@
 
 ## Wallet (محفظة واحدة لكل تاجر)
 ### GET /wallet
+`{ balance, creditLimit, availableCredit, lockedOrders }` — الـ `balance` قد يكون سالباً.
 ### POST /wallet/topup-requests
 ### GET /wallet/topup-requests
 ### GET /wallet/transactions
@@ -103,6 +110,8 @@
 ## Admin
 ### GET /admin/merchants
 ### PATCH /admin/merchants/:id
+### PATCH /admin/merchants/:id/credit-limit
+`admin:wallet` — body: `{ creditLimit, reason }` (قيمة غير سالبة). يُسجل في audit.
 ### GET /admin/stores
 ### GET /admin/wallet/topup-requests
 ### PATCH /admin/wallet/topup-requests/:id
