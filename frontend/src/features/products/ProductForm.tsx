@@ -46,7 +46,7 @@ export function ProductForm({ languages, defaultLanguage }: { languages: Languag
   }
 
   return (
-    <DashboardLayout storeName={store.name}>
+    <DashboardLayout storeName={store.name} requires="products:create">
       <form noValidate onSubmit={submit} className="mx-auto flex max-w-3xl flex-col gap-4 p-4 pt-0">
         <Breadcrumbs items={[{ label: t("nav.products"), href: "/dashboard/products" }, { label: t("products.add") }]} />
         <h1 className="text-2xl font-bold">{t("products.add")}</h1>

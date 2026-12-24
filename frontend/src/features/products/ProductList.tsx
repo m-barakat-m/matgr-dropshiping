@@ -39,7 +39,7 @@ export function ProductList() {
   }, [t, i18n.language]);
 
   return (
-    <DashboardLayout storeName={store.name}>
+    <DashboardLayout storeName={store.name} requires="products:read">
       <div className="flex flex-col gap-4 p-4 pt-0">
         <Breadcrumbs items={[{ label: t("nav.overview"), href: "/dashboard" }, { label: t("nav.products") }]} />
         <div className="flex flex-wrap items-center justify-between gap-3">

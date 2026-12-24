@@ -14,5 +14,6 @@
 | `product-new-ar.png` / `product-new-mobile-ar.png` | إضافة منتج |
 | `team-desktop.png` / `team-mobile.png` | الفريق والدعوات |
 | `orders-desktop.png` / `orders-mobile.png` | الطلبات، ومنها طلب محجوب |
+| `roles-desktop.png` / `roles-mobile.png` / `roles-compare.png` | الأدوار والصلاحيات |
 
 لقطات من البيئة التي لا تحتوي Tahoma، فيظهر فيها الخط البديل Noto Kufi Arabic.

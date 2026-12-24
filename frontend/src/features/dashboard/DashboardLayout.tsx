@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { createContext, useContext, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { logout } from "@/features/auth/api";
 import { errorKey } from "@/features/auth/errors";
@@ -14,12 +14,13 @@ import { Drawer } from "@/widgets/Drawer";
 import { ErrorState, LoadingState } from "@/widgets/StateViews";
 import { useToast } from "@/widgets/Toast";
 
-const sections = ["overview", "products", "orders", "team", "themes", "wallet", "settings"] as const;
+const sections = ["overview", "products", "orders", "team", "roles", "themes", "wallet", "settings"] as const;
 
 const required: Partial<Record<(typeof sections)[number], string>> = {
   products: "products:read",
   orders: "orders:read",
   team: "staff:read",
+  roles: "staff:read",
   themes: "themes:read",
   wallet: "wallet:read",
   settings: "settings:read",
@@ -30,8 +31,13 @@ const routes: Partial<Record<(typeof sections)[number], string>> = {
   products: "/dashboard/products",
   orders: "/dashboard/orders",
   team: "/dashboard/team",
+  roles: "/dashboard/roles",
   wallet: "/dashboard/wallet",
 };
+
+/** صلاحيات العضو الحالي، و undefined في وضع المعاينة */
+const PermissionsContext = createContext<string[] | undefined>(undefined);
+export const usePermissions = () => useContext(PermissionsContext);
 
 function Nav({ permissions }: { permissions?: string[] }) {
   const { t } = useTranslation();
@@ -67,7 +73,14 @@ function Nav({ permissions }: { permissions?: string[] }) {
   );
 }
 
-export function DashboardLayout({ storeName, children }: { storeName: string; children: ReactNode }) {
+interface Props {
+  storeName: string;
+  /** الصلاحية اللازمة لعرض الصفحة، والتحقق الفعلي في الخادم */
+  requires?: string;
+  children: ReactNode;
+}
+
+export function DashboardLayout({ storeName, requires, children }: Props) {
   const { t } = useTranslation();
   const router = useRouter();
   const toast = useToast();
@@ -119,7 +132,9 @@ export function DashboardLayout({ storeName, children }: { storeName: string; ch
             </Button>
           )}
         </div>
-        {children}
+        <PermissionsContext.Provider value={permissions}>
+          {!requires || can(permissions, requires) ? children : <p role="alert" className="p-4">{t("errors.FORBIDDEN")}</p>}
+        </PermissionsContext.Provider>
       </main>
       <Drawer open={open} title={t("app.name")} onClose={() => setOpen(false)}>
         <Nav permissions={permissions} />

@@ -48,7 +48,7 @@ export function Orders() {
   ];
 
   return (
-    <DashboardLayout storeName={store.name}>
+    <DashboardLayout storeName={store.name} requires="orders:read">
       <div className="flex flex-col gap-4 p-4 pt-0">
         <Breadcrumbs items={[{ label: t("nav.overview"), href: "/dashboard" }, { label: t("nav.orders") }]} />
         <div className="flex flex-wrap items-center gap-3">
