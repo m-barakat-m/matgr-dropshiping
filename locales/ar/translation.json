@@ -133,7 +133,7 @@
     "variants": "الخيارات (مقاس، لون…)",
     "optionName": "اسم الخيار {{number}}",
     "optionValues": "قيم الخيار {{number}} مفصولة بفاصلة",
-    "variantPrice": "سعر {{variant}}",
+    "variantPrice": "سعر خاص لـ {{variant}} (اختياري)",
     "variantStock": "مخزون {{variant}}",
     "nameRequired": "اسم المنتج ({{language}})",
     "nameOptional": "اسم المنتج ({{language}}) - اختياري",
@@ -157,6 +157,11 @@
       "in_many": "متوفر: {{count}} قطعة",
       "in_other": "متوفر: {{count}} قطعة",
       "in_zero": "متوفر: {{count}}"
-    }
+    },
+    "basePrice": "السعر الافتراضي",
+    "valuePrice": "سعر خاص لـ {{value}} (اختياري)",
+    "priceHelp": "اترك السعر الخاص فارغاً لاعتماد السعر الافتراضي. سعر التوليفة يتقدم على سعر المقاس أو اللون، وعند اجتماع سعرين يُعتمد الأعلى.",
+    "finalPrice": "السعر المعتمد: {{price}}",
+    "noPrice": "لم يُحدد سعر"
   }
 }
