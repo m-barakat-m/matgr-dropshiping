@@ -28,6 +28,7 @@ const required: Partial<Record<(typeof sections)[number], string>> = {
 const routes: Partial<Record<(typeof sections)[number], string>> = {
   overview: "/dashboard",
   products: "/dashboard/products",
+  wallet: "/dashboard/wallet",
 };
 
 function Nav({ permissions }: { permissions?: string[] }) {
@@ -102,6 +103,9 @@ export function DashboardLayout({ storeName, children }: { storeName: string; ch
               {t("nav.menu")}
             </Button>
           </span>
+          <Link href="/dashboard/stores/new" className="underline">
+            {t("stores.create")}
+          </Link>
           <span className="flex items-center gap-2">
             <Avatar name={name} />
             <span className="font-bold">{name}</span>

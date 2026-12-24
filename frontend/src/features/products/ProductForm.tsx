@@ -30,6 +30,7 @@ export function ProductForm({ languages, defaultLanguage }: { languages: Languag
   const [byValue, setByValue] = useState<Record<string, string>>({});
   const [byVariant, setByVariant] = useState<Record<string, string>>({});
   const variants = buildVariants(options);
+  const missingPrice = !(Number(base) > 0);
   const money = new Intl.NumberFormat(`${i18n.language}-u-nu-latn`, { style: "currency", currency: store.currency });
   const missingName = !names[defaultLanguage]?.trim();
 
@@ -41,7 +42,7 @@ export function ProductForm({ languages, defaultLanguage }: { languages: Languag
     event.preventDefault();
     setSubmitted(true);
     // الحفظ ينتظر عقود المنتجات في docs/02-api-contracts.md
-    if (!missingName) toast(t("products.notConnected"), "danger");
+    if (!missingName && !missingPrice) toast(t("products.notConnected"), "danger");
   }
 
   return (
@@ -75,7 +76,14 @@ export function ProductForm({ languages, defaultLanguage }: { languages: Languag
         </section>
 
         <section className={`${card} sm:grid sm:grid-cols-2`}>
-          <FormField {...priceProps} label={t("products.basePrice")} value={base} onChange={(event) => setBase(event.target.value)} />
+          <FormField
+            {...priceProps}
+            required
+            label={t("products.basePrice")}
+            value={base}
+            onChange={(event) => setBase(event.target.value)}
+            error={submitted && missingPrice ? t("products.priceRequired") : undefined}
+          />
           {/* مع وجود variants يكون المخزون لكل منها */}
           {variants.length === 0 && <FormField type="number" min="0" step="1" inputMode="numeric" label={t("products.stock")} />}
         </section>
