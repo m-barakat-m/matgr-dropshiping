@@ -19,5 +19,6 @@
 | `plans-desktop.png` / `plans-mobile.png` | الخطط والاشتراك |
 | `referral-desktop.png` / `referral-mobile.png` | رابط الإحالة والعمولات |
 | `tracking-desktop.png` / `tracking-dark.png` / `tracking-mobile.png` | تتبع الطلب للعميل |
+| `order-details-desktop.png` / `order-details-mobile.png` | تفاصيل الطلب |
 
 لقطات من البيئة التي لا تحتوي Tahoma، فيظهر فيها الخط البديل Noto Kufi Arabic.

@@ -1,4 +1,5 @@
 import type { TFunction } from "i18next";
+import Link from "next/link";
 import type { Column } from "@/widgets/DataTable";
 import { CustomerCell, ReliabilityIndicator, StatusBadge } from "./OrderCells";
 import { reliability } from "./reliability";
@@ -7,7 +8,17 @@ import type { Order } from "./model";
 /** أعمدة الطلبات المشتركة بين صفحة الطلبات والنظرة العامة */
 export function orderColumns(t: TFunction, locale: string): Column<Order>[] {
   return [
-    { key: "number", header: t("orders.number"), value: (row) => row.number },
+    {
+      key: "number",
+      header: t("orders.number"),
+      value: (row) => row.number,
+      render: (row) => (
+        <Link href={`/dashboard/orders/${row.id}`} className="inline-flex min-h-11 min-w-11 items-center underline"
+          aria-label={t("orders.details.title", { number: row.number })}>
+          {row.number}
+        </Link>
+      ),
+    },
     {
       key: "customer",
       header: t("orders.customer"),

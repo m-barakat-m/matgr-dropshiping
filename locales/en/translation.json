@@ -175,7 +175,14 @@
     },
     "statusSaved": "Status changed",
     "notConnected": "Orders are not connected to a server in preview mode",
-    "truncated": "Showing the latest {{count}} orders. Use the filters to see others."
+    "truncated": "Showing the latest {{count}} orders. Use the filters to see others.",
+    "details": {
+      "title": "Order {{number}}",
+      "address": "Shipping address",
+      "noAddress": "No address",
+      "items": "Items",
+      "locked": "This order is locked, so the customer and address are hidden."
+    }
   },
   "products": {
     "name": "Product",
