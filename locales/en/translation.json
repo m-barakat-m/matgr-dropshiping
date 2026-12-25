@@ -239,7 +239,8 @@
     "UNKNOWN": "Something unexpected happened",
     "NOT_FOUND": "Not found",
     "INVALID_STATUS_TRANSITION": "This status change is not allowed",
-    "ORDER_LOCKED": "The order is locked until you top up the wallet"
+    "ORDER_LOCKED": "The order is locked until you top up the wallet",
+    "ROLE_IN_USE": "The role is assigned to members and cannot be deleted"
   },
   "stores": {
     "create": "Create store",
@@ -334,7 +335,8 @@
     "stats_export": "Export statistics",
     "marketing_manage": "Manage marketing",
     "themes_read": "View themes",
-    "themes_customize": "Customize themes"
+    "themes_customize": "Customize themes",
+    "shipping_manage": "Manage shipping"
   },
   "permissionGroups": {
     "settings": "Settings",
@@ -352,7 +354,8 @@
     "gateways": "Payment gateways",
     "stats": "Statistics",
     "marketing": "Marketing",
-    "themes": "Themes"
+    "themes": "Themes",
+    "shipping": "Shipping"
   },
   "rolesPage": {
     "role": "Role",
@@ -374,7 +377,8 @@
     "allowed": "Allowed",
     "denied": "Not allowed",
     "help": "Built-in roles are fixed. To change one, create a new role that starts from it and edit it.",
-    "notConnected": "Roles are not connected to the server yet"
+    "notConnected": "Roles are not connected to the server yet",
+    "saved": "Saved"
   },
   "reliability": {
     "title": "Customer record",

@@ -17,6 +17,7 @@ const known = [
   "NOT_FOUND",
   "INVALID_STATUS_TRANSITION",
   "ORDER_LOCKED",
+  "ROLE_IN_USE",
 ];
 
 /** مفتاح الترجمة لكود الخطأ القادم من الخادم */

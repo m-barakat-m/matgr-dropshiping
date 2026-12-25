@@ -59,6 +59,7 @@
 - `errors.ORDER_LOCKED`
 - `errors.RATE_LIMITED`
 - `errors.REFRESH_REUSED`
+- `errors.ROLE_IN_USE`
 - `errors.TOKEN_EXPIRED`
 - `errors.TOKEN_INVALID_OR_EXPIRED`
 - `errors.UNAUTHENTICATED`
@@ -116,6 +117,7 @@
 - `permissionGroups.products`
 - `permissionGroups.roles`
 - `permissionGroups.settings`
+- `permissionGroups.shipping`
 - `permissionGroups.staff`
 - `permissionGroups.stats`
 - `permissionGroups.store`
@@ -147,6 +149,7 @@
 - `permissions.roles_manage`
 - `permissions.settings_read`
 - `permissions.settings_update`
+- `permissions.shipping_manage`
 - `permissions.staff_invite`
 - `permissions.staff_read`
 - `permissions.staff_remove`
@@ -227,6 +230,7 @@
 - `rolesPage.permission`
 - `rolesPage.permissionRequired`
 - `rolesPage.role`
+- `rolesPage.saved`
 - `rolesPage.single`
 - `rolesPage.system`
 - `showcase.currency`

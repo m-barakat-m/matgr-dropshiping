@@ -16,7 +16,7 @@ import { ErrorState, LoadingState } from "@/widgets/StateViews";
 import { useToast } from "@/widgets/Toast";
 import { PAGE_LIMIT, updateOrderStatus } from "./api";
 import { orderColumns } from "./columns";
-import { cairoDay, statuses, type Order, type StatusChange } from "./model";
+import { cairoDay, nextStatuses, statuses, type Order, type StatusChange } from "./model";
 import { StatusForm } from "./StatusForm";
 import { useOrders } from "./useOrders";
 
@@ -49,7 +49,7 @@ function OrdersContent() {
       key: "actions",
       header: t("team.actions"),
       value: () => "",
-      render: (row) => row.isLocked ? "—" : (
+      render: (row) => row.isLocked || nextStatuses(row.status, can(permissions, "orders:cancel")).length === 0 ? "—" : (
         <Button variant="secondary" onClick={() => setEditing(row)}>{t("orders.changeStatus")}</Button>
       ),
     });
