@@ -1,6 +1,6 @@
 import type { CustomerHistory } from "./reliability";
 
-/** حسب docs/02 — Orders */
+/** حسب docs/02 | Orders */
 export const statuses = [
   "pending", "confirmed", "processing", "shipped", "delivered", "returned", "cancelled", "refunded",
 ] as const;

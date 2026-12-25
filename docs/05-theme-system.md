@@ -1,6 +1,6 @@
 # Theme System
 
-> المسؤولان: Tarek + Mohamed — مسودة
+> المسؤولان: Tarek + Mohamed | مسودة
 
 ## البنية
 `themes/theme-1/` و `themes/theme-2/`، ولكل قالب:

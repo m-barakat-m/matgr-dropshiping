@@ -1,7 +1,7 @@
 import { request } from "@/lib/api";
 import type { OrderStatus } from "@/features/orders/model";
 
-/** حسب docs/02 — POST /storefront/:subdomain/orders/track */
+/** حسب docs/02 | POST /storefront/:subdomain/orders/track */
 export interface Step {
   status: OrderStatus;
   at: string | null;
