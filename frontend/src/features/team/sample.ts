@@ -1,4 +1,4 @@
-/** بيانات تجريبية للتصميم إلى أن يعمل خادم الفريق (docs/02 — Store Staff) */
+/** بيانات تجريبية للتصميم إلى أن يعمل خادم الفريق (docs/02 | Store Staff) */
 export const roleKeys = [
   "general_manager", "general_supervisor", "supervision_manager", "supervisor", "accounts_manager",
   "accountant", "warehouse_manager", "warehouse_staff", "products_manager", "products_officer",

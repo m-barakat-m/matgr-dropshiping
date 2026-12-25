@@ -10,7 +10,7 @@
 | `FileField` | `label`، وخصائص `<input type="file">` | نصوص مترجمة |
 | `DataTable` | `caption`, `columns[{key, header, value}]`, `rows`, `rowKey`، و `render?` لكل عمود, `pageSize?` | ترتيب وبحث وصفحات في المتصفح |
 | `ToastProvider` / `useToast` | `toast(message, "success" \| "danger")` | تُغلق يدوياً |
-| `EmptyState`, `LoadingState` | — | |
+| `EmptyState`, `LoadingState` | - | |
 | `ErrorState` | `onRetry` | |
 | `StatCard` | `label`, `value`, `trend?` | |
 | `Modal`, `Drawer` | `open`, `title`, `onClose`, `children` | مبنيان على `<dialog>` |

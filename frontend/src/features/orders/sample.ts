@@ -24,7 +24,7 @@ export function sampleDetails(id: string): OrderDetails | undefined {
   const unit = (Number(found.total) / 2).toFixed(2);
   return {
     ...found,
-    items: [{ productId: "p1", variantId: "v1", name: { ar: "قميص قطن — أزرق، L", en: "Cotton shirt — Blue, L" }, quantity: 2, unitPrice: unit }],
+    items: [{ productId: "p1", variantId: "v1", name: { ar: "قميص قطن | أزرق، L", en: "Cotton shirt | Blue, L" }, quantity: 2, unitPrice: unit }],
     shippingAddress: found.isLocked ? null : { governorate: "الجيزة", city: "الدقي", street: "12 شارع التحرير" },
   };
 }

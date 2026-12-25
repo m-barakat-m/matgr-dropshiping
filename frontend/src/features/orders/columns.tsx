@@ -30,7 +30,7 @@ export function orderColumns(t: TFunction, locale: string): Column<Order>[] {
       header: t("reliability.title"),
       // -1: عميل جديد أو طلب محجوب
       value: (row) => (row.customer?.history && reliability(row.customer.history).score) ?? -1,
-      render: (row) => row.customer?.history ? <ReliabilityIndicator history={row.customer.history} /> : "—",
+      render: (row) => row.customer?.history ? <ReliabilityIndicator history={row.customer.history} /> : "-",
     },
     {
       key: "total",
