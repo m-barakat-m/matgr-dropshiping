@@ -254,7 +254,8 @@
     "UNKNOWN": "حدث خطأ غير متوقع",
     "NOT_FOUND": "غير موجود",
     "INVALID_STATUS_TRANSITION": "لا يمكن الانتقال إلى هذه الحالة",
-    "ORDER_LOCKED": "الطلب محجوب حتى تشحن المحفظة"
+    "ORDER_LOCKED": "الطلب محجوب حتى تشحن المحفظة",
+    "ROLE_IN_USE": "الدور مسند لأعضاء ولا يمكن حذفه"
   },
   "stores": {
     "create": "إنشاء متجر",
@@ -349,7 +350,8 @@
     "stats_export": "تصدير الإحصائيات",
     "marketing_manage": "إدارة التسويق",
     "themes_read": "عرض القوالب",
-    "themes_customize": "تخصيص القوالب"
+    "themes_customize": "تخصيص القوالب",
+    "shipping_manage": "إدارة الشحن"
   },
   "permissionGroups": {
     "settings": "الإعدادات",
@@ -367,7 +369,8 @@
     "gateways": "بوابات الدفع",
     "stats": "الإحصائيات",
     "marketing": "التسويق",
-    "themes": "القوالب"
+    "themes": "القوالب",
+    "shipping": "الشحن"
   },
   "rolesPage": {
     "role": "الدور",
@@ -393,7 +396,8 @@
     "allowed": "مسموح",
     "denied": "غير مسموح",
     "help": "الأدوار الأساسية ثابتة. لتغيير صلاحياتها أنشئ دوراً جديداً يبدأ بها ثم عدّله.",
-    "notConnected": "الأدوار غير مربوطة بالخادم بعد"
+    "notConnected": "الأدوار غير مربوطة بالخادم بعد",
+    "saved": "تم الحفظ"
   },
   "reliability": {
     "title": "مؤشر العميل",

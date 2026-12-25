@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { DashboardLayout, usePermissions } from "@/features/dashboard/DashboardLayout";
+import { errorKey } from "@/features/auth/errors";
+import { DashboardLayout, usePermissions, useStoreId } from "@/features/dashboard/DashboardLayout";
 import { store } from "@/features/dashboard/sample";
 import { can } from "@/features/session/permissions";
 import { Badge } from "@/widgets/Badge";
@@ -11,12 +12,15 @@ import { Button } from "@/widgets/Button";
 import { ConfirmDialog } from "@/widgets/ConfirmDialog";
 import { FormField } from "@/widgets/FormField";
 import { Modal } from "@/widgets/Modal";
+import { ErrorState, LoadingState } from "@/widgets/StateViews";
 import { Tabs } from "@/widgets/Tabs";
 import { useToast } from "@/widgets/Toast";
-import { groupPermissions, permissionKey, roles, type Role } from "./model";
+import { createRole, deleteRole, updateRole } from "./api";
+import { groupPermissions, permissionKey, type Role } from "./model";
 import { RoleForm } from "./RoleForm";
+import { useRoles } from "./useRoles";
 
-function RolesContent() {
+function RolesList({ roles, storeId, reload }: { roles: Role[]; storeId: string | undefined; reload: () => void }) {
   const { t } = useTranslation();
   const toast = useToast();
   const own = usePermissions();
@@ -24,9 +28,33 @@ function RolesContent() {
   const [key, setKey] = useState("general_manager");
   const [editing, setEditing] = useState<{ role?: Role }>();
   const [deleting, setDeleting] = useState<Role>();
-  const roleName = (role: Role) => role.name ?? t(`roles.${role.key}`);
+  const [busy, setBusy] = useState(false);
+  // اسم أدوار النظام يُترجم بالمفتاح، والمخصصة باسمها
+  const roleName = (role: Role) => (role.isSystem ? t(`roles.${role.key}`) : (role.name ?? role.key));
   const current = roles.find((role) => role.key === key) ?? roles[0]!;
-  const notConnected = () => toast(t("rolesPage.notConnected"), "danger");
+
+  async function change(action: (storeId: string) => Promise<unknown>) {
+    const close = () => {
+      setEditing(undefined);
+      setDeleting(undefined);
+    };
+    if (!storeId) {
+      close();
+      return toast(t("rolesPage.notConnected"), "danger");
+    }
+    setBusy(true);
+    try {
+      await action(storeId);
+      toast(t("rolesPage.saved"), "success");
+      reload();
+    } catch (error) {
+      toast(t(errorKey(error)), "danger");
+    } finally {
+      // النافذة تغطي الرسالة فتُغلق
+      close();
+      setBusy(false);
+    }
+  }
 
   const single = (
     <div className="flex flex-col gap-4">
@@ -103,7 +131,7 @@ function RolesContent() {
       <Breadcrumbs items={[{ label: t("nav.overview"), href: "/dashboard" }, { label: t("nav.roles") }]} />
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-bold">{t("nav.roles")}</h1>
-        <Badge tone="warning">{t("dashboard.sample")}</Badge>
+        {!storeId && <Badge tone="warning">{t("dashboard.sample")}</Badge>}
         {manage && <Button onClick={() => setEditing({})}>{t("rolesPage.create")}</Button>}
       </div>
       <p className="text-muted">{t("rolesPage.help")}</p>
@@ -114,14 +142,25 @@ function RolesContent() {
 
       <Modal open={Boolean(editing)} title={t(editing?.role ? "rolesPage.edit" : "rolesPage.create")} onClose={() => setEditing(undefined)}>
         {editing && (
-          <RoleForm initial={editing.role} own={own} roleName={roleName} onSave={() => { setEditing(undefined); notConnected(); }} />
+          <RoleForm initial={editing.role} roles={roles} busy={busy} own={own} roleName={roleName}
+            onSave={(name, permissions) => void change((id) => editing.role
+              ? updateRole(id, editing.role.id, { name, permissions })
+              : createRole(id, { name, permissions }))} />
         )}
       </Modal>
       <ConfirmDialog open={Boolean(deleting)} title={t("rolesPage.delete")}
         message={deleting ? t("rolesPage.deleteMessage", { name: roleName(deleting) }) : ""}
-        onClose={() => setDeleting(undefined)} onConfirm={() => { setDeleting(undefined); notConnected(); }} />
+        onClose={() => setDeleting(undefined)} onConfirm={() => deleting && void change((id) => deleteRole(id, deleting.id))} />
     </div>
   );
+}
+
+function RolesContent() {
+  const storeId = useStoreId();
+  const { roles, failure, reload } = useRoles(storeId);
+  if (failure) return <ErrorState onRetry={reload} />;
+  if (!roles) return <LoadingState />;
+  return <RolesList roles={roles} storeId={storeId} reload={reload} />;
 }
 
 export function Roles() {

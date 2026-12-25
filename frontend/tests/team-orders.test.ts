@@ -23,9 +23,9 @@ describe("order filters", () => {
 });
 
 describe("status options", () => {
-  it("hides the current status, and cancel without its permission", () => {
-    expect(nextStatuses("pending", false)).not.toContain("pending");
-    expect(nextStatuses("pending", false)).not.toContain("cancelled");
-    expect(nextStatuses("pending", true)).toContain("cancelled");
+  it("follows the server transitions, hiding cancel without its permission", () => {
+    expect(nextStatuses("pending", false)).toEqual(["confirmed"]);
+    expect(nextStatuses("pending", true)).toEqual(["confirmed", "cancelled"]);
+    expect(nextStatuses("cancelled", true)).toEqual([]);
   });
 });

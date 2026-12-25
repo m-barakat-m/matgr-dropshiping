@@ -35,9 +35,20 @@ export interface StatusChange {
   cancelReason?: (typeof cancelReasons)[number];
 }
 
-/** الخادم يفحص الانتقالات. هنا نستبعد الحالة الحالية، والإلغاء دون صلاحيته */
+/** نسخة من backend/src/orders/orders.ts (Mohamed). الخادم هو من يفرضها */
+const transitions: Record<OrderStatus, readonly OrderStatus[]> = {
+  pending: ["confirmed", "cancelled"],
+  confirmed: ["processing", "shipped", "cancelled"],
+  processing: ["shipped", "cancelled"],
+  shipped: ["delivered", "returned"],
+  delivered: ["refunded"],
+  returned: ["refunded"],
+  cancelled: [],
+  refunded: [],
+};
+
 export const nextStatuses = (current: OrderStatus, canCancel: boolean) =>
-  statuses.filter((status) => status !== current && (status !== "cancelled" || canCancel));
+  transitions[current].filter((status) => status !== "cancelled" || canCancel);
 
 /** اليوم بتوقيت القاهرة بصيغة YYYY-MM-DD */
 export const cairoDay = (iso: string) =>
