@@ -5,6 +5,7 @@ import { isValidCustomRole } from '../rbac/rbac.ts';
 import {
   CANCEL_ACTORS, CANCEL_REASONS, STATUSES, canTransition, customerHistory, type OrderRecord, type Status,
 } from '../orders/orders.ts';
+import { normalizePhone, trackingSteps } from '../orders/tracking.ts';
 import { HttpError, invalid, readBody, send, text, type Body } from './http.ts';
 
 /** بيانات تطوير في الذاكرة */
@@ -21,10 +22,14 @@ function sampleOrders(): OrderRecord[] {
     { status: 'pending' },
     { status: 'pending', isLocked: true, customerName: 'Omar Said', customerPhone: '+201000000002' },
   ];
-  return rows.map((row, index) => ({
-    ...base, ...row, status: row.status!, id: randomUUID(), number: index + 1, total: `${150 + index * 25}.00`,
-    createdAt: new Date(Date.now() - (rows.length - index) * 86_400_000).toISOString(),
-  }));
+  return rows.map((row, index) => {
+    const createdAt = new Date(Date.now() - (rows.length - index) * 86_400_000).toISOString();
+    const times: OrderRecord['times'] = { pending: createdAt, [row.status!]: createdAt };
+    if (row.confirmed) times.confirmed = createdAt;
+    if (row.shipped) times.shipped = createdAt;
+    return { ...base, ...row, status: row.status!, id: randomUUID(), number: index + 1,
+      total: `${150 + index * 25}.00`, createdAt, updatedAt: createdAt, times };
+  });
 }
 
 const cairoDay = (iso: string): string =>
@@ -135,6 +140,8 @@ export function createStoreRoutes() {
         Object.assign(order, { cancelledBy: by, cancelReason: reason });
       }
       order.status = status;
+      order.updatedAt = new Date().toISOString();
+      order.times[status] = order.updatedAt;
       if (status === 'confirmed' || status === 'shipped' || status === 'delivered' || status === 'returned') {
         order[status] = true;
       }
@@ -144,5 +151,15 @@ export function createStoreRoutes() {
     return false;
   }
 
-  return { open, handle };
+  /** تتبع عام: رقم الطلب والهاتف معاً، ولا يعيد بيانات العميل */
+  function track(storeId: string, body: Body) {
+    const number = Number(body.number);
+    const phone = normalizePhone(text(body, 'phone', 8, 20));
+    const order = stores.get(storeId)?.orders.find((o) => o.number === number && o.customerPhone === phone);
+    if (!order) throw new HttpError(404, 'ORDER_NOT_FOUND');
+    const { status, total, currency, createdAt, updatedAt, times } = order;
+    return { number, status, total, currency, createdAt, updatedAt, steps: trackingSteps(status, times) };
+  }
+
+  return { open, handle, track };
 }

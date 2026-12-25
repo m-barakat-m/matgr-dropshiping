@@ -32,6 +32,9 @@ export interface OrderRecord {
   returned: boolean;
   cancelledBy?: string;
   cancelReason?: string;
+  updatedAt: string;
+  /** وقت بلوغ كل حالة */
+  times: Partial<Record<Status, string>>;
 }
 
 /** مطابق لـ app.customer_history: الطلبات السابقة فقط لنفس العميل في نفس المتجر */

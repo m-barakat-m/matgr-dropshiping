@@ -169,7 +169,21 @@
 ### GET /storefront/:subdomain/products
 ### GET /storefront/:subdomain/products/:slug
 ### POST /storefront/:subdomain/orders
-### GET /storefront/:subdomain/orders/:id (auth customer)
+الشراء بدون حساب مسموح. يعيد `number` للتتبع.
+
+### POST /storefront/:subdomain/orders/track (بدون جلسة)
+body: `{ number, phone }` (الهاتف المسجل في الطلب). حد: 10 محاولات في الدقيقة لكل IP. خطأ واحد `404 ORDER_NOT_FOUND` سواء كان الخطأ في الرقم أو الهاتف.
+
+`{ number, status, total, currency, createdAt, updatedAt, steps: [{ status, at, state }] }`
+- `steps`: `pending, confirmed, processing, shipped, delivered`، و`state`: `done | current | upcoming`، و`at` قد يكون `null`.
+- عند `cancelled, returned, refunded` لا توجد خطوة `current`؛ تعرض الواجهة الحالة منفصلة.
+- لا تُعاد بيانات العميل أو عنوانه.
+
+### GET /storefront/:subdomain/orders (بجلسة عميل)
+طلبات العميل المسجل دون إدخال رقم أو هاتف.
+
+### GET /storefront/:subdomain/orders/:id (بجلسة عميل)
+نفس شكل التتبع مع `items`.
 
 ## Geo
 ### GET /geo/countries

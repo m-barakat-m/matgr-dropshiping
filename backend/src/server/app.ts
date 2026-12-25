@@ -113,7 +113,7 @@ export async function createApp(options: AppOptions) {
   async function route(request: IncomingMessage, response: ServerResponse): Promise<void> {
     const url = new URL(request.url ?? '/', 'http://localhost');
     const action = `${request.method} ${url.pathname}`;
-    if (request.method === 'POST' && url.pathname.startsWith('/v1/auth/')) limit(request, url.pathname);
+    if (request.method === 'POST' && (url.pathname.startsWith('/v1/auth/') || url.pathname.endsWith('/orders/track'))) limit(request, url.pathname);
 
     switch (action) {
       case 'POST /v1/auth/register': {
@@ -175,6 +175,12 @@ export async function createApp(options: AppOptions) {
         authenticate(request);
         return send(response, 200, PERMISSIONS);
       default: {
+        const shop = /^\/v1\/storefront\/([^/]+)\/orders\/track$/.exec(url.pathname)?.[1];
+        if (shop && request.method === 'POST') {
+          const store = [...stores.values()].flat().find((s) => s.subdomain === shop);
+          if (!store) throw new HttpError(404, 'STORE_NOT_FOUND');
+          return send(response, 200, storeRoutes.track(store.id, await readBody(request)));
+        }
         const storeId = /^\/v1\/stores\/([^/]+)\//.exec(url.pathname)?.[1];
         if (storeId) {
           const user = authenticate(request);
