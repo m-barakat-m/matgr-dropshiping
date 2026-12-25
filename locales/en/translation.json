@@ -216,7 +216,11 @@
     "priceHelp": "Property prices are optional; without one the product price applies. A combination price beats a size or color price; if two apply, the higher one is used.",
     "finalPrice": "Applied price: {{price}}",
     "noPrice": "No price set",
-    "priceRequired": "Enter the product price (above zero)"
+    "priceRequired": "Enter the product price (above zero)",
+    "delete": "Delete",
+    "deleteItem": "Delete {{name}}",
+    "deleteMessage": "Delete the product “{{name}}”?",
+    "truncated": "Only the first {{count}} products are shown."
   },
   "roles": {
     "owner": "Owner",

@@ -200,6 +200,9 @@
 - `products.categories.clothes`
 - `products.categories.shoes`
 - `products.category`
+- `products.delete`
+- `products.deleteItem`
+- `products.deleteMessage`
 - `products.finalPrice`
 - `products.images`
 - `products.name`
@@ -216,6 +219,7 @@
 - `products.stockState.in`
 - `products.stockState.low`
 - `products.stockState.out`
+- `products.truncated`
 - `products.valuePrice`
 - `products.variantPrice`
 - `products.variantStock`
