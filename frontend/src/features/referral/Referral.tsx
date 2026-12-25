@@ -24,9 +24,10 @@ function ReferralContent() {
   if (!data) return <LoadingState />;
 
   const date = new Intl.DateTimeFormat(`${i18n.language}-u-nu-latn`, { dateStyle: "medium", timeZone: "Africa/Cairo" });
+  const money = new Intl.NumberFormat(`${i18n.language}-u-nu-latn`, { style: "currency", currency: "EGP" });
   const columns: Column<Commission>[] = [
     { key: "date", header: t("referral.date"), value: (row) => row.createdAt, render: (row) => date.format(new Date(row.createdAt)) },
-    { key: "amount", header: t("wallet.amount"), value: (row) => Number(row.amount), render: (row) => <span dir="ltr">{row.amount}</span> },
+    { key: "amount", header: t("wallet.amount"), value: (row) => Number(row.amount), render: (row) => money.format(Number(row.amount)) },
     {
       key: "paid",
       header: t("orders.status.label"),

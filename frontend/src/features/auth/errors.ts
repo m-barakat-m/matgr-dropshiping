@@ -21,6 +21,9 @@ const known = [
   "GOVERNORATE_ALREADY_ZONED",
   "INSUFFICIENT_BALANCE",
   "SUBSCRIPTION_UNAVAILABLE",
+  "ORDER_NOT_FOUND",
+  "STORE_NOT_FOUND",
+  "ORDER_REJECTED",
 ];
 
 /** مفتاح الترجمة لكود الخطأ القادم من الخادم */
