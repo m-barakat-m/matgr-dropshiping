@@ -41,7 +41,7 @@ https://github.com/m-barakat-m/matgr-dropshiping
 | 11 | wallet-shipping.md | Mohamed + Karem | المحفظة |
 | 12 | payment-gateways.md | Mohamed + Karem | بوابات الدفع |
 | 13 | geo-data.md | Karem | بيانات البلدان |
-| 14 | event-bus.md | Mohamed | الأحداث |
+| 14 | event-bus.md | Karem | الأحداث |
 | 15 | how-to-add-theme.md | Mohamed + Tarek | دليل قالب جديد |
 | 16 | coding-standards.md | الجميع | معايير الكود |
 | 17 | deployment.md | Mohamed + Karem | النشر |

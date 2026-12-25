@@ -3,3 +3,7 @@ node_modules/
 next-env.d.ts
 *.tsbuildinfo
 .env*
+
+# Stitch (auto-added)
+.stitch/
+.stitch.lock
