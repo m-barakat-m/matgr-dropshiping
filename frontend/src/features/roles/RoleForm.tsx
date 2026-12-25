@@ -5,16 +5,18 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/widgets/Button";
 import { CheckboxGroup } from "@/widgets/CheckboxGroup";
 import { FormField } from "@/widgets/FormField";
-import { canGrant, groupPermissions, permissionKey, roles, type Role } from "./model";
+import { canGrant, groupPermissions, permissionKey, type Role } from "./model";
 
 interface Props {
   initial?: Role;
+  roles: Role[];
+  busy: boolean;
   own: readonly string[] | undefined;
   roleName: (role: Role) => string;
-  onSave: () => void;
+  onSave: (name: string, permissions: string[]) => void;
 }
 
-export function RoleForm({ initial, own, roleName, onSave }: Props) {
+export function RoleForm({ initial, roles, busy, own, roleName, onSave }: Props) {
   const { t } = useTranslation();
   const [name, setName] = useState(initial?.name ?? "");
   const [selected, setSelected] = useState<string[]>([...(initial?.permissions ?? [])]);
@@ -28,7 +30,7 @@ export function RoleForm({ initial, own, roleName, onSave }: Props) {
   function submit(event: FormEvent) {
     event.preventDefault();
     setSubmitted(true);
-    if (name.trim() && selected.length > 0) onSave();
+    if (name.trim() && selected.length > 0) onSave(name.trim(), selected);
   }
 
   return (
@@ -48,7 +50,7 @@ export function RoleForm({ initial, own, roleName, onSave }: Props) {
         );
       })}
       {submitted && selected.length === 0 && <p role="alert" className="text-sm text-danger">{t("rolesPage.permissionRequired")}</p>}
-      <Button type="submit">{t("team.save")}</Button>
+      <Button type="submit" disabled={busy}>{t("team.save")}</Button>
     </form>
   );
 }

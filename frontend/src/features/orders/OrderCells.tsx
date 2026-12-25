@@ -3,14 +3,12 @@
 import { useTranslation } from "react-i18next";
 import { Badge, type BadgeTone } from "@/widgets/Badge";
 import { reliability, type CustomerHistory, type ReliabilityLevel } from "./reliability";
-import type { Order, OrderStatus } from "./sample";
+import type { Order, OrderStatus } from "./model";
 
 const statusTones: Record<OrderStatus, BadgeTone> = {
-  pending: "warning", confirmed: "neutral", shipped: "neutral", delivered: "success", returned: "danger", cancelled: "danger",
+  pending: "warning", confirmed: "neutral", processing: "neutral", shipped: "neutral", delivered: "success", returned: "danger", cancelled: "danger", refunded: "danger",
 };
 const levelTones: Record<ReliabilityLevel, BadgeTone> = { new: "neutral", good: "success", medium: "warning", risk: "danger" };
-
-export const statuses = Object.keys(statusTones) as OrderStatus[];
 
 export function StatusBadge({ status }: { status: OrderStatus }) {
   const { t } = useTranslation();

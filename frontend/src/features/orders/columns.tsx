@@ -2,12 +2,12 @@ import type { TFunction } from "i18next";
 import type { Column } from "@/widgets/DataTable";
 import { CustomerCell, ReliabilityIndicator, StatusBadge } from "./OrderCells";
 import { reliability } from "./reliability";
-import type { Order } from "./sample";
+import type { Order } from "./model";
 
 /** أعمدة الطلبات المشتركة بين صفحة الطلبات والنظرة العامة */
-export function orderColumns(t: TFunction, money: Intl.NumberFormat): Column<Order>[] {
+export function orderColumns(t: TFunction, locale: string): Column<Order>[] {
   return [
-    { key: "number", header: t("orders.number"), value: (row) => row.id },
+    { key: "number", header: t("orders.number"), value: (row) => row.number },
     {
       key: "customer",
       header: t("orders.customer"),
@@ -18,10 +18,15 @@ export function orderColumns(t: TFunction, money: Intl.NumberFormat): Column<Ord
       key: "reliability",
       header: t("reliability.title"),
       // -1: عميل جديد أو طلب محجوب
-      value: (row) => (row.customer && reliability(row.customer.history).score) ?? -1,
-      render: (row) => row.customer ? <ReliabilityIndicator history={row.customer.history} /> : "—",
+      value: (row) => (row.customer?.history && reliability(row.customer.history).score) ?? -1,
+      render: (row) => row.customer?.history ? <ReliabilityIndicator history={row.customer.history} /> : "—",
     },
-    { key: "total", header: t("orders.total"), value: (row) => row.total, render: (row) => money.format(row.total) },
+    {
+      key: "total",
+      header: t("orders.total"),
+      value: (row) => Number(row.total),
+      render: (row) => new Intl.NumberFormat(locale, { style: "currency", currency: row.currency }).format(Number(row.total)),
+    },
     {
       key: "status",
       header: t("orders.status.label"),

@@ -1,6 +1,7 @@
 import { ownerOnly, permissions, systemRoles } from "./catalog";
 
 export interface Role {
+  id: string;
   key: string;
   /** اسم الدور المخصص. أدوار النظام تُترجم من roles.<key> */
   name?: string;
@@ -9,8 +10,8 @@ export interface Role {
 }
 
 export const roles: Role[] = [
-  ...Object.entries(systemRoles).map(([key, list]) => ({ key, isSystem: true, permissions: list })),
-  { key: "custom_1", name: "Customer care", isSystem: false, permissions: ["orders:read", "customers:read", "orders:update"] },
+  ...Object.entries(systemRoles).map(([key, list]) => ({ id: key, key, isSystem: true, permissions: list })),
+  { id: "custom_1", key: "custom_1", name: "Customer care", isSystem: false, permissions: ["orders:read", "customers:read", "orders:update"] },
 ];
 
 /** صلاحيات مجمعة حسب القسم (ما قبل ":") بترتيب القائمة */
