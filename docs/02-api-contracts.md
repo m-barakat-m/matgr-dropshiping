@@ -6,38 +6,81 @@
 ## Convention
 - Base URL: `https://api.platform.com/v1`
 - Auth: `Authorization: Bearer <jwt>`
-- Tenancy: `X-Store-Subdomain: store1` (أو من subdomain)
-- Response: `{ success, data, error, meta }`
-- Errors: `{ success: false, error: { code, message, details } }`
+- Tenancy: من المسار (`:storeId` أو `:subdomain`)، و`X-Store-Subdomain` اختياري ويجب أن يطابقه.
+- Response: `{ success: true, data, meta? }`
+- Errors: `{ success: false, error: { code, details?: [{ field, code }] } }` — أكواد ثابتة تترجمها الواجهة.
+- Pagination: `?page=1&limit=20&sort=-createdAt&search=` و`meta: { page, limit, total, totalPages }`. الحد الأقصى `limit=100`. الفلاتر بأسماء الحقول.
+- كل endpoint قد يرجع `400 VALIDATION_ERROR` و`429 RATE_LIMITED`، والمحمي `401 UNAUTHENTICATED` أو `401 TOKEN_EXPIRED` (تستدعي الواجهة refresh) و`403 FORBIDDEN`.
+
+`Session = { accessToken, expiresIn, user: { id, name, email, locale } }`
 
 ## Auth
-### POST /auth/register
-### POST /auth/login
-### POST /auth/refresh
-### POST /auth/logout
-### POST /auth/forgot-password
-### POST /auth/reset-password
+| Method | Path | Body | Success | Errors |
+|---|---|---|---|---|
+| POST | /auth/register | name, email, password, locale, referralCode? | 201 `{ user }` | 409 EMAIL_TAKEN |
+| POST | /auth/verify-email | token | 204 | 400 TOKEN_INVALID_OR_EXPIRED |
+| POST | /auth/login | email, password | 200 Session + cookie | 401 INVALID_CREDENTIALS, 403 EMAIL_NOT_VERIFIED |
+| POST | /auth/refresh | — | 200 Session | 401 REFRESH_REUSED, 403 CSRF_INVALID |
+| POST | /auth/logout | — | 204 | 403 CSRF_INVALID |
+| POST | /auth/logout-all | — | 204 | |
+| POST | /auth/forgot-password | email | 202 دائماً | |
+| POST | /auth/reset-password | token, password | 204 | 400 TOKEN_INVALID_OR_EXPIRED |
+| GET | /auth/me | — | `{ user, stores: [{ id, name, subdomain, roles[], permissions[] }] }` | |
+| PATCH | /auth/me | name?, locale? | `{ user }` | |
+| POST | /auth/change-password | currentPassword, newPassword | 204 ويلغي باقي الجلسات | 401 INVALID_CREDENTIALS |
+
+### OAuth (Google فقط)
+- `GET /auth/google?returnTo=` تحويل إلى Google. `returnTo` مسار من قائمة مسموحة.
+- `GET /auth/google/callback` يضبط cookie ويحوّل إلى الواجهة، ثم تستدعي `/auth/refresh`. الفشل: `?error=OAUTH_FAILED`.
 
 ## Stores
-### GET /stores
-### POST /stores
-### GET /stores/:id
-### PATCH /stores/:id
-### DELETE /stores/:id
-### GET /stores/check-subdomain?subdomain=xxx
+| Method | Path | Permission | Body / Success | Errors |
+|---|---|---|---|---|
+| GET | /stores | مسجل | متاجر المستخدم | |
+| POST | /stores | مسجل | name, subdomain, defaultLocale, currency → 201 والمنشئ owner | 409 SUBDOMAIN_TAKEN |
+| GET | /stores/check-subdomain?subdomain= | مسجل | `{ available }` | |
+| GET | /stores/:storeId | settings:read | `{ store }` | 404 STORE_NOT_FOUND |
+| PATCH | /stores/:storeId | settings:update | name?, defaultLocale?, currency? | |
+| DELETE | /stores/:storeId | store:delete | 204 | 409 STORE_HAS_ORDERS |
 
 ## Store Staff
-### GET /stores/:storeId/staff
-### POST /stores/:storeId/staff/invite
-### PATCH /stores/:storeId/staff/:userId
-### DELETE /stores/:storeId/staff/:userId
+| Method | Path | Permission | Body / Success | Errors |
+|---|---|---|---|---|
+| GET | /stores/:storeId/staff | staff:read | أعضاء مع roles[] | |
+| POST | /stores/:storeId/staff/invite | staff:invite | roleIds[], email? → 201 `{ id, inviteUrl, expiresAt }` | 409 ALREADY_MEMBER |
+| GET | /stores/:storeId/invitations | staff:read | المعلقة | |
+| DELETE | /stores/:storeId/invitations/:id | staff:invite | 204 | |
+| POST | /invitations/accept | مسجل | token → `{ storeId, roles[] }` | 400 TOKEN_INVALID_OR_EXPIRED |
+| PATCH | /stores/:storeId/staff/:userId | staff:update | roleIds[] | 409 LAST_OWNER |
+| DELETE | /stores/:storeId/staff/:userId | staff:remove | 204 | 409 LAST_OWNER |
+| GET | /permissions | مسجل | `string[]` | |
+| GET | /stores/:storeId/roles | staff:read | `{ id, key, name, isSystem, permissions[] }` | |
+| POST | /stores/:storeId/roles | roles:manage | name, permissions[] → 201 | |
+| PATCH | /stores/:storeId/roles/:roleId | roles:manage | name?, permissions[] (المخصصة فقط) | |
+| DELETE | /stores/:storeId/roles/:roleId | roles:manage | 204 | 409 ROLE_IN_USE |
+| GET | /stores/:storeId/audit-logs | audit:read | سجل التدقيق | |
+
+الدعوة لمرة واحدة، مدتها 7 أيام، وبالرابط أو بالبريد. إن حُدد email فلا يقبلها غيره.
+
+## Customer Auth
+حساب العميل **خاص بكل متجر**، والبريد فريد داخل المتجر فقط، ورمز متجر مرفوض في غيره. البادئة `/storefront/:subdomain/auth`، والمسارات `register, login, refresh, logout, forgot-password, reset-password` و`GET me`، بنفس أجسام Auth دون stores ودون اشتراط تأكيد البريد. خطأ: 404 STORE_NOT_FOUND، 409 EMAIL_TAKEN.
 
 ## Products
-### GET /stores/:storeId/products
-### POST /stores/:storeId/products
-### GET /stores/:storeId/products/:id
-### PATCH /stores/:storeId/products/:id
-### DELETE /stores/:storeId/products/:id
+
+### تسعير المتغيرات (المرحلة 2)
+- body الإنشاء والتعديل: `basePrice` (إلزامي لكل منتج، مستقل عن الخصائص)، و`options: [{ name, values: [{ value, price? }] }]`، و`variants: [{ values[], price?, stock }]`.
+- السعر: سعر التوليفة، ثم أعلى سعر خاص بين قيمها، ثم `basePrice`. أي خاصية بلا سعر تأخذ `basePrice`.
+- الطلب يرسل `variantId` و`quantity` فقط، والخادم يحسب السعر.
+
+`Product = { id, slug, name, description, basePrice, images[], isActive, categoryIds[], options[], variants[] }`. حقلا `name` و`description` كائن بمفتاح اللغة ويلزم لغة المتجر الافتراضية، والمبالغ نص عشري.
+
+| Method | Path | Permission | ملاحظة |
+|---|---|---|---|
+| GET | /stores/:storeId/products | products:read | `page, limit, sort, search, categoryId, isActive` |
+| POST | /stores/:storeId/products | products:create | 201 Product، 409 SLUG_TAKEN أو SKU_TAKEN |
+| GET | /stores/:storeId/products/:id | products:read | 404 NOT_FOUND |
+| PATCH | /stores/:storeId/products/:id | products:update | حقول جزئية |
+| DELETE | /stores/:storeId/products/:id | products:delete | 204 |
 
 ## Categories
 ### GET /stores/:storeId/categories
@@ -47,19 +90,62 @@
 
 ## Orders
 ### GET /stores/:storeId/orders
+`orders:read` — query: `page, limit, sort=-createdAt, status, from, to, search` (التاريخ `YYYY-MM-DD` بتوقيت القاهرة، والطرفان مشمولان).
+
+`status`: `pending, confirmed, processing, shipped, delivered, returned, cancelled, refunded`
+
+`data: Order[]`، و`Order = { id, number, status, isLocked, total, currency, itemsCount, createdAt, customer: { name, phone, history: { confirmed, unconfirmed, received, refused } } | null }`
+
+`history` من طلبات العميل السابقة في نفس المتجر فقط (`app.customer_history`).
+
+المبالغ نص عشري مثل `"150.00"`. **الطلب المحجوب:** `isLocked: true` و`customer: null`، والبحث لا يطابق بيانات عميله.
+
 ### GET /stores/:storeId/orders/:id
+`orders:read` — `Order` مع `items: [{ productId, variantId, name, quantity, unitPrice }]` و`shippingAddress`، والأخير `null` للمحجوب. خطأ: 404 NOT_FOUND.
+
 ### PATCH /stores/:storeId/orders/:id/status
+`orders:update_status` — body: `{ status, cancelledBy?, cancelReason? }`، والأخيران إلزاميان عند `cancelled` (`cancelledBy`: `customer, merchant`؛ `cancelReason`: `unreachable, customer_request, out_of_stock, other`). والإلغاء يتطلب `orders:cancel`. خطأ: 409 INVALID_STATUS_TRANSITION، 409 ORDER_LOCKED.
 
 ## Themes
 ### GET /themes
 ### GET /stores/:storeId/theme
 ### PATCH /stores/:storeId/theme
 
-## Wallet
-### GET /stores/:storeId/wallet
-### POST /stores/:storeId/wallet/topup-requests
-### GET /stores/:storeId/wallet/topup-requests
-### GET /stores/:storeId/wallet/transactions
+## Wallet (محفظة واحدة لكل تاجر)
+### GET /wallet
+`{ balance, creditLimit, availableCredit, lockedOrders }` — الـ `balance` قد يكون سالباً.
+### POST /wallet/topup-requests
+### GET /wallet/topup-requests
+### GET /wallet/transactions
+
+## Shipping (الموجة 1) — `shipping:manage`
+| Method | Path | Body / Success |
+|---|---|---|
+| GET | /stores/:storeId/shipping | `{ countries: [{ countryId, price }], zones: [Zone] }` |
+| PUT | /stores/:storeId/shipping/countries/:countryId | `{ price }` |
+| DELETE | /stores/:storeId/shipping/countries/:countryId | 204 |
+| POST | /stores/:storeId/shipping/zones | `Zone = { id, countryId, name, price, isActive, governorateIds[] }`، 409 GOVERNORATE_ALREADY_ZONED |
+| PATCH/DELETE | /stores/:storeId/shipping/zones/:id | تعديل أو حذف |
+| GET | /storefront/:subdomain/shipping?governorateId= | `{ price }`، أو `null` إن كان المتجر لا يشحن |
+
+أولوية السعر: المجموعة، ثم الدولة. الخادم يضيفه إلى إجمالي الطلب.
+
+## Plans (الموجة 1)
+| Method | Path | Permission | Success |
+|---|---|---|---|
+| GET | /plans | مسجل | `[{ key, priceUsd, priceEgp }]` |
+| GET | /subscription | wallet:read | `{ planKey, endsAt }` أو `null` |
+| POST | /subscription | المالك | `{ planKey: "unlimited" }`، 409 INSUFFICIENT_BALANCE أو SUBSCRIPTION_UNAVAILABLE |
+
+40$ شهرياً من رصيد موجب بسعر صرف يحدده الأدمن، والتجديد يدوي.
+
+## Referrals (الموجتان 1 و5)
+| Method | Path | Success |
+|---|---|---|
+| GET | /referral | `{ code, url }` (المالك) |
+| GET | /referral/commissions | `[{ amount, createdAt, paidAt }]` |
+
+`referralCode` يُرسل عند التسجيل فقط، والرمز غير المعروف يُتجاهل. 20% للمستوى المباشر فقط.
 
 ## Payment Gateways
 ### GET /stores/:storeId/payment-gateways
@@ -70,6 +156,8 @@
 ## Admin
 ### GET /admin/merchants
 ### PATCH /admin/merchants/:id
+### PATCH /admin/merchants/:id/credit-limit
+`admin:wallet` — body: `{ creditLimit, reason }` (قيمة غير سالبة). يُسجل في audit.
 ### GET /admin/stores
 ### GET /admin/wallet/topup-requests
 ### PATCH /admin/wallet/topup-requests/:id
@@ -93,7 +181,7 @@
 ### GET /stores/:storeId/i18n/:locale
 
 ## Rate Limits
-- Auth: 10 req/min
+- Auth: 10 req/min لكل IP
 - API: 100 req/min per user
 - Storefront: 300 req/min per store
 

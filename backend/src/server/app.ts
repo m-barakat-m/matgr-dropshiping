@@ -1,0 +1,210 @@
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+import { randomBytes, randomUUID } from 'node:crypto';
+import { issueAccessToken, verifyAccessToken } from '../auth/access-token.ts';
+import { memoryRefreshRepository } from '../auth/memory-refresh-repository.ts';
+import { hashPassword, verifyPassword } from '../auth/password.ts';
+import { RefreshError, RefreshTokenService } from '../auth/refresh-tokens.ts';
+import { PERMISSIONS, SYSTEM_ROLES } from '../rbac/permissions.ts';
+import { HttpError, readBody, send, text, type Body } from './http.ts';
+import { createStoreRoutes } from './store-routes.ts';
+
+/** خادم تطوير: البيانات في الذاكرة وتضيع عند إعادة التشغيل */
+export interface AppOptions {
+  webOrigin: string;
+  secret: string;
+  sendLink: (email: string, url: string) => void;
+  demo?: { email: string; password: string };
+}
+
+interface User { id: string; name: string; email: string; locale: string; passwordHash: string; verified: boolean }
+interface OneTimeToken { userId: string; purpose: 'verify' | 'reset'; expiresAt: number }
+const COOKIE = 'rt';
+const HOUR = 60 * 60 * 1000;
+
+function email(body: Body): string {
+  const value = text(body, 'email').trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+    throw new HttpError(400, 'VALIDATION_ERROR', [{ field: 'email', code: 'INVALID' }]);
+  }
+  return value;
+}
+
+const cookie = (value: string, maxAge: number): string =>
+  `${COOKIE}=${value}; HttpOnly; SameSite=Lax; Path=/v1/auth; Max-Age=${maxAge}`;
+
+const readCookie = (request: IncomingMessage): string | undefined =>
+  request.headers.cookie?.split(';').map((part) => part.trim()).find((part) => part.startsWith(`${COOKIE}=`))?.slice(COOKIE.length + 1);
+
+const publicUser = ({ id, name, email, locale }: User) => ({ id, name, email, locale });
+
+export async function createApp(options: AppOptions) {
+  const users = new Map<string, User>();
+  const tokens = new Map<string, OneTimeToken>();
+  const hits = new Map<string, number[]>();
+  const stores = new Map<string, { id: string; name: string; subdomain: string }[]>();
+  const sessions = new RefreshTokenService(memoryRefreshRepository());
+  const storeRoutes = createStoreRoutes();
+
+  const byEmail = (value: string) => [...users.values()].find((user) => user.email === value);
+
+  async function addUser(name: string, address: string, password: string, locale: string, verified: boolean) {
+    const passwordHash = await hashPassword(password);
+    if (byEmail(address)) throw new HttpError(409, 'EMAIL_TAKEN');
+    const user = { id: randomUUID(), name, email: address, locale, passwordHash, verified };
+    users.set(user.id, user);
+    return user;
+  }
+
+  if (options.demo) {
+    const user = await addUser('Demo Owner', options.demo.email, options.demo.password, 'ar', true);
+    const id = randomUUID();
+    stores.set(user.id, [{ id, name: 'Demo Store', subdomain: 'demo' }]);
+    storeRoutes.open(id);
+  }
+
+  function link(user: User, purpose: OneTimeToken['purpose'], path: string): void {
+    const token = randomBytes(32).toString('base64url');
+    tokens.set(token, { userId: user.id, purpose, expiresAt: Date.now() + HOUR });
+    options.sendLink(user.email, `${options.webOrigin}/${path}?token=${token}`);
+  }
+
+  function consume(body: Body, purpose: OneTimeToken['purpose']): User {
+    const token = text(body, 'token');
+    const entry = tokens.get(token);
+    const user = entry && users.get(entry.userId);
+    if (!user || entry.purpose !== purpose || entry.expiresAt < Date.now()) {
+      throw new HttpError(400, 'TOKEN_INVALID_OR_EXPIRED');
+    }
+    tokens.delete(token);
+    return user;
+  }
+
+  function authenticate(request: IncomingMessage): User {
+    const token = request.headers.authorization?.replace(/^Bearer /, '') ?? '';
+    const principal = verifyAccessToken(token, options.secret);
+    if (!principal) {
+      // توقيع صحيح لكن منتهي
+      throw new HttpError(401, verifyAccessToken(token, options.secret, 0) ? 'TOKEN_EXPIRED' : 'UNAUTHENTICATED');
+    }
+    const user = principal.kind === 'merchant' ? users.get(principal.subjectId) : undefined;
+    if (!user) throw new HttpError(401, 'UNAUTHENTICATED');
+    return user;
+  }
+
+  function startSession(response: ServerResponse, user: User, refreshToken: string): void {
+    response.setHeader('Set-Cookie', cookie(refreshToken, 30 * 24 * 60 * 60));
+    const accessToken = issueAccessToken({ kind: 'merchant', subjectId: user.id }, options.secret);
+    send(response, 200, { accessToken, expiresIn: 900, user: publicUser(user) });
+  }
+
+  function requireCsrf(request: IncomingMessage): void {
+    if (request.headers.origin !== options.webOrigin || request.headers['x-csrf'] !== '1') {
+      throw new HttpError(403, 'CSRF_INVALID');
+    }
+  }
+
+  function limit(request: IncomingMessage, path: string): void {
+    const key = `${request.socket.remoteAddress} ${path}`;
+    const recent = (hits.get(key) ?? []).filter((at) => at > Date.now() - 60_000);
+    if (recent.length >= 10) throw new HttpError(429, 'RATE_LIMITED');
+    hits.set(key, [...recent, Date.now()]);
+  }
+
+  async function route(request: IncomingMessage, response: ServerResponse): Promise<void> {
+    const url = new URL(request.url ?? '/', 'http://localhost');
+    const action = `${request.method} ${url.pathname}`;
+    if (request.method === 'POST' && url.pathname.startsWith('/v1/auth/')) limit(request, url.pathname);
+
+    switch (action) {
+      case 'POST /v1/auth/register': {
+        const body = await readBody(request);
+        const locale = body.locale === 'en' ? 'en' : 'ar';
+        const user = await addUser(text(body, 'name', 1, 100), email(body), text(body, 'password', 8, 128), locale, false);
+        link(user, 'verify', 'verify-email');
+        return send(response, 201, { user: publicUser(user) });
+      }
+      case 'POST /v1/auth/verify-email':
+        consume(await readBody(request), 'verify').verified = true;
+        return send(response, 204);
+      case 'POST /v1/auth/login': {
+        const body = await readBody(request);
+        const user = byEmail(email(body));
+        const password = text(body, 'password', 1, 128);
+        if (!user || !(await verifyPassword(password, user.passwordHash))) throw new HttpError(401, 'INVALID_CREDENTIALS');
+        if (!user.verified) throw new HttpError(403, 'EMAIL_NOT_VERIFIED');
+        return startSession(response, user, await sessions.issue(user.id));
+      }
+      case 'POST /v1/auth/refresh': {
+        requireCsrf(request);
+        const next = await sessions.rotate(readCookie(request) ?? '');
+        const user = users.get(next.subjectId);
+        if (!user) throw new HttpError(401, 'UNAUTHENTICATED');
+        return startSession(response, user, next.token);
+      }
+      case 'POST /v1/auth/logout':
+        requireCsrf(request);
+        await sessions.revoke(readCookie(request) ?? '');
+        response.setHeader('Set-Cookie', cookie('', 0));
+        return send(response, 204);
+      case 'POST /v1/auth/logout-all':
+        await sessions.revokeAll(authenticate(request).id);
+        response.setHeader('Set-Cookie', cookie('', 0));
+        return send(response, 204);
+      case 'POST /v1/auth/forgot-password': {
+        const user = byEmail(email(await readBody(request)));
+        if (user) link(user, 'reset', 'reset-password');
+        return send(response, 202);
+      }
+      case 'POST /v1/auth/reset-password': {
+        const body = await readBody(request);
+        const password = text(body, 'password', 8, 128);
+        const user = consume(body, 'reset');
+        user.passwordHash = await hashPassword(password);
+        await sessions.revokeAll(user.id);
+        return send(response, 204);
+      }
+      case 'GET /v1/auth/me': {
+        const user = authenticate(request);
+        const owned = (stores.get(user.id) ?? []).map((store) => ({ ...store, roles: ['owner'], permissions: SYSTEM_ROLES.owner }));
+        return send(response, 200, { user: publicUser(user), stores: owned });
+      }
+      case 'GET /v1/auth/google':
+        response.writeHead(302, { Location: `${options.webOrigin}/login?error=OAUTH_FAILED` }).end();
+        return;
+      case 'GET /v1/permissions':
+        authenticate(request);
+        return send(response, 200, PERMISSIONS);
+      default: {
+        const storeId = /^\/v1\/stores\/([^/]+)\//.exec(url.pathname)?.[1];
+        if (storeId) {
+          const user = authenticate(request);
+          if (!stores.get(user.id)?.some((store) => store.id === storeId)) throw new HttpError(404, 'STORE_NOT_FOUND');
+          if (await storeRoutes.handle(request, response, url, storeId, SYSTEM_ROLES.owner)) return;
+        }
+        throw new HttpError(404, 'NOT_FOUND');
+      }
+    }
+  }
+
+  return createServer((request, response) => {
+    if (request.headers.origin === options.webOrigin) {
+      response.setHeader('Access-Control-Allow-Origin', options.webOrigin);
+      response.setHeader('Access-Control-Allow-Credentials', 'true');
+      response.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type, X-CSRF');
+      response.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE');
+      response.setHeader('Vary', 'Origin');
+    }
+    if (request.method === 'OPTIONS') {
+      response.writeHead(204).end();
+      return;
+    }
+    route(request, response).catch((error: unknown) => {
+      const known = error instanceof HttpError ? error
+        : error instanceof RefreshError ? new HttpError(401, error.code)
+        : new HttpError(500, 'INTERNAL');
+      if (known.status === 500) console.error(error);
+      response.writeHead(known.status, { 'Content-Type': 'application/json' })
+        .end(JSON.stringify({ success: false, error: { code: known.message, details: known.details } }));
+    });
+  });
+}

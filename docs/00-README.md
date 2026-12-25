@@ -13,6 +13,9 @@
 https://github.com/m-barakat-m/matgr-dropshiping
 
 ## ترتيب البناء
+الترتيب المعتمد للمراحل في `TEAM-PLAN.md`.
+
+### الترتيب الأصلي
 1. Auth & RBAC & Tenancy
 2. Stores & Products
 3. Themes & i18n

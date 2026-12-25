@@ -1,0 +1,148 @@
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import { randomUUID } from 'node:crypto';
+import { PERMISSIONS, SYSTEM_ROLES, type Permission } from '../rbac/permissions.ts';
+import { isValidCustomRole } from '../rbac/rbac.ts';
+import {
+  CANCEL_ACTORS, CANCEL_REASONS, STATUSES, canTransition, customerHistory, type OrderRecord, type Status,
+} from '../orders/orders.ts';
+import { HttpError, invalid, readBody, send, text, type Body } from './http.ts';
+
+/** بيانات تطوير في الذاكرة */
+interface Role { id: string; key: string; name: string; isSystem: boolean; permissions: readonly Permission[] }
+interface StoreData { roles: Role[]; orders: OrderRecord[] }
+
+function sampleOrders(): OrderRecord[] {
+  const base = { currency: 'EGP', isLocked: false, customerName: 'Sara Ali', customerPhone: '+201000000001',
+    confirmed: false, shipped: false, delivered: false, returned: false };
+  const rows: Partial<OrderRecord>[] = [
+    { status: 'delivered', confirmed: true, shipped: true, delivered: true },
+    { status: 'returned', confirmed: true, shipped: true, returned: true },
+    { status: 'cancelled', cancelledBy: 'merchant', cancelReason: 'unreachable' },
+    { status: 'pending' },
+    { status: 'pending', isLocked: true, customerName: 'Omar Said', customerPhone: '+201000000002' },
+  ];
+  return rows.map((row, index) => ({
+    ...base, ...row, status: row.status!, id: randomUUID(), number: index + 1, total: `${150 + index * 25}.00`,
+    createdAt: new Date(Date.now() - (rows.length - index) * 86_400_000).toISOString(),
+  }));
+}
+
+const cairoDay = (iso: string): string =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date(iso));
+
+function view(data: StoreData, order: OrderRecord) {
+  const { id, number, status, isLocked, total, currency, createdAt } = order;
+  const customer = isLocked ? null
+    : { name: order.customerName, phone: order.customerPhone, history: customerHistory(data.orders, order) };
+  return { id, number, status, isLocked, total, currency, itemsCount: 1, createdAt, customer };
+}
+
+function permissionList(body: Body): Permission[] {
+  const list = body.permissions;
+  if (!Array.isArray(list) || !list.every((p): p is Permission => PERMISSIONS.includes(p as Permission))
+    || !isValidCustomRole(list)) throw invalid('permissions');
+  return [...new Set(list)];
+}
+
+export function createStoreRoutes() {
+  const stores = new Map<string, StoreData>();
+
+  function open(storeId: string): void {
+    const roles = Object.entries(SYSTEM_ROLES).map(([key, permissions]) =>
+      ({ id: key, key, name: `roles.${key}`, isSystem: true, permissions }));
+    stores.set(storeId, { roles, orders: sampleOrders() });
+  }
+
+  /** المستدعي تحقق من ملكية المتجر. ترجع false إن لم يطابق المسار */
+  async function handle(
+    request: IncomingMessage, response: ServerResponse, url: URL, storeId: string, permissions: readonly Permission[],
+  ): Promise<boolean> {
+    const data = stores.get(storeId)!;
+    const [resource, id, sub] = url.pathname.split('/').slice(4);
+    const method = request.method;
+    const require = (permission: Permission) => {
+      if (!permissions.includes(permission)) throw new HttpError(403, 'FORBIDDEN');
+    };
+
+    if (resource === 'roles' && !sub) {
+      if (method === 'GET' && !id) {
+        require('staff:read');
+        send(response, 200, data.roles);
+        return true;
+      }
+      if (method === 'POST' && !id) {
+        require('roles:manage');
+        const body = await readBody(request);
+        const role = { id: randomUUID(), key: `custom_${randomUUID().slice(0, 8)}`, name: text(body, 'name', 1, 50),
+          isSystem: false, permissions: permissionList(body) };
+        data.roles.push(role);
+        send(response, 201, role);
+        return true;
+      }
+      if ((method === 'PATCH' || method === 'DELETE') && id) {
+        require('roles:manage');
+        const role = data.roles.find((r) => r.id === id);
+        if (!role) throw new HttpError(404, 'NOT_FOUND');
+        if (role.isSystem) throw new HttpError(403, 'FORBIDDEN');
+        if (method === 'DELETE') {
+          data.roles.splice(data.roles.indexOf(role), 1);
+          send(response, 204);
+          return true;
+        }
+        const body = await readBody(request);
+        const name = body.name === undefined ? role.name : text(body, 'name', 1, 50);
+        const next = body.permissions === undefined ? role.permissions : permissionList(body);
+        Object.assign(role, { name, permissions: next });
+        send(response, 200, role);
+        return true;
+      }
+    }
+
+    if (resource === 'orders' && method === 'GET' && !id) {
+      require('orders:read');
+      const q = url.searchParams;
+      const page = Math.max(1, Math.trunc(Number(q.get('page'))) || 1);
+      const limit = Math.min(100, Math.max(1, Math.trunc(Number(q.get('limit'))) || 20));
+      const search = q.get('search')?.toLowerCase();
+      const [status, from, to] = [q.get('status'), q.get('from'), q.get('to')];
+      const found = data.orders.filter((o) => {
+        const day = cairoDay(o.createdAt);
+        const haystack = o.isLocked ? `${o.number}` : `${o.number} ${o.customerName} ${o.customerPhone}`;
+        return (!status || o.status === status) && (!from || day >= from) && (!to || day <= to)
+          && (!search || haystack.toLowerCase().includes(search));
+      });
+      found.sort((a, b) => (q.get('sort') === 'createdAt' ? a.number - b.number : b.number - a.number));
+      send(response, 200, found.slice((page - 1) * limit, page * limit).map((o) => view(data, o)),
+        { page, limit, total: found.length, totalPages: Math.ceil(found.length / limit) });
+      return true;
+    }
+
+    if (resource === 'orders' && method === 'PATCH' && id && sub === 'status') {
+      require('orders:update_status');
+      const order = data.orders.find((o) => o.id === id);
+      if (!order) throw new HttpError(404, 'NOT_FOUND');
+      if (order.isLocked) throw new HttpError(409, 'ORDER_LOCKED');
+      const body = await readBody(request);
+      const status = body.status as Status;
+      if (!STATUSES.includes(status)) throw invalid('status');
+      if (!canTransition(order.status, status)) throw new HttpError(409, 'INVALID_STATUS_TRANSITION');
+      if (status === 'cancelled') {
+        require('orders:cancel');
+        const by = text(body, 'cancelledBy');
+        const reason = text(body, 'cancelReason');
+        if (!(CANCEL_ACTORS as readonly string[]).includes(by)) throw invalid('cancelledBy');
+        if (!(CANCEL_REASONS as readonly string[]).includes(reason)) throw invalid('cancelReason');
+        Object.assign(order, { cancelledBy: by, cancelReason: reason });
+      }
+      order.status = status;
+      if (status === 'confirmed' || status === 'shipped' || status === 'delivered' || status === 'returned') {
+        order[status] = true;
+      }
+      send(response, 200, view(data, order));
+      return true;
+    }
+    return false;
+  }
+
+  return { open, handle };
+}
