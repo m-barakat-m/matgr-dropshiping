@@ -14,6 +14,9 @@ const known = [
   "RATE_LIMITED",
   "OAUTH_FAILED",
   "NETWORK",
+  "NOT_FOUND",
+  "INVALID_STATUS_TRANSITION",
+  "ORDER_LOCKED",
 ];
 
 /** مفتاح الترجمة لكود الخطأ القادم من الخادم */

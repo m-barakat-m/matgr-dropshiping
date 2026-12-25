@@ -142,7 +142,9 @@
       "delivered": "Delivered",
       "cancelled": "Cancelled",
       "confirmed": "Confirmed",
-      "returned": "Returned"
+      "returned": "Returned",
+      "processing": "Processing",
+      "refunded": "Refunded"
     },
     "date": "Date",
     "all": "All statuses",
@@ -150,7 +152,24 @@
     "to": "To date",
     "locked": "Locked",
     "lockedHelp_one": "1 locked order: customer details are hidden until you top up the wallet",
-    "lockedHelp_other": "{{count}} locked orders: customer details are hidden until you top up the wallet"
+    "lockedHelp_other": "{{count}} locked orders: customer details are hidden until you top up the wallet",
+    "changeStatus": "Change status",
+    "newStatus": "New status",
+    "cancelledBy": "Cancelled by",
+    "cancelReason": "Cancel reason",
+    "actor": {
+      "customer": "Customer",
+      "merchant": "Store"
+    },
+    "reason": {
+      "unreachable": "Could not confirm",
+      "customer_request": "Customer request",
+      "out_of_stock": "Out of stock",
+      "other": "Other"
+    },
+    "statusSaved": "Status changed",
+    "notConnected": "Orders are not connected to a server in preview mode",
+    "truncated": "Showing the latest {{count}} orders. Use the filters to see others."
   },
   "products": {
     "name": "Product",
@@ -217,7 +236,10 @@
     "RATE_LIMITED": "Too many attempts, wait a moment",
     "OAUTH_FAILED": "Google sign-in failed",
     "NETWORK": "Cannot reach the server",
-    "UNKNOWN": "Something unexpected happened"
+    "UNKNOWN": "Something unexpected happened",
+    "NOT_FOUND": "Not found",
+    "INVALID_STATUS_TRANSITION": "This status change is not allowed",
+    "ORDER_LOCKED": "The order is locked until you top up the wallet"
   },
   "stores": {
     "create": "Create store",
