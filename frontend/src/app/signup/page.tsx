@@ -3,6 +3,7 @@ import { AuthScreen } from "@/features/auth/AuthScreen";
 
 export const generateMetadata = () => pageMetadata("auth.signup.title");
 
-export default function Page() {
-  return <AuthScreen mode="signup" />;
+export default async function Page({ searchParams }: { searchParams: Promise<{ ref?: string }> }) {
+  const { ref } = await searchParams;
+  return <AuthScreen mode="signup" referralCode={ref} />;
 }

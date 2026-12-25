@@ -18,6 +18,9 @@ const known = [
   "INVALID_STATUS_TRANSITION",
   "ORDER_LOCKED",
   "ROLE_IN_USE",
+  "GOVERNORATE_ALREADY_ZONED",
+  "INSUFFICIENT_BALANCE",
+  "SUBSCRIPTION_UNAVAILABLE",
 ];
 
 /** مفتاح الترجمة لكود الخطأ القادم من الخادم */

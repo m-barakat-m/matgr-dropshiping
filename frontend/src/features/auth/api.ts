@@ -4,8 +4,8 @@ export async function login(email: string, password: string): Promise<void> {
   setSession(await request("/auth/login", { method: "POST", body: { email, password } }));
 }
 
-export async function register(name: string, email: string, password: string, locale: string): Promise<void> {
-  await request<{ user: User }>("/auth/register", { method: "POST", body: { name, email, password, locale } });
+export async function register(name: string, email: string, password: string, locale: string, referralCode?: string): Promise<void> {
+  await request<{ user: User }>("/auth/register", { method: "POST", body: { name, email, password, locale, referralCode } });
 }
 
 export async function logout(): Promise<void> {

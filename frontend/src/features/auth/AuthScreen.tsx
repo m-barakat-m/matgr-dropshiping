@@ -19,7 +19,13 @@ const inputs: Record<Field, { type: string; autoComplete: string }> = {
   password: { type: "password", autoComplete: "current-password" },
 };
 
-export function AuthScreen({ mode, oauthError }: { mode: AuthMode; oauthError?: string }) {
+interface Props {
+  mode: AuthMode;
+  oauthError?: string;
+  referralCode?: string;
+}
+
+export function AuthScreen({ mode, oauthError, referralCode }: Props) {
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const toast = useToast();
@@ -37,7 +43,7 @@ export function AuthScreen({ mode, oauthError }: { mode: AuthMode; oauthError?: 
         await login(email, password);
         router.push("/dashboard");
       } else {
-        await register(name, email, password, i18n.language);
+        await register(name, email, password, i18n.language, referralCode);
         setRegistered(true);
       }
     } catch (error) {

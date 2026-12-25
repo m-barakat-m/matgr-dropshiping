@@ -14,15 +14,17 @@ import { Drawer } from "@/widgets/Drawer";
 import { ErrorState, LoadingState } from "@/widgets/StateViews";
 import { useToast } from "@/widgets/Toast";
 
-const sections = ["overview", "products", "orders", "team", "roles", "themes", "wallet", "settings"] as const;
+const sections = ["overview", "products", "orders", "shipping", "team", "roles", "themes", "wallet", "plans", "referral", "settings"] as const;
 
 const required: Partial<Record<(typeof sections)[number], string>> = {
   products: "products:read",
   orders: "orders:read",
+  shipping: "shipping:manage",
   team: "staff:read",
   roles: "staff:read",
   themes: "themes:read",
   wallet: "wallet:read",
+  plans: "wallet:read",
   settings: "settings:read",
 };
 
@@ -33,6 +35,9 @@ const routes: Partial<Record<(typeof sections)[number], string>> = {
   team: "/dashboard/team",
   roles: "/dashboard/roles",
   wallet: "/dashboard/wallet",
+  shipping: "/dashboard/shipping",
+  plans: "/dashboard/plans",
+  referral: "/dashboard/referral",
 };
 
 /** صلاحيات العضو الحالي، و undefined في وضع المعاينة */
@@ -43,15 +48,23 @@ export const usePermissions = () => useContext(PermissionsContext);
 const StoreContext = createContext<string | undefined>(undefined);
 export const useStoreId = () => useContext(StoreContext);
 
-function Nav({ permissions }: { permissions?: string[] }) {
+/** ملكية الحساب، وصحيحة في وضع المعاينة */
+const OwnerContext = createContext(true);
+export const useIsOwner = () => useContext(OwnerContext);
+
+function Nav({ permissions, owner }: { permissions?: string[]; owner: boolean }) {
   const { t } = useTranslation();
   const pathname = usePathname();
 
   return (
     <nav aria-label={t("nav.label")}>
       <ul className="flex flex-col gap-1">
-        {sections.filter((section) => can(permissions, required[section] ?? "")
-          || !required[section]).map((section) => {
+        {sections.filter((section) => {
+          // الإحالة تخص حساب المالك
+          if (section === "referral") return owner;
+          const permission = required[section];
+          return !permission || can(permissions, permission);
+        }).map((section) => {
           const href = routes[section];
           const active = href === "/dashboard" ? pathname === href : Boolean(href && pathname.startsWith(href));
           return (
@@ -81,10 +94,11 @@ interface Props {
   storeName: string;
   /** الصلاحية اللازمة لعرض الصفحة، والتحقق الفعلي في الخادم */
   requires?: string;
+  ownerOnly?: boolean;
   children: ReactNode;
 }
 
-export function DashboardLayout({ storeName, requires, children }: Props) {
+export function DashboardLayout({ storeName, requires, ownerOnly, children }: Props) {
   const { t } = useTranslation();
   const router = useRouter();
   const toast = useToast();
@@ -97,6 +111,8 @@ export function DashboardLayout({ storeName, requires, children }: Props) {
   // تبديل المتاجر يأتي مع المرحلة 2
   const membership = state.status === "ready" ? state.me.stores[0] : undefined;
   const permissions = state.status === "ready" ? (membership?.permissions ?? []) : undefined;
+  const owner = state.status !== "ready" || (membership?.roles.includes("owner") ?? false);
+  const allowed = (!requires || can(permissions, requires)) && (!ownerOnly || owner);
   const name = membership?.name ?? (state.status === "ready" ? state.me.user.name : storeName);
   const roles = membership?.roles.map((role) => t(`roles.${role}`, { defaultValue: role })).join("، ");
 
@@ -113,7 +129,7 @@ export function DashboardLayout({ storeName, requires, children }: Props) {
     <div className="flex">
       <aside className="hidden min-h-dvh w-60 shrink-0 border-e border-line bg-surface p-4 lg:block">
         <p className="mb-4 text-xl font-bold">{t("app.name")}</p>
-        <Nav permissions={permissions} />
+        <Nav permissions={permissions} owner={owner} />
       </aside>
       <main className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-3 p-4">
@@ -138,12 +154,14 @@ export function DashboardLayout({ storeName, requires, children }: Props) {
         </div>
         <StoreContext.Provider value={membership?.id}>
         <PermissionsContext.Provider value={permissions}>
-          {!requires || can(permissions, requires) ? children : <p role="alert" className="p-4">{t("errors.FORBIDDEN")}</p>}
+          <OwnerContext.Provider value={owner}>
+          {allowed ? children : <p role="alert" className="p-4">{t("errors.FORBIDDEN")}</p>}
+          </OwnerContext.Provider>
         </PermissionsContext.Provider>
         </StoreContext.Provider>
       </main>
       <Drawer open={open} title={t("app.name")} onClose={() => setOpen(false)}>
-        <Nav permissions={permissions} />
+        <Nav permissions={permissions} owner={owner} />
       </Drawer>
     </div>
   );
