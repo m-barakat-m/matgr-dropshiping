@@ -7,6 +7,9 @@ import { RefreshError, RefreshTokenService } from '../auth/refresh-tokens.ts';
 import { PERMISSIONS, SYSTEM_ROLES } from '../rbac/permissions.ts';
 import { HttpError, readBody, send, text, type Body } from './http.ts';
 import { createStoreRoutes } from './store-routes.ts';
+import { createShippingRoutes } from './shipping-routes.ts';
+import { createAccountRoutes } from './account-routes.ts';
+import { loadGeo } from '../geo/geo.ts';
 
 /** خادم تطوير: البيانات في الذاكرة وتضيع عند إعادة التشغيل */
 export interface AppOptions {
@@ -44,6 +47,9 @@ export async function createApp(options: AppOptions) {
   const stores = new Map<string, { id: string; name: string; subdomain: string }[]>();
   const sessions = new RefreshTokenService(memoryRefreshRepository());
   const storeRoutes = createStoreRoutes();
+  const geo = loadGeo();
+  const shippingRoutes = createShippingRoutes(geo);
+  const accountRoutes = createAccountRoutes(options.webOrigin);
 
   const byEmail = (value: string) => [...users.values()].find((user) => user.email === value);
 
@@ -175,6 +181,18 @@ export async function createApp(options: AppOptions) {
         authenticate(request);
         return send(response, 200, PERMISSIONS);
       default: {
+        if (/^\/v1\/(plans|subscription|referral)(\/|$)/.test(url.pathname)) {
+          const user = authenticate(request);
+          // في التطوير: الحساب التجريبي وحده يملك رصيداً
+          if (await accountRoutes(request, response, action, user.id, user.email === options.demo?.email)) return;
+        }
+        const [, governoratesOf] = /^\/v1\/geo\/countries\/([^/]+)\/governorates$/.exec(url.pathname) ?? [];
+        const [, citiesOf] = /^\/v1\/geo\/governorates\/([^/]+)\/cities$/.exec(url.pathname) ?? [];
+        if (request.method === 'GET') {
+          if (url.pathname === '/v1/geo/countries') return send(response, 200, geo.countries());
+          if (governoratesOf) return send(response, 200, geo.governorates(governoratesOf));
+          if (citiesOf) return send(response, 200, geo.cities(citiesOf));
+        }
         const shop = /^\/v1\/storefront\/([^/]+)\/orders\/track$/.exec(url.pathname)?.[1];
         if (shop && request.method === 'POST') {
           const store = [...stores.values()].flat().find((s) => s.subdomain === shop);
@@ -185,6 +203,8 @@ export async function createApp(options: AppOptions) {
         if (storeId) {
           const user = authenticate(request);
           if (!stores.get(user.id)?.some((store) => store.id === storeId)) throw new HttpError(404, 'STORE_NOT_FOUND');
+          const [resource, ...rest] = url.pathname.split('/').slice(4);
+          if (resource === 'shipping') return shippingRoutes(request, response, storeId, rest);
           if (await storeRoutes.handle(request, response, url, storeId, SYSTEM_ROLES.owner)) return;
         }
         throw new HttpError(404, 'NOT_FOUND');
@@ -197,7 +217,7 @@ export async function createApp(options: AppOptions) {
       response.setHeader('Access-Control-Allow-Origin', options.webOrigin);
       response.setHeader('Access-Control-Allow-Credentials', 'true');
       response.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type, X-CSRF');
-      response.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE');
+      response.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE');
       response.setHeader('Vary', 'Origin');
     }
     if (request.method === 'OPTIONS') {

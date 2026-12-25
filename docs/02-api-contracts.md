@@ -106,6 +106,17 @@
 ### PATCH /stores/:storeId/orders/:id/status
 `orders:update_status` — body: `{ status, cancelledBy?, cancelReason? }`، والأخيران إلزاميان عند `cancelled` (`cancelledBy`: `customer, merchant`؛ `cancelReason`: `unreachable, customer_request, out_of_stock, other`). والإلغاء يتطلب `orders:cancel`. خطأ: 409 INVALID_STATUS_TRANSITION، 409 ORDER_LOCKED.
 
+### انتقالات الحالة
+| من | إلى |
+|---|---|
+| pending | confirmed, cancelled |
+| confirmed | processing, shipped, cancelled |
+| processing | shipped, cancelled |
+| shipped | delivered, returned |
+| delivered | refunded |
+| returned | refunded |
+| cancelled, refunded | لا شيء |
+
 ## Themes
 ### GET /themes
 ### GET /stores/:storeId/theme
@@ -137,13 +148,15 @@
 | GET | /subscription | wallet:read | `{ planKey, endsAt }` أو `null` |
 | POST | /subscription | المالك | `{ planKey: "unlimited" }`، 409 INSUFFICIENT_BALANCE أو SUBSCRIPTION_UNAVAILABLE |
 
+مفتاحا الخطط: `free` و`unlimited`. رابط الإحالة: `/signup?ref=CODE`.
+
 40$ شهرياً من رصيد موجب بسعر صرف يحدده الأدمن، والتجديد يدوي.
 
 ## Referrals (الموجتان 1 و5)
 | Method | Path | Success |
 |---|---|---|
 | GET | /referral | `{ code, url }` (المالك) |
-| GET | /referral/commissions | `[{ amount, createdAt, paidAt }]` |
+| GET | /referral/commissions | `[{ amount, createdAt, paidAt }]` (`amount` بالجنيه EGP) |
 
 `referralCode` يُرسل عند التسجيل فقط، والرمز غير المعروف يُتجاهل. 20% للمستوى المباشر فقط.
 
@@ -169,7 +182,7 @@
 ### GET /storefront/:subdomain/products
 ### GET /storefront/:subdomain/products/:slug
 ### POST /storefront/:subdomain/orders
-الشراء بدون حساب مسموح. يعيد `number` للتتبع.
+الشراء بدون حساب مسموح. يعيد `number` للتتبع. الطلب المحظور (`P1001` في القاعدة) يرجع `422 ORDER_REJECTED` دون ذكر السبب.
 
 ### POST /storefront/:subdomain/orders/track (بدون جلسة)
 body: `{ number, phone }` (الهاتف المسجل في الطلب). حد: 10 محاولات في الدقيقة لكل IP. خطأ واحد `404 ORDER_NOT_FOUND` سواء كان الخطأ في الرقم أو الهاتف.
@@ -186,6 +199,8 @@ body: `{ number, phone }` (الهاتف المسجل في الطلب). حد: 10 
 نفس شكل التتبع مع `items`.
 
 ## Geo
+عامة بدون جلسة. الرد: `[{ id, name: { ar, en } }]`.
+
 ### GET /geo/countries
 ### GET /geo/countries/:id/governorates
 ### GET /geo/governorates/:id/cities
