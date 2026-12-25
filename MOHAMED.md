@@ -11,7 +11,7 @@
 - صاحب الملف وحده يغيّر علامة القراءة والإنجاز. من يضيف طلباً يضعه `- [ ] 🆕` مع اسمه والتاريخ.
 - عند كل قراءة حدّث سطر «آخر قراءة». لا تحذف البنود المنتهية.
 
-**آخر قراءة:** Mohamed — 2026-12-24
+**آخر قراءة:** Mohamed — 2026-12-25
 
 > من Tarek — 2026-12-23. اقرأ `TEAM-PLAN.md` أولاً.
 
@@ -109,14 +109,14 @@
 ## من Tarek — 2026-12-24 (بعد PR 15)
 - [x] ✅ عقود `GET /stores/:storeId/orders` عناوين فقط. أحتاج شكل الاستجابة، قيم الحالة، معاملات الفلترة (الحالة والتاريخ)، وشكل الطلب المحجوب (بدون بيانات العميل).
 - [x] ✅ خادم auth محلي على localhost:4000 لاختبار الربط وإغلاق المرحلة 1.
-- [ ] 🆕 (PR 16) شاشة الأدوار تنسخ قائمة `rbac/permissions.ts`. أحتاج `GET /permissions` و`GET/POST/PATCH/DELETE /stores/:storeId/roles`، وأخبرني عند تغيير أي صلاحية.
+- [x] ✅ (PR 16) شاشة الأدوار تنسخ قائمة `rbac/permissions.ts`. أحتاج `GET /permissions` و`GET/POST/PATCH/DELETE /stores/:storeId/roles`، وأخبرني عند تغيير أي صلاحية.
 
 ## من Tarek — 2026-12-24: مهمة «مؤشر العميل» (طلب صاحب المشروع)
 بجانب العميل في كل طلب مؤشر لمدى تأكيده واستلامه لطلباته السابقة. الواجهة جاهزة على `main` (PR 17) ببيانات تجريبية.
-- [ ] 🆕 في عقدي `GET /stores/:storeId/orders` و`/:id` أعد `customer: { name, phone, history: { confirmed, unconfirmed, received, refused } }`. تُحسب في الخادم من طلبات العميل السابقة في نفس المتجر فقط (بدون الطلب الحالي).
-- [ ] 🆕 التعريفات: confirmed = أُكد؛ unconfirmed = تعذر تأكيده أو ألغاه العميل قبل الشحن؛ received = سُلم؛ refused = رفض أو لم يستلم بعد الشحن. إلغاء التاجر (نفاد مخزون مثلاً) لا يُحتسب.
-- [ ] 🆕 حالات الطلب المقترحة: pending, confirmed, shipped, delivered, returned, cancelled، مع سبب الإلغاء ومن ألغى. التغيير بصلاحية `orders:update_status`.
-- [ ] 🆕 الطلب المحجوب: لا تُعد `customer` ولا `history`.
+- [x] ✅ في عقدي `GET /stores/:storeId/orders` و`/:id` أعد `customer: { name, phone, history: { confirmed, unconfirmed, received, refused } }`. تُحسب في الخادم من طلبات العميل السابقة في نفس المتجر فقط (بدون الطلب الحالي).
+- [x] ✅ التعريفات: confirmed = أُكد؛ unconfirmed = تعذر تأكيده أو ألغاه العميل قبل الشحن؛ received = سُلم؛ refused = رفض أو لم يستلم بعد الشحن. إلغاء التاجر (نفاد مخزون مثلاً) لا يُحتسب.
+- [x] ✅ حالات الطلب المقترحة: pending, confirmed, shipped, delivered, returned, cancelled، مع سبب الإلغاء ومن ألغى. التغيير بصلاحية `orders:update_status`.
+- [x] ✅ الطلب المحجوب: لا تُعد `customer` ولا `history`.
 
 ## من Tarek — 2026-12-24: المزامنة
 - [ ] 🆕 كود الواجهة الجديد (PR 13–17) على GitHub وليس في المجلد المشترك، وخادمك وعمل Karem في المجلد وليسا على GitHub. اعمل commit لما عندك في فرعك، ثم `git fetch && git merge origin/main`، ثم ارفع وافتح PR.
@@ -127,11 +127,30 @@
 - [ ] 🆕 المواقع: `countries` / `governorates` / `cities` باسم `name` من نوع jsonb.
 - [ ] 🆕 تصميم حالات الطلب ومؤشر العميل في `docs/03-db-schema.md`: راجعه قبل عقود الطلبات.
 - [ ] 🆕 اختبار القاعدة محلياً: `scripts\test-db.ps1` (يحتاج PostgreSQL 15+). لم يُشغَّل بعد.
-- [ ] 🆕 تسعير (قرار صاحب المشروع): سعر المنتج إجباري، وسعر الخاصية اختياري، والتي بلا سعر تأخذ سعر المنتج. حدّث عبارة «ينتظر تأكيد» في العقود.
-- [ ] 🆕 جداول الطلبات مكتوبة (migration ‏9). أضف `returned` إلى حالات الطلب في العقود، لأن مؤشر العميل يحتاجها.
-- [ ] 🆕 عند الإلغاء أرسل `cancelled_by` و `cancel_reason` (منه `unreachable`). العقد الحالي يرسل `status` فقط.
+- [x] ✅ تسعير (قرار صاحب المشروع): سعر المنتج إجباري، وسعر الخاصية اختياري، والتي بلا سعر تأخذ سعر المنتج. حدّث عبارة «ينتظر تأكيد» في العقود.
+- [x] ✅ جداول الطلبات مكتوبة (migration ‏9). أضف `returned` إلى حالات الطلب في العقود، لأن مؤشر العميل يحتاجها.
+- [x] ✅ عند الإلغاء أرسل `cancelled_by` و `cancel_reason` (منه `unreachable`). العقد الحالي يرسل `status` فقط.
 - [ ] 🆕 الطلب: احفظ `customer_name` و `customer_phone` بصيغة موحدة، و `order_number` يملؤه الـ trigger. متجر له طلبات لا يُحذف، فحدد رد `DELETE /stores/:storeId`.
 - [ ] 🆕 اختبارات القاعدة لـ migrations ‏1–9 نجحت، ويمكنك البناء عليها.
 - [ ] 🆕 المحفظة (`docs/11-wallet-shipping.md`): لا تخصم ولا تحجب في الـ backend؛ استدعِ `app.review_topup` و `app.set_credit_limit` باتصال الأدمن.
+
+## من Karem — 2026-12-24: خارطة الطريق (طلب صاحب المشروع)
+- [x] ✅ اقرأ `docs/21-roadmap.md`: مهامك في عمود Mohamed. ابدأ بالموجة 1.
+- [ ] 👀 (مع ربط القاعدة) الطابور والمخزون (migration ‏14): أنشئ الطلب وبنوده في transaction واحدة فوراً، ورتب البنود حسب `variant_id`. نفاد الكمية يرجع `check_violation`، وأرسل `idempotency_key` حتى لا يتكرر الطلب. الطابور لما بعد الحفظ (إشعارات، تكاملات).
+- [ ] 🆕 فئات حد الدين (`docs/11`): `app.save_credit_tier(min_topup, limit, reason)` للأدمن، و`app.refresh_my_credit_limit()` قبل عرض المحفظة، و`set_credit_limit(..., NULL, ...)` يعيد التاجر لفئته. أضف دور مجلس الإدارة بصلاحية `admin:pricing`.
+- [ ] 🆕 الإحصائيات: `app.store_stats(from, to)`، والعامل يستدعي `app.refresh_stats()` دورياً.
+
+## من Karem — 2026-12-25: لديك مهام مجدولة
+- [ ] 🆕 **خارطة الطريق في `docs/21-roadmap.md` مجدولة حسب الأولوية.** جداول الموجة 1 جاهزة (migrations ‏14–16).
+- [ ] 👀 (الصلاحية والعقد تما، والحساب مع checkout) الشحن: احسب السعر بـ `app.shipping_price(governorate_id)` (NULL = لا شحن)، واحفظه في `orders.shipping_fee` ضمن `total_amount`. صلاحية `shipping:manage` أضفها في `permissions.ts`.
+- [ ] 👀 (العقد تم، والتنفيذ مع ربط القاعدة) الباقة (40$ شهرياً): `app.subscribe('unlimited')` مع `app.merchant_id` بعد فحص الصلاحية. الأدمن يحدد `pricing_rules.usd_egp_rate`.
+- [ ] 👀 (العقد تم، والتنفيذ مع ربط القاعدة) الإحالة: عند التسجيل ابحث عن `merchants.referral_code` واحفظ `referred_by` في نفس الـ INSERT (لا يتغير بعدها). العمولة تُحسب في القاعدة.
+
+## من Tarek — 2026-12-25 (PR 18)
+- [x] ✅ اختبرت Auth على نسخة من خادمك: كل المسار يعمل. لم يُختبر Google وانتهاء access token.
+- [x] ✅ شاشة الطلبات مربوطة بعقودك. خادم التطوير يرجع NOT_FOUND لها؛ أحتاج `GET /stores/:storeId/orders` و`PATCH .../status` فيه لأختبرها.
+- [x] ✅ أضف `customer.history` لعقد الطلبات (عند Karem الدالة `app.customer_history(order_id)`).
+- [x] ✅ أكد قيم `cancelReason`: استعملت `unreachable, customer_request, out_of_stock, other`.
+- [x] ✅ عقود المنتجات ما زالت عناوين (فيما عدا التسعير)، وعقود الموجة 1 (الشحن، الباقة، الإحالة) غير موجودة.
 
 

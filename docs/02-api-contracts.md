@@ -17,7 +17,7 @@
 ## Auth
 | Method | Path | Body | Success | Errors |
 |---|---|---|---|---|
-| POST | /auth/register | name, email, password, locale | 201 `{ user }` | 409 EMAIL_TAKEN |
+| POST | /auth/register | name, email, password, locale, referralCode? | 201 `{ user }` | 409 EMAIL_TAKEN |
 | POST | /auth/verify-email | token | 204 | 400 TOKEN_INVALID_OR_EXPIRED |
 | POST | /auth/login | email, password | 200 Session + cookie | 401 INVALID_CREDENTIALS, 403 EMAIL_NOT_VERIFIED |
 | POST | /auth/refresh | — | 200 Session | 401 REFRESH_REUSED, 403 CSRF_INVALID |
@@ -69,14 +69,18 @@
 
 ### تسعير المتغيرات (المرحلة 2)
 - body الإنشاء والتعديل: `basePrice` (إلزامي لكل منتج، مستقل عن الخصائص)، و`options: [{ name, values: [{ value, price? }] }]`، و`variants: [{ values[], price?, stock }]`.
-- السعر: سعر التوليفة، ثم أعلى سعر خاص بين قيمها (ينتظر تأكيد صاحب المشروع)، ثم `basePrice`. أي خاصية بلا سعر تأخذ `basePrice`.
+- السعر: سعر التوليفة، ثم أعلى سعر خاص بين قيمها، ثم `basePrice`. أي خاصية بلا سعر تأخذ `basePrice`.
 - الطلب يرسل `variantId` و`quantity` فقط، والخادم يحسب السعر.
 
-### GET /stores/:storeId/products
-### POST /stores/:storeId/products
-### GET /stores/:storeId/products/:id
-### PATCH /stores/:storeId/products/:id
-### DELETE /stores/:storeId/products/:id
+`Product = { id, slug, name, description, basePrice, images[], isActive, categoryIds[], options[], variants[] }`. حقلا `name` و`description` كائن بمفتاح اللغة ويلزم لغة المتجر الافتراضية، والمبالغ نص عشري.
+
+| Method | Path | Permission | ملاحظة |
+|---|---|---|---|
+| GET | /stores/:storeId/products | products:read | `page, limit, sort, search, categoryId, isActive` |
+| POST | /stores/:storeId/products | products:create | 201 Product، 409 SLUG_TAKEN أو SKU_TAKEN |
+| GET | /stores/:storeId/products/:id | products:read | 404 NOT_FOUND |
+| PATCH | /stores/:storeId/products/:id | products:update | حقول جزئية |
+| DELETE | /stores/:storeId/products/:id | products:delete | 204 |
 
 ## Categories
 ### GET /stores/:storeId/categories
@@ -90,7 +94,9 @@
 
 `status`: `pending, confirmed, processing, shipped, delivered, returned, cancelled, refunded`
 
-`data: Order[]`، و`Order = { id, number, status, isLocked, total, currency, itemsCount, createdAt, customer: { name, phone } | null }`
+`data: Order[]`، و`Order = { id, number, status, isLocked, total, currency, itemsCount, createdAt, customer: { name, phone, history: { confirmed, unconfirmed, received, refused } } | null }`
+
+`history` من طلبات العميل السابقة في نفس المتجر فقط (`app.customer_history`).
 
 المبالغ نص عشري مثل `"150.00"`. **الطلب المحجوب:** `isLocked: true` و`customer: null`، والبحث لا يطابق بيانات عميله.
 
@@ -98,7 +104,7 @@
 `orders:read` — `Order` مع `items: [{ productId, variantId, name, quantity, unitPrice }]` و`shippingAddress`، والأخير `null` للمحجوب. خطأ: 404 NOT_FOUND.
 
 ### PATCH /stores/:storeId/orders/:id/status
-`orders:update_status` — body: `{ status, cancelledBy?, cancelReason? }`، والأخيران إلزاميان عند `cancelled` (من الأسباب `unreachable`، والقيم كما في `docs/03-db-schema.md`). والإلغاء يتطلب `orders:cancel`. خطأ: 409 INVALID_STATUS_TRANSITION، 409 ORDER_LOCKED.
+`orders:update_status` — body: `{ status, cancelledBy?, cancelReason? }`، والأخيران إلزاميان عند `cancelled` (`cancelledBy`: `customer, merchant`؛ `cancelReason`: `unreachable, customer_request, out_of_stock, other`). والإلغاء يتطلب `orders:cancel`. خطأ: 409 INVALID_STATUS_TRANSITION، 409 ORDER_LOCKED.
 
 ## Themes
 ### GET /themes
@@ -111,6 +117,35 @@
 ### POST /wallet/topup-requests
 ### GET /wallet/topup-requests
 ### GET /wallet/transactions
+
+## Shipping (الموجة 1) — `shipping:manage`
+| Method | Path | Body / Success |
+|---|---|---|
+| GET | /stores/:storeId/shipping | `{ countries: [{ countryId, price }], zones: [Zone] }` |
+| PUT | /stores/:storeId/shipping/countries/:countryId | `{ price }` |
+| DELETE | /stores/:storeId/shipping/countries/:countryId | 204 |
+| POST | /stores/:storeId/shipping/zones | `Zone = { id, countryId, name, price, isActive, governorateIds[] }`، 409 GOVERNORATE_ALREADY_ZONED |
+| PATCH/DELETE | /stores/:storeId/shipping/zones/:id | تعديل أو حذف |
+| GET | /storefront/:subdomain/shipping?governorateId= | `{ price }`، أو `null` إن كان المتجر لا يشحن |
+
+أولوية السعر: المجموعة، ثم الدولة. الخادم يضيفه إلى إجمالي الطلب.
+
+## Plans (الموجة 1)
+| Method | Path | Permission | Success |
+|---|---|---|---|
+| GET | /plans | مسجل | `[{ key, priceUsd, priceEgp }]` |
+| GET | /subscription | wallet:read | `{ planKey, endsAt }` أو `null` |
+| POST | /subscription | المالك | `{ planKey: "unlimited" }`، 409 INSUFFICIENT_BALANCE أو SUBSCRIPTION_UNAVAILABLE |
+
+40$ شهرياً من رصيد موجب بسعر صرف يحدده الأدمن، والتجديد يدوي.
+
+## Referrals (الموجتان 1 و5)
+| Method | Path | Success |
+|---|---|---|
+| GET | /referral | `{ code, url }` (المالك) |
+| GET | /referral/commissions | `[{ amount, createdAt, paidAt }]` |
+
+`referralCode` يُرسل عند التسجيل فقط، والرمز غير المعروف يُتجاهل. 20% للمستوى المباشر فقط.
 
 ## Payment Gateways
 ### GET /stores/:storeId/payment-gateways

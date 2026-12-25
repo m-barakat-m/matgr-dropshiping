@@ -4,7 +4,9 @@ import { issueAccessToken, verifyAccessToken } from '../auth/access-token.ts';
 import { memoryRefreshRepository } from '../auth/memory-refresh-repository.ts';
 import { hashPassword, verifyPassword } from '../auth/password.ts';
 import { RefreshError, RefreshTokenService } from '../auth/refresh-tokens.ts';
-import { SYSTEM_ROLES } from '../rbac/permissions.ts';
+import { PERMISSIONS, SYSTEM_ROLES } from '../rbac/permissions.ts';
+import { HttpError, readBody, send, text, type Body } from './http.ts';
+import { createStoreRoutes } from './store-routes.ts';
 
 /** خادم تطوير: البيانات في الذاكرة وتضيع عند إعادة التشغيل */
 export interface AppOptions {
@@ -16,28 +18,8 @@ export interface AppOptions {
 
 interface User { id: string; name: string; email: string; locale: string; passwordHash: string; verified: boolean }
 interface OneTimeToken { userId: string; purpose: 'verify' | 'reset'; expiresAt: number }
-type Body = Record<string, unknown>;
-
-class HttpError extends Error {
-  readonly status: number;
-  readonly details: { field: string; code: string }[];
-  constructor(status: number, code: string, details: { field: string; code: string }[] = []) {
-    super(code);
-    this.status = status;
-    this.details = details;
-  }
-}
-
 const COOKIE = 'rt';
 const HOUR = 60 * 60 * 1000;
-
-function text(body: Body, field: string, min = 1, max = 254): string {
-  const value = body[field];
-  if (typeof value !== 'string' || value.trim().length < min || value.length > max) {
-    throw new HttpError(400, 'VALIDATION_ERROR', [{ field, code: 'INVALID' }]);
-  }
-  return value;
-}
 
 function email(body: Body): string {
   const value = text(body, 'email').trim().toLowerCase();
@@ -45,28 +27,6 @@ function email(body: Body): string {
     throw new HttpError(400, 'VALIDATION_ERROR', [{ field: 'email', code: 'INVALID' }]);
   }
   return value;
-}
-
-async function readBody(request: IncomingMessage): Promise<Body> {
-  let raw = '';
-  for await (const chunk of request) {
-    raw += chunk;
-    if (raw.length > 16_384) throw new HttpError(413, 'VALIDATION_ERROR');
-  }
-  if (!raw) return {};
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    if (parsed && typeof parsed === 'object') return parsed as Body;
-  } catch { /* يعالج أدناه */ }
-  throw new HttpError(400, 'VALIDATION_ERROR');
-}
-
-function send(response: ServerResponse, status: number, data?: unknown): void {
-  if (data === undefined) {
-    response.writeHead(status).end();
-    return;
-  }
-  response.writeHead(status, { 'Content-Type': 'application/json' }).end(JSON.stringify({ success: true, data }));
 }
 
 const cookie = (value: string, maxAge: number): string =>
@@ -83,6 +43,7 @@ export async function createApp(options: AppOptions) {
   const hits = new Map<string, number[]>();
   const stores = new Map<string, { id: string; name: string; subdomain: string }[]>();
   const sessions = new RefreshTokenService(memoryRefreshRepository());
+  const storeRoutes = createStoreRoutes();
 
   const byEmail = (value: string) => [...users.values()].find((user) => user.email === value);
 
@@ -96,7 +57,9 @@ export async function createApp(options: AppOptions) {
 
   if (options.demo) {
     const user = await addUser('Demo Owner', options.demo.email, options.demo.password, 'ar', true);
-    stores.set(user.id, [{ id: randomUUID(), name: 'Demo Store', subdomain: 'demo' }]);
+    const id = randomUUID();
+    stores.set(user.id, [{ id, name: 'Demo Store', subdomain: 'demo' }]);
+    storeRoutes.open(id);
   }
 
   function link(user: User, purpose: OneTimeToken['purpose'], path: string): void {
@@ -150,7 +113,7 @@ export async function createApp(options: AppOptions) {
   async function route(request: IncomingMessage, response: ServerResponse): Promise<void> {
     const url = new URL(request.url ?? '/', 'http://localhost');
     const action = `${request.method} ${url.pathname}`;
-    if (request.method === 'POST') limit(request, url.pathname);
+    if (request.method === 'POST' && url.pathname.startsWith('/v1/auth/')) limit(request, url.pathname);
 
     switch (action) {
       case 'POST /v1/auth/register': {
@@ -208,8 +171,18 @@ export async function createApp(options: AppOptions) {
       case 'GET /v1/auth/google':
         response.writeHead(302, { Location: `${options.webOrigin}/login?error=OAUTH_FAILED` }).end();
         return;
-      default:
+      case 'GET /v1/permissions':
+        authenticate(request);
+        return send(response, 200, PERMISSIONS);
+      default: {
+        const storeId = /^\/v1\/stores\/([^/]+)\//.exec(url.pathname)?.[1];
+        if (storeId) {
+          const user = authenticate(request);
+          if (!stores.get(user.id)?.some((store) => store.id === storeId)) throw new HttpError(404, 'STORE_NOT_FOUND');
+          if (await storeRoutes.handle(request, response, url, storeId, SYSTEM_ROLES.owner)) return;
+        }
         throw new HttpError(404, 'NOT_FOUND');
+      }
     }
   }
 
