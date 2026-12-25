@@ -95,6 +95,11 @@
 - `orders.changeStatus`
 - `orders.customer`
 - `orders.date`
+- `orders.details.address`
+- `orders.details.items`
+- `orders.details.locked`
+- `orders.details.noAddress`
+- `orders.details.title`
 - `orders.from`
 - `orders.locked`
 - `orders.lockedHelp`
