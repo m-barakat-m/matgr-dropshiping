@@ -39,7 +39,7 @@ export function setSession(session: Session | null): void {
 export const hasAccessToken = () => accessToken !== null;
 
 interface Options {
-  method?: "GET" | "POST" | "PATCH" | "DELETE";
+  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   body?: unknown;
   /** مطلوب لـ refresh و logout */
   csrf?: boolean;

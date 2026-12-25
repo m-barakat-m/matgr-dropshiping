@@ -21,7 +21,10 @@
     "cancel": "Cancel",
     "confirm": "Confirm",
     "remove": "Remove {{label}}",
-    "breadcrumbs": "Breadcrumb"
+    "breadcrumbs": "Breadcrumb",
+    "save": "Save",
+    "saved": "Saved",
+    "notConnected": "Preview mode: no server connected"
   },
   "state": {
     "errorTitle": "Something went wrong",
@@ -115,7 +118,10 @@
     "themes": "Themes",
     "wallet": "Wallet",
     "settings": "Settings",
-    "roles": "Roles & permissions"
+    "roles": "Roles & permissions",
+    "shipping": "Shipping",
+    "plans": "Plans",
+    "referral": "Referral"
   },
   "stats": {
     "sales": "Sales",
@@ -240,7 +246,10 @@
     "NOT_FOUND": "Not found",
     "INVALID_STATUS_TRANSITION": "This status change is not allowed",
     "ORDER_LOCKED": "The order is locked until you top up the wallet",
-    "ROLE_IN_USE": "The role is assigned to members and cannot be deleted"
+    "ROLE_IN_USE": "The role is assigned to members and cannot be deleted",
+    "GOVERNORATE_ALREADY_ZONED": "A governorate already belongs to another zone",
+    "INSUFFICIENT_BALANCE": "Your wallet balance is not enough, top it up first",
+    "SUBSCRIPTION_UNAVAILABLE": "Subscription is not available right now"
   },
   "stores": {
     "create": "Create store",
@@ -391,5 +400,59 @@
     "confirmed": "Confirmed {{done}} of {{total}}",
     "received": "Received {{done}} of {{total}}",
     "help": "The customer record comes from their previous orders in your store only."
+  },
+  "shipping": {
+    "help": "Set a shipping price for each country, and optionally a price for a group of governorates. A zone price overrides the country price. Prices are in the store currency.",
+    "countryPrices": "Country prices",
+    "country": "Country",
+    "price": "Shipping price",
+    "savePrice": "Save price",
+    "zones": "Governorate zones",
+    "addZone": "Add zone",
+    "editZone": "Edit zone",
+    "zoneName": "Zone name",
+    "governorates": "Governorates",
+    "active": "Active",
+    "inactive": "Inactive",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleteMessage": "Delete the shipping price “{{name}}”?",
+    "errors": {
+      "required": "This field is required",
+      "price": "Enter a valid price: zero or more, at most two decimals"
+    },
+    "deleteItem": "Delete {{name}}",
+    "editItem": "Edit {{name}}"
+  },
+  "plans": {
+    "names": {
+      "free": "Free",
+      "unlimited": "Unlimited"
+    },
+    "descriptions": {
+      "free": "100 free orders a month, then each extra order is charged to your wallet.",
+      "unlimited": "Unlimited orders for the whole subscription period."
+    },
+    "current": "Current plan",
+    "monthly": "per month",
+    "none": "No paid subscription at the moment",
+    "endsAt": "Your subscription ends on {{date}}",
+    "subscribe": "Subscribe",
+    "renew": "Renew",
+    "manual": "The subscription is paid from a positive wallet balance and renewed manually.",
+    "ownerOnly": "Only the store owner can subscribe or renew.",
+    "confirm": "One month of subscription will be deducted from your wallet balance. Continue?"
+  },
+  "referral": {
+    "help": "Share your link and earn 20% of the subscription of every merchant who signs up through it directly.",
+    "link": "Referral link",
+    "code": "Referral code",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "copyFailed": "Could not copy, select the link and copy it manually",
+    "commissions": "Commissions",
+    "date": "Date",
+    "paid": "Paid",
+    "unpaid": "Due"
   }
 }
