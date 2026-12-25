@@ -39,6 +39,10 @@ const routes: Partial<Record<(typeof sections)[number], string>> = {
 const PermissionsContext = createContext<string[] | undefined>(undefined);
 export const usePermissions = () => useContext(PermissionsContext);
 
+/** متجر العضو الحالي، و undefined في وضع المعاينة */
+const StoreContext = createContext<string | undefined>(undefined);
+export const useStoreId = () => useContext(StoreContext);
+
 function Nav({ permissions }: { permissions?: string[] }) {
   const { t } = useTranslation();
   const pathname = usePathname();
@@ -132,9 +136,11 @@ export function DashboardLayout({ storeName, requires, children }: Props) {
             </Button>
           )}
         </div>
+        <StoreContext.Provider value={membership?.id}>
         <PermissionsContext.Provider value={permissions}>
           {!requires || can(permissions, requires) ? children : <p role="alert" className="p-4">{t("errors.FORBIDDEN")}</p>}
         </PermissionsContext.Provider>
+        </StoreContext.Provider>
       </main>
       <Drawer open={open} title={t("app.name")} onClose={() => setOpen(false)}>
         <Nav permissions={permissions} />

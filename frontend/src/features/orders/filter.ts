@@ -1,13 +1,9 @@
-import type { Order } from "./sample";
+import { cairoDay, type Order, type OrderFilter } from "./model";
 
-export interface OrderFilter {
-  status: string;
-  from: string;
-  to: string;
-}
-
-/** التواريخ بصيغة YYYY-MM-DD فتُقارن كنصوص، والحدّان مشمولان */
+/** للبيانات التجريبية فقط؛ مع الخادم تتم الفلترة هناك. الحدّان مشمولان */
 export function filterOrders(orders: Order[], { status, from, to }: OrderFilter) {
-  return orders.filter((order) =>
-    (!status || order.status === status) && (!from || order.date >= from) && (!to || order.date <= to));
+  return orders.filter((order) => {
+    const day = cairoDay(order.createdAt);
+    return (!status || order.status === status) && (!from || day >= from) && (!to || day <= to);
+  });
 }

@@ -21,7 +21,7 @@ export function Overview() {
     () => new Intl.NumberFormat(locale, { style: "currency", currency: store.currency, maximumFractionDigits: 0 }),
     [locale],
   );
-  const columns = useMemo(() => orderColumns(t, money), [t, money]);
+  const columns = orderColumns(t, locale);
 
   return (
     <DashboardLayout storeName={store.name}>
