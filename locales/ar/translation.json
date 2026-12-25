@@ -264,7 +264,10 @@
     "ROLE_IN_USE": "الدور مسند لأعضاء ولا يمكن حذفه",
     "GOVERNORATE_ALREADY_ZONED": "إحدى المحافظات مضافة إلى مجموعة أخرى",
     "INSUFFICIENT_BALANCE": "رصيد المحفظة لا يكفي، اشحنها أولاً",
-    "SUBSCRIPTION_UNAVAILABLE": "الاشتراك غير متاح حالياً"
+    "SUBSCRIPTION_UNAVAILABLE": "الاشتراك غير متاح حالياً",
+    "ORDER_NOT_FOUND": "لم نجد طلباً بهذا الرقم والهاتف",
+    "STORE_NOT_FOUND": "المتجر غير موجود",
+    "ORDER_REJECTED": "تعذر قبول الطلب"
   },
   "stores": {
     "create": "إنشاء متجر",
@@ -473,5 +476,22 @@
     "date": "التاريخ",
     "paid": "مدفوعة",
     "unpaid": "مستحقة"
+  },
+  "tracking": {
+    "title": "تتبع طلبك",
+    "help": "أدخل رقم الطلب ورقم الهاتف المسجل فيه.",
+    "phone": "رقم الهاتف",
+    "submit": "تتبع",
+    "invalidNumber": "أدخل رقم طلب صحيحاً",
+    "invalidPhone": "أدخل رقم هاتف صحيحاً",
+    "order": "طلب رقم {{number}}",
+    "updated": "آخر تحديث: {{date}}",
+    "stopped": "توقف خط سير الطلب: {{status}}",
+    "timeline": "خط سير الطلب",
+    "state": {
+      "done": "تمت",
+      "current": "الحالة الحالية",
+      "upcoming": "لم تتم بعد"
+    }
   }
 }

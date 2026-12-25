@@ -18,5 +18,6 @@
 | `shipping-desktop.png` / `shipping-mobile.png` / `shipping-zone-mobile.png` | أسعار الشحن ومجموعات المحافظات |
 | `plans-desktop.png` / `plans-mobile.png` | الخطط والاشتراك |
 | `referral-desktop.png` / `referral-mobile.png` | رابط الإحالة والعمولات |
+| `tracking-desktop.png` / `tracking-dark.png` / `tracking-mobile.png` | تتبع الطلب للعميل |
 
 لقطات من البيئة التي لا تحتوي Tahoma، فيظهر فيها الخط البديل Noto Kufi Arabic.

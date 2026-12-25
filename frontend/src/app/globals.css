@@ -58,3 +58,9 @@ body {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
+
+@keyframes grow-line {
+  from {
+    transform: scaleY(0);
+  }
+}
