@@ -329,10 +329,10 @@
 - `stores.create`
 - `stores.defaultLanguage`
 - `stores.name`
-- `stores.notConnected`
 - `stores.subdomain`
 - `stores.subdomainErrors.format`
 - `stores.subdomainErrors.reserved`
+- `stores.subdomainErrors.taken`
 - `table.next`
 - `table.page`
 - `table.previous`

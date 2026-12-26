@@ -1,29 +1,59 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { errorKey } from "@/features/auth/errors";
 import { DashboardLayout } from "@/features/dashboard/DashboardLayout";
 import { store } from "@/features/dashboard/sample";
+import { API_URL, ApiError } from "@/lib/api";
 import { Breadcrumbs } from "@/widgets/Breadcrumbs";
 import { Button } from "@/widgets/Button";
 import { FormField } from "@/widgets/FormField";
 import type { Language } from "@/widgets/Preferences";
 import { useToast } from "@/widgets/Toast";
+import { createStore, isSubdomainAvailable } from "./api";
 import { checkSubdomain } from "./subdomain";
 
 export function StoreForm({ languages }: { languages: Language[] }) {
   const { t } = useTranslation();
   const toast = useToast();
+  const router = useRouter();
   const [name, setName] = useState("");
   const [subdomain, setSubdomain] = useState("");
+  const [defaultLocale, setDefaultLocale] = useState(languages[0]?.code ?? "");
+  const [currency, setCurrency] = useState("EGP");
+  const [takenSubdomain, setTakenSubdomain] = useState<string>();
   const [submitted, setSubmitted] = useState(false);
-  const subdomainError = checkSubdomain(subdomain);
+  const [busy, setBusy] = useState(false);
+  const formatError = checkSubdomain(subdomain);
+  // الحجز يظهر فور معرفته، وأخطاء الصيغة بعد محاولة الإرسال
+  const subdomainError = takenSubdomain === subdomain ? "taken" : submitted ? formatError : undefined;
 
-  function submit(event: FormEvent) {
+  async function checkAvailability() {
+    if (!API_URL || formatError) return;
+    try {
+      if (!(await isSubdomainAvailable(subdomain))) setTakenSubdomain(subdomain);
+    } catch {
+      // فحص مسبق فقط، والإنشاء يعيد الخطأ إن وجد
+    }
+  }
+
+  async function submit(event: FormEvent) {
     event.preventDefault();
     setSubmitted(true);
-    // الإنشاء وفحص التوفر يأتيان مع المرحلة 2
-    if (name.trim() && !subdomainError) toast(t("stores.notConnected"), "danger");
+    if (!name.trim() || formatError || takenSubdomain === subdomain) return;
+    if (!API_URL) return toast(t("common.notConnected"), "danger");
+    setBusy(true);
+    try {
+      await createStore({ name: name.trim(), subdomain, defaultLocale, currency });
+      toast(t("common.saved"), "success");
+      router.push("/dashboard");
+    } catch (error) {
+      if (error instanceof ApiError && error.code === "SUBDOMAIN_TAKEN") setTakenSubdomain(subdomain);
+      else toast(t(errorKey(error)), "danger");
+      setBusy(false);
+    }
   }
 
   return (
@@ -45,14 +75,27 @@ export function StoreForm({ languages }: { languages: Language[] }) {
           label={t("stores.subdomain")}
           value={subdomain}
           onChange={(event) => setSubdomain(event.target.value.toLowerCase())}
-          error={submitted && subdomainError ? t(`stores.subdomainErrors.${subdomainError}`) : undefined}
+          onBlur={checkAvailability}
+          error={subdomainError ? t(`stores.subdomainErrors.${subdomainError}`) : undefined}
         />
-        <FormField as="select" label={t("stores.defaultLanguage")} options={languages.map((l) => ({ value: l.code, label: l.name }))} />
-        <FormField as="select" label={t("showcase.currency")} options={[
-          { value: "EGP", label: t("showcase.currencyEgp") },
-          { value: "USD", label: t("showcase.currencyUsd") },
-        ]} />
-        <Button type="submit">{t("stores.create")}</Button>
+        <FormField
+          as="select"
+          label={t("stores.defaultLanguage")}
+          value={defaultLocale}
+          onChange={(event) => setDefaultLocale(event.target.value)}
+          options={languages.map((l) => ({ value: l.code, label: l.name }))}
+        />
+        <FormField
+          as="select"
+          label={t("showcase.currency")}
+          value={currency}
+          onChange={(event) => setCurrency(event.target.value)}
+          options={[
+            { value: "EGP", label: t("showcase.currencyEgp") },
+            { value: "USD", label: t("showcase.currencyUsd") },
+          ]}
+        />
+        <Button type="submit" disabled={busy}>{t("stores.create")}</Button>
       </form>
     </DashboardLayout>
   );
