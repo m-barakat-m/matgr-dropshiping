@@ -122,7 +122,8 @@
     "shipping": "Shipping",
     "plans": "Plans",
     "referral": "Referral",
-    "coupons": "Coupons"
+    "coupons": "Coupons",
+    "categories": "Categories"
   },
   "stats": {
     "sales": "Sales",
@@ -589,5 +590,16 @@
       "maxUses": "A whole number, 1 or more",
       "endsAt": "This date has passed"
     }
+  },
+  "categories": {
+    "add": "New category",
+    "name": "Category name ({{language}})",
+    "nameOptional": "Category name ({{language}}) - optional",
+    "parent": "Parent category",
+    "noParent": "None (top level)",
+    "childOf": "Under {{name}}",
+    "sortOrder": "Sort order",
+    "badOrder": "A whole number, zero or more",
+    "notSaved": "Category not saved: saving is not available yet"
   }
 }

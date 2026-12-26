@@ -32,6 +32,15 @@
 - `auth.verify.submit`
 - `auth.verify.success`
 - `auth.verify.title`
+- `categories.add`
+- `categories.badOrder`
+- `categories.childOf`
+- `categories.name`
+- `categories.nameOptional`
+- `categories.noParent`
+- `categories.notSaved`
+- `categories.parent`
+- `categories.sortOrder`
 - `checkout.choose`
 - `checkout.city`
 - `checkout.confirm`
@@ -127,6 +136,7 @@
 - `invitation.message`
 - `invitation.signIn`
 - `invitation.title`
+- `nav.categories`
 - `nav.coupons`
 - `nav.label`
 - `nav.menu`
