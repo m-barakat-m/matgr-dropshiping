@@ -221,13 +221,16 @@
 - `products.delete`
 - `products.deleteItem`
 - `products.deleteMessage`
+- `products.errors.optionName`
+- `products.errors.price`
+- `products.errors.stock`
+- `products.errors.tooMany`
 - `products.finalPrice`
 - `products.images`
 - `products.name`
 - `products.nameOptional`
 - `products.nameRequired`
 - `products.noPrice`
-- `products.notConnected`
 - `products.optionName`
 - `products.optionValues`
 - `products.price`
