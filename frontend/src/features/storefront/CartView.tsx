@@ -57,6 +57,7 @@ export function CartView({ subdomain }: { subdomain: string }) {
           <p className="text-2xl font-bold">
             {t("storefront.total", { price: money(rows.reduce((sum, row) => sum + row.total, 0)) })}
           </p>
+          <Link href={`${storePath(subdomain)}/checkout`} className="underline">{t("checkout.title")}</Link>
         </>
       )}
     </StorefrontShell>

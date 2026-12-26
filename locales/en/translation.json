@@ -543,5 +543,23 @@
     "remove": "Remove",
     "removeItem": "Remove {{name}}",
     "total": "Total before shipping: {{price}}"
+  },
+  "checkout": {
+    "title": "Checkout",
+    "summary": "Order summary",
+    "subtotal": "Products: {{price}}",
+    "shipping": "Shipping: {{price}}",
+    "total": "Total: {{price}}",
+    "noShipping": "This store does not ship to this governorate",
+    "pickGovernorate": "Choose a governorate to see the shipping price",
+    "soldOut": "Some products are out of stock. Remove them from the cart",
+    "reduced": "Stock went down, so your quantities were adjusted. Please review them",
+    "choose": "Choose",
+    "governorate": "Governorate",
+    "city": "City",
+    "street": "Street address",
+    "confirm": "Place order",
+    "notSent": "Order not sent: ordering is not available yet",
+    "shippingFailed": "Could not get the shipping price"
   }
 }
