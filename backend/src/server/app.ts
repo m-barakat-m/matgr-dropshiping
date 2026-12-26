@@ -9,6 +9,7 @@ import { HttpError, readBody, send, text, type Body } from './http.ts';
 import { createStoreRoutes } from './store-routes.ts';
 import { createShippingRoutes } from './shipping-routes.ts';
 import { createAccountRoutes } from './account-routes.ts';
+import { createCustomerRoutes } from './customer-routes.ts';
 import { loadGeo } from '../geo/geo.ts';
 
 /** خادم تطوير: البيانات في الذاكرة وتضيع عند إعادة التشغيل */
@@ -50,6 +51,7 @@ export async function createApp(options: AppOptions) {
   const geo = loadGeo();
   const shippingRoutes = createShippingRoutes(geo);
   const accountRoutes = createAccountRoutes(options.webOrigin);
+  const customerRoutes = createCustomerRoutes({ ...options, ordersOf: storeRoutes.ordersOf });
 
   const byEmail = (value: string) => [...users.values()].find((user) => user.email === value);
 
@@ -66,6 +68,8 @@ export async function createApp(options: AppOptions) {
     const id = randomUUID();
     stores.set(user.id, [{ id, name: 'Demo Store', subdomain: 'demo' }]);
     storeRoutes.open(id);
+    // عميل تجريبي بنفس كلمة مرور الحساب التجريبي
+    await customerRoutes.add(id, 'Sara Ali', 'customer@matgr.test', options.demo.password, 'ar', '+201000000001');
   }
 
   function link(user: User, purpose: OneTimeToken['purpose'], path: string): void {
@@ -119,7 +123,7 @@ export async function createApp(options: AppOptions) {
   async function route(request: IncomingMessage, response: ServerResponse): Promise<void> {
     const url = new URL(request.url ?? '/', 'http://localhost');
     const action = `${request.method} ${url.pathname}`;
-    if (request.method === 'POST' && (url.pathname.startsWith('/v1/auth/') || url.pathname.endsWith('/orders/track'))) limit(request, url.pathname);
+    if (request.method === 'POST' && (url.pathname.startsWith('/v1/auth/') || url.pathname.endsWith('/orders/track') || /^\/v1\/storefront\/[^/]+\/auth\//.test(url.pathname))) limit(request, url.pathname);
 
     switch (action) {
       case 'POST /v1/auth/register': {
@@ -198,6 +202,12 @@ export async function createApp(options: AppOptions) {
           const store = [...stores.values()].flat().find((s) => s.subdomain === shop);
           if (!store) throw new HttpError(404, 'STORE_NOT_FOUND');
           return send(response, 200, storeRoutes.track(store.id, await readBody(request)));
+        }
+        const [, subdomain, rest] = /^\/v1\/storefront\/([^/]+)\/(.+)$/.exec(url.pathname) ?? [];
+        if (subdomain && rest) {
+          const store = [...stores.values()].flat().find((s) => s.subdomain === subdomain);
+          if (!store) throw new HttpError(404, 'STORE_NOT_FOUND');
+          if (await customerRoutes.handle(request, response, store, rest)) return;
         }
         const storeId = /^\/v1\/stores\/([^/]+)\//.exec(url.pathname)?.[1];
         if (storeId) {

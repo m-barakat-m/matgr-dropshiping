@@ -101,7 +101,7 @@
 المبالغ نص عشري مثل `"150.00"`. **الطلب المحجوب:** `isLocked: true` و`customer: null`، والبحث لا يطابق بيانات عميله.
 
 ### GET /stores/:storeId/orders/:id
-`orders:read` — `Order` مع `items: [{ productId, variantId, name, quantity, unitPrice }]` و`shippingAddress`، والأخير `null` للمحجوب. خطأ: 404 NOT_FOUND.
+`orders:read` — `Order` مع `items: [{ productId, variantId, name: { ar, en }, quantity, unitPrice }]` و`shippingAddress: { country, governorate, city, street, notes? }` (نصوص للعرض)، والأخير `null` للمحجوب. خطأ: 404 NOT_FOUND.
 
 ### PATCH /stores/:storeId/orders/:id/status
 `orders:update_status` — body: `{ status, cancelledBy?, cancelReason? }`، والأخيران إلزاميان عند `cancelled` (`cancelledBy`: `customer, merchant`؛ `cancelReason`: `unreachable, customer_request, out_of_stock, other`). والإلغاء يتطلب `orders:cancel`. خطأ: 409 INVALID_STATUS_TRANSITION، 409 ORDER_LOCKED.
@@ -193,10 +193,10 @@ body: `{ number, phone }` (الهاتف المسجل في الطلب). حد: 10 
 - لا تُعاد بيانات العميل أو عنوانه.
 
 ### GET /storefront/:subdomain/orders (بجلسة عميل)
-طلبات العميل المسجل دون إدخال رقم أو هاتف.
+طلبات العميل المسجل دون إدخال رقم أو هاتف: مصفوفة بنفس شكل التتبع مع `id`، الأحدث أولاً. لا تُربط طلبات الضيف بحساب جديد بمجرد تطابق الهاتف.
 
 ### GET /storefront/:subdomain/orders/:id (بجلسة عميل)
-نفس شكل التتبع مع `items`.
+نفس عنصر القائمة. `items` تُضاف مع checkout.
 
 ## Geo
 عامة بدون جلسة. الرد: `[{ id, name: { ar, en } }]`.

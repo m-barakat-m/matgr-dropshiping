@@ -42,6 +42,10 @@ function view(data: StoreData, order: OrderRecord) {
   return { id, number, status, isLocked, total, currency, itemsCount: 1, createdAt, customer };
 }
 
+function trackingView({ number, status, total, currency, createdAt, updatedAt, times }: OrderRecord) {
+  return { number, status, total, currency, createdAt, updatedAt, steps: trackingSteps(status, times) };
+}
+
 function permissionList(body: Body): Permission[] {
   const list = body.permissions;
   if (!Array.isArray(list) || !list.every((p): p is Permission => PERMISSIONS.includes(p as Permission))
@@ -122,6 +126,20 @@ export function createStoreRoutes() {
       return true;
     }
 
+    if (resource === 'orders' && method === 'GET' && id && !sub) {
+      require('orders:read');
+      const order = data.orders.find((o) => o.id === id);
+      if (!order) throw new HttpError(404, 'NOT_FOUND');
+      send(response, 200, {
+        ...view(data, order),
+        items: [{ productId: 'sample-product', variantId: null, name: { ar: 'منتج تجريبي', en: 'Sample product' },
+          quantity: 1, unitPrice: order.total }],
+        shippingAddress: order.isLocked ? null
+          : { country: 'مصر', governorate: 'دمياط', city: 'دمياط', street: '1 شارع تجريبي' },
+      });
+      return true;
+    }
+
     if (resource === 'orders' && method === 'PATCH' && id && sub === 'status') {
       require('orders:update_status');
       const order = data.orders.find((o) => o.id === id);
@@ -157,9 +175,13 @@ export function createStoreRoutes() {
     const phone = normalizePhone(text(body, 'phone', 8, 20));
     const order = stores.get(storeId)?.orders.find((o) => o.number === number && o.customerPhone === phone);
     if (!order) throw new HttpError(404, 'ORDER_NOT_FOUND');
-    const { status, total, currency, createdAt, updatedAt, times } = order;
-    return { number, status, total, currency, createdAt, updatedAt, steps: trackingSteps(status, times) };
+    return trackingView(order);
   }
 
-  return { open, handle, track };
+  /** طلبات العميل المسجل، الأحدث أولاً */
+  const ordersOf = (storeId: string, phone: string | undefined) =>
+    (stores.get(storeId)?.orders ?? []).filter((o) => o.customerPhone === phone)
+      .sort((a, b) => b.number - a.number).map((o) => ({ id: o.id, ...trackingView(o) }));
+
+  return { open, handle, track, ordersOf };
 }

@@ -31,6 +31,10 @@ test('orders: history, locking and transitions', async () => {
   assert.equal((await call('PATCH', `${root}/orders/${pending.id}/status`, { status: 'cancelled' })).status, 400);
   assert.equal((await call('PATCH', `${root}/orders/${pending.id}/status`, { status: 'confirmed' })).status, 200);
   assert.equal((await call('GET', '/stores/other/orders')).status, 404);
+  const details = (await call('GET', `${root}/orders/${pending.id}`)).body.data;
+  assert.equal(details.items.length, 1);
+  assert.ok(details.shippingAddress.city);
+  assert.equal((await call('GET', `${root}/orders/${locked.id}`)).body.data.shippingAddress, null);
   close();
 });
 
