@@ -11,6 +11,7 @@ import { createShippingRoutes } from './shipping-routes.ts';
 import { createAccountRoutes } from './account-routes.ts';
 import { createCustomerRoutes } from './customer-routes.ts';
 import { createTeamRoutes } from './team-routes.ts';
+import { createProductRoutes } from './product-routes.ts';
 import { loadGeo } from '../geo/geo.ts';
 
 /** خادم تطوير: البيانات في الذاكرة وتضيع عند إعادة التشغيل */
@@ -51,9 +52,13 @@ export async function createApp(options: AppOptions) {
   const team = createTeamRoutes({
     webOrigin: options.webOrigin,
     account: (id) => users.get(id),
-    openStore: storeRoutes.open,
+    openStore: (storeId, withSamples) => {
+      storeRoutes.open(storeId, withSamples);
+      productRoutes.open(storeId, withSamples);
+    },
     rolesOf: storeRoutes.rolesOf,
   });
+  const productRoutes = createProductRoutes((storeId) => team.defaultLocaleOf(storeId));
   const geo = loadGeo();
   const shippingRoutes = createShippingRoutes(geo);
   const accountRoutes = createAccountRoutes(options.webOrigin);
@@ -247,6 +252,9 @@ export async function createApp(options: AppOptions) {
             if (resource === 'shipping') {
               if (!permissions.includes('shipping:manage')) throw new HttpError(403, 'FORBIDDEN');
               return shippingRoutes(request, response, storeId, rest);
+            }
+            if (resource === 'products') {
+              return productRoutes.handle(request, response, url, storeId, rest, permissions);
             }
             if (await storeRoutes.handle(request, response, url, storeId, permissions)) return;
           }

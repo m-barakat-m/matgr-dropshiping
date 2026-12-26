@@ -198,5 +198,7 @@ export function createTeamRoutes(options: Options) {
     return true;
   }
 
-  return { add, bySubdomain, permissionsOf, storesOf, isRoleInUse, handle };
+  const defaultLocaleOf = (storeId: string) => stores.get(storeId)!.defaultLocale;
+
+  return { add, defaultLocaleOf, bySubdomain, permissionsOf, storesOf, isRoleInUse, handle };
 }

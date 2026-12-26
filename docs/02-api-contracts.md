@@ -79,7 +79,7 @@
 - السعر: سعر التوليفة، ثم أعلى سعر خاص بين قيمها، ثم `basePrice`. أي خاصية بلا سعر تأخذ `basePrice`.
 - الطلب يرسل `variantId` و`quantity` فقط، والخادم يحسب السعر.
 
-`Product = { id, slug, name, description, basePrice, images[], isActive, categoryIds[], options[], variants[] }`. حقلا `name` و`description` كائن بمفتاح اللغة ويلزم لغة المتجر الافتراضية، والمبالغ نص عشري.
+`Product = { id, slug, name, description, basePrice, images[], isActive, categoryIds[], options[], variants[], stock }`. `stock` عدد للمنتج بلا متغيرات، و`null` مع المتغيرات. كل متغير يعود مع `id` و`finalPrice` المحسوب. تعديل `options` يتطلب إرسال `variants` معها. حقلا `name` و`description` كائن بمفتاح اللغة ويلزم لغة المتجر الافتراضية، والمبالغ نص عشري.
 
 | Method | Path | Permission | ملاحظة |
 |---|---|---|---|
