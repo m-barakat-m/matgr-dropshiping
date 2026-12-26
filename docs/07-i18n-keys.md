@@ -353,6 +353,12 @@
 - `stats.sales`
 - `stats.trend`
 - `stats.wallet`
+- `storefront.from`
+- `storefront.inStock`
+- `storefront.left`
+- `storefront.menu`
+- `storefront.outOfStock`
+- `storefront.products`
 - `stores.create`
 - `stores.defaultLanguage`
 - `stores.name`
