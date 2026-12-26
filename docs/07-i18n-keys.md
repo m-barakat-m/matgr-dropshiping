@@ -45,6 +45,14 @@
 - `common.save`
 - `common.saved`
 - `common.search`
+- `customer.create`
+- `customer.details`
+- `customer.forgotPassword`
+- `customer.have`
+- `customer.noOrders`
+- `customer.orders`
+- `customer.registered`
+- `customer.title`
 - `dashboard.month`
 - `dashboard.recentOrders`
 - `dashboard.sample`

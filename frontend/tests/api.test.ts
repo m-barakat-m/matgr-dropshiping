@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { errorKey } from "@/features/auth/errors";
+import { customerApi } from "@/features/customer/api";
 import { can } from "@/features/session/permissions";
 import { ApiError, request, setSession } from "@/lib/api";
 
@@ -44,5 +45,20 @@ describe("can", () => {
     expect(can(["orders:read"], "orders:read")).toBe(true);
     expect(can([], "wallet:read")).toBe(false);
     expect(can(undefined, "wallet:read")).toBe(true);
+  });
+});
+
+describe("customer session", () => {
+  it("refreshes on the store path and never sends the merchant token", async () => {
+    setSession({ accessToken: "merchant", expiresIn: 900, user: { id: "m", name: "m", email: "m@x.y", locale: "ar" } });
+    const fetchMock = vi.fn(async (url: string, init: RequestInit) => {
+      expect((init.headers as Record<string, string>).Authorization).not.toBe("Bearer merchant");
+      if (url.endsWith("/storefront/demo/auth/refresh")) return reply(200, session);
+      return reply(200, { success: true, data: { user: { name: "c" } } });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(customerApi("demo").me()).resolves.toEqual({ name: "c" });
+    expect(fetchMock.mock.calls.map(([url]) => url.split("/storefront/")[1])).toEqual(["demo/auth/refresh", "demo/auth/me"]);
   });
 });

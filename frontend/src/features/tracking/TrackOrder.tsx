@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { errorKey } from "@/features/auth/errors";
@@ -49,6 +50,7 @@ export function TrackOrder({ subdomain }: { subdomain: string }) {
         {!API_URL && <Badge tone="warning">{t("dashboard.sample")}</Badge>}
       </div>
       <p className="text-muted">{t("tracking.help")}</p>
+      <Link href={`/store/${encodeURIComponent(subdomain)}/account`} className="underline">{t("customer.title")}</Link>
       <form noValidate onSubmit={(event) => void submit(event)} className="flex flex-col gap-3 rounded-lg border border-line p-4">
         <FormField inputMode="numeric" dir="ltr" label={t("orders.number")} value={number}
           onChange={(event) => setNumber(event.target.value)}
