@@ -374,7 +374,8 @@
     "marketing_manage": "إدارة التسويق",
     "themes_read": "عرض القوالب",
     "themes_customize": "تخصيص القوالب",
-    "shipping_manage": "إدارة الشحن"
+    "shipping_manage": "إدارة الشحن",
+    "coupons_manage": "إدارة الكوبونات"
   },
   "permissionGroups": {
     "settings": "الإعدادات",
@@ -393,7 +394,8 @@
     "stats": "الإحصائيات",
     "marketing": "التسويق",
     "themes": "القوالب",
-    "shipping": "الشحن"
+    "shipping": "الشحن",
+    "coupons": "الكوبونات"
   },
   "rolesPage": {
     "role": "الدور",

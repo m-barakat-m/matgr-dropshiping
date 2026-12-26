@@ -359,7 +359,8 @@
     "marketing_manage": "Manage marketing",
     "themes_read": "View themes",
     "themes_customize": "Customize themes",
-    "shipping_manage": "Manage shipping"
+    "shipping_manage": "Manage shipping",
+    "coupons_manage": "Manage coupons"
   },
   "permissionGroups": {
     "settings": "Settings",
@@ -378,7 +379,8 @@
     "stats": "Statistics",
     "marketing": "Marketing",
     "themes": "Themes",
-    "shipping": "Shipping"
+    "shipping": "Shipping",
+    "coupons": "Coupons"
   },
   "rolesPage": {
     "role": "Role",

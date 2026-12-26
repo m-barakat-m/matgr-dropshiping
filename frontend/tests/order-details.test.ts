@@ -3,13 +3,14 @@ import { addressLines, itemName } from "@/features/orders/model";
 import { sampleDetails } from "@/features/orders/sample";
 
 describe("order details", () => {
-  it("shows a plain or localized item name", () => {
-    expect(itemName("Shirt", "ar")).toBe("Shirt");
+  it("picks the locale name with a fallback", () => {
+    expect(itemName({ ar: "قميص", en: "Shirt" }, "en")).toBe("Shirt");
     expect(itemName({ en: "Shirt" }, "ar")).toBe("Shirt");
   });
 
-  it("keeps only text address parts", () => {
-    expect(addressLines({ city: "الدقي", id: 3, note: " " })).toEqual(["الدقي"]);
+  it("lists the address parts and skips empty notes", () => {
+    expect(addressLines({ country: "مصر", governorate: "دمياط", city: "دمياط", street: "1 شارع", notes: " " }))
+      .toEqual(["مصر", "دمياط", "دمياط", "1 شارع"]);
     expect(addressLines(null)).toEqual([]);
   });
 
