@@ -300,7 +300,8 @@
       "approved": "Approved",
       "rejected": "Rejected"
     },
-    "notConnected": "Sending is not connected to the server yet"
+    "notConnected": "Sending is not connected to the server yet",
+    "locked": "Locked orders: {{number}}. Top up the wallet to unlock them."
   },
   "team": {
     "member": "Member",
