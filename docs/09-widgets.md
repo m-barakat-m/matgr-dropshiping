@@ -9,7 +9,7 @@
 | `CheckboxGroup` | `legend`, `options[{value,label}]`, `selected`, `onChange`, `error?` | `<fieldset>` لاختيار متعدد |
 | `FileField` | `label`، وخصائص `<input type="file">` | نصوص مترجمة |
 | `DataTable` | `caption`, `columns[{key, header, value}]`, `rows`, `rowKey`، و `render?` لكل عمود, `pageSize?` | ترتيب وبحث وصفحات في المتصفح |
-| `ToastProvider` / `useToast` | `toast(message, "success" \| "danger")` | تُغلق يدوياً |
+| `ToastProvider` / `useToast` | `toast(message, "success" \| "danger")` | النجاح يختفي بعد 6 ثوان، والخطأ يُغلق يدوياً |
 | `EmptyState`, `LoadingState` | - | |
 | `ErrorState` | `onRetry` | |
 | `StatCard` | `label`, `value`, `trend?` | |
