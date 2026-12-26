@@ -123,7 +123,8 @@
     "plans": "Plans",
     "referral": "Referral",
     "coupons": "Coupons",
-    "categories": "Categories"
+    "categories": "Categories",
+    "gateways": "Payment gateways"
   },
   "stats": {
     "sales": "Sales",
@@ -620,5 +621,14 @@
     "sampleText": "A short product description appears here",
     "lowContrast": "Low contrast. Customers may struggle to read the text",
     "notSaved": "Theme not saved: saving is not available yet"
+  },
+  "gateways": {
+    "enabled": "Enabled",
+    "disabled": "Not connected",
+    "connect": "Connect a gateway",
+    "provider": "Provider",
+    "apiKey": "API key",
+    "apiSecret": "Secret key",
+    "notSaved": "Gateway not connected: saving is not available yet"
   }
 }
