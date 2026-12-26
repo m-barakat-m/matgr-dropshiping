@@ -263,7 +263,9 @@
     "SUBSCRIPTION_UNAVAILABLE": "Subscription is not available right now",
     "ORDER_NOT_FOUND": "No order matches this number and phone",
     "STORE_NOT_FOUND": "Store not found",
-    "ORDER_REJECTED": "The order could not be accepted"
+    "ORDER_REJECTED": "The order could not be accepted",
+    "ALREADY_MEMBER": "This email is already a member",
+    "LAST_OWNER": "The store cannot be left without an owner"
   },
   "stores": {
     "create": "Create store",
@@ -318,8 +320,8 @@
     "send": "Create invitation",
     "pending": "Pending invitations",
     "save": "Save",
-    "notConnected": "Team is not connected to the server yet",
-    "remove": "Remove"
+    "remove": "Remove",
+    "link": "Invitation link"
   },
   "permissions": {
     "settings_read": "View settings",
@@ -497,5 +499,13 @@
     "newPassword": "New password",
     "wrongPassword": "The current password is incorrect",
     "passwordChanged": "Password changed. Other devices were signed out"
+  },
+  "invitation": {
+    "title": "Invitation to join a store",
+    "message": "Accept the invitation to join the store team with the roles assigned to you.",
+    "accept": "Accept invitation",
+    "accepted": "Invitation accepted",
+    "signIn": "Sign in or create an account, then return to this page and accept the invitation.",
+    "login": "Sign in"
   }
 }
