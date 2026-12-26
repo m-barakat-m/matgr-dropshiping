@@ -125,6 +125,7 @@
 - `orders.truncated`
 - `permissionGroups.audit`
 - `permissionGroups.categories`
+- `permissionGroups.coupons`
 - `permissionGroups.customers`
 - `permissionGroups.gateways`
 - `permissionGroups.inventory`
@@ -145,6 +146,7 @@
 - `permissions.categories_delete`
 - `permissions.categories_read`
 - `permissions.categories_update`
+- `permissions.coupons_manage`
 - `permissions.customers_export`
 - `permissions.customers_read`
 - `permissions.gateways_manage`
