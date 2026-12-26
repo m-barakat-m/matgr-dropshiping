@@ -156,6 +156,7 @@
 - `nav.roles`
 - `nav.settings`
 - `nav.shipping`
+- `nav.stats`
 - `nav.team`
 - `nav.themes`
 - `nav.wallet`
@@ -409,6 +410,16 @@
 - `stats.sales`
 - `stats.trend`
 - `stats.wallet`
+- `statsPage.average`
+- `statsPage.byStatus`
+- `statsPage.deliveryRate`
+- `statsPage.empty`
+- `statsPage.export`
+- `statsPage.from`
+- `statsPage.orders`
+- `statsPage.sales`
+- `statsPage.status`
+- `statsPage.to`
 - `storefront.addToCart`
 - `storefront.added`
 - `storefront.cart`
