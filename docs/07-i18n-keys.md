@@ -50,6 +50,7 @@
 - `dashboard.sample`
 - `dashboard.usage`
 - `dashboard.week`
+- `errors.ALREADY_MEMBER`
 - `errors.CSRF_INVALID`
 - `errors.EMAIL_NOT_VERIFIED`
 - `errors.EMAIL_TAKEN`
@@ -58,6 +59,7 @@
 - `errors.INSUFFICIENT_BALANCE`
 - `errors.INVALID_CREDENTIALS`
 - `errors.INVALID_STATUS_TRANSITION`
+- `errors.LAST_OWNER`
 - `errors.NETWORK`
 - `errors.NOT_FOUND`
 - `errors.OAUTH_FAILED`
@@ -74,6 +76,12 @@
 - `errors.UNAUTHENTICATED`
 - `errors.UNKNOWN`
 - `errors.VALIDATION_ERROR`
+- `invitation.accept`
+- `invitation.accepted`
+- `invitation.login`
+- `invitation.message`
+- `invitation.signIn`
+- `invitation.title`
 - `nav.label`
 - `nav.menu`
 - `nav.orders`
@@ -352,9 +360,9 @@
 - `team.expires`
 - `team.invite`
 - `team.inviteHelp`
+- `team.link`
 - `team.member`
 - `team.members`
-- `team.notConnected`
 - `team.pending`
 - `team.remove`
 - `team.removeMessage`
