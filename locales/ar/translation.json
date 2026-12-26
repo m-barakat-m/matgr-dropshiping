@@ -205,7 +205,6 @@
     "variantStock": "مخزون {{variant}}",
     "nameRequired": "اسم المنتج ({{language}})",
     "nameOptional": "اسم المنتج ({{language}}) - اختياري",
-    "notConnected": "الحفظ غير مربوط بالخادم بعد",
     "categories": {
       "clothes": "ملابس",
       "shoes": "أحذية",
@@ -235,7 +234,13 @@
     "delete": "حذف",
     "deleteItem": "حذف {{name}}",
     "deleteMessage": "هل تريد حذف المنتج «{{name}}»؟",
-    "truncated": "تظهر أول {{count}} منتج فقط."
+    "truncated": "تظهر أول {{count}} منتج فقط.",
+    "errors": {
+      "optionName": "اكتب اسم كل خاصية لها قيم",
+      "price": "الأسعار الخاصة: رقم أكبر من صفر بخانتين على الأكثر",
+      "stock": "المخزون رقم صحيح من صفر فأكثر",
+      "tooMany": "التوليفات أكثر من 200، قلل القيم"
+    }
   },
   "roles": {
     "owner": "المالك",

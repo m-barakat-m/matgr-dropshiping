@@ -198,7 +198,6 @@
     "variantStock": "Stock for {{variant}}",
     "nameRequired": "Product name ({{language}})",
     "nameOptional": "Product name ({{language}}) - optional",
-    "notConnected": "Saving is not connected to the server yet",
     "categories": {
       "clothes": "Clothes",
       "shoes": "Shoes",
@@ -220,7 +219,13 @@
     "delete": "Delete",
     "deleteItem": "Delete {{name}}",
     "deleteMessage": "Delete the product “{{name}}”?",
-    "truncated": "Only the first {{count}} products are shown."
+    "truncated": "Only the first {{count}} products are shown.",
+    "errors": {
+      "optionName": "Name every option that has values",
+      "price": "Special prices: a number above zero with at most two decimals",
+      "stock": "Stock must be a whole number, zero or more",
+      "tooMany": "More than 200 variants. Use fewer values"
+    }
   },
   "roles": {
     "owner": "Owner",
