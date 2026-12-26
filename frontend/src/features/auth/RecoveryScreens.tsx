@@ -34,9 +34,11 @@ interface SingleFieldProps {
   submit: string;
   success: string;
   onSubmit: (value: string) => Promise<void>;
+  /** صفحة الدخول، والافتراضي دخول التاجر */
+  backHref?: string;
 }
 
-function SingleFieldScreen(props: SingleFieldProps) {
+export function SingleFieldScreen(props: SingleFieldProps) {
   const { t } = useTranslation();
   const [value, setValue] = useState("");
   const [touched, setTouched] = useState(false);
@@ -72,7 +74,7 @@ function SingleFieldScreen(props: SingleFieldProps) {
           </Button>
         </form>
       )}
-      <Link href="/login" className="underline">
+      <Link href={props.backHref ?? "/login"} className="underline">
         {t("auth.login.title")}
       </Link>
     </AuthCard>

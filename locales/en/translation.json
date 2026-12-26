@@ -507,5 +507,15 @@
     "accepted": "Invitation accepted",
     "signIn": "Sign in or create an account, then return to this page and accept the invitation.",
     "login": "Sign in"
+  },
+  "customer": {
+    "title": "My account",
+    "orders": "My orders",
+    "noOrders": "No orders yet",
+    "details": "Order {{number}} details",
+    "forgotPassword": "Forgot password?",
+    "registered": "Account created. Sign in now.",
+    "create": "No account? Create one",
+    "have": "Already have an account? Sign in"
   }
 }
