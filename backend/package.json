@@ -8,5 +8,8 @@
   "scripts": {
     "dev": "node --experimental-strip-types src/server/dev.ts",
     "test": "node --experimental-strip-types --test \"src/**/*.test.ts\""
+  },
+  "devDependencies": {
+    "pg": "8.19.0"
   }
 }
