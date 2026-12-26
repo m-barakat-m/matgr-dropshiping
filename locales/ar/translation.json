@@ -549,6 +549,18 @@
     "from": "يبدأ من {{price}}",
     "outOfStock": "نفدت الكمية",
     "inStock": "متوفر",
-    "left": "المتبقي: {{count}}"
+    "left": "المتبقي: {{count}}",
+    "cart": "السلة",
+    "cartCount": "السلة ({{count}})",
+    "addToCart": "أضف إلى السلة",
+    "added": "أُضيف إلى السلة",
+    "maxInCart": "كل المتوفر موجود في سلتك",
+    "emptyCart": "سلتك فارغة",
+    "quantity": "الكمية: {{count}}",
+    "increase": "زيادة كمية {{name}}",
+    "decrease": "إنقاص كمية {{name}}",
+    "remove": "إزالة",
+    "removeItem": "إزالة {{name}}",
+    "total": "الإجمالي قبل الشحن: {{price}}"
   }
 }

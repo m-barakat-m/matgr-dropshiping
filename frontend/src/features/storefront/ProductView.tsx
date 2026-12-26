@@ -3,8 +3,12 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/widgets/Badge";
+import { Button } from "@/widgets/Button";
+import { useToast } from "@/widgets/Toast";
+import { quantityOf, stockOf } from "./cart";
 import { findVariant, initialSelection, localized, type StoreProduct } from "./model";
 import { StorefrontShell, useStoreMoney } from "./StorefrontShell";
+import { useCart } from "./useCart";
 
 /** أقل من ذلك يظهر العدد المتبقي للعميل */
 const FEW_LEFT = 5;
@@ -12,10 +16,18 @@ const FEW_LEFT = 5;
 export function ProductView({ subdomain, product }: { subdomain: string; product: StoreProduct }) {
   const { t, i18n } = useTranslation();
   const money = useStoreMoney();
+  const toast = useToast();
+  const { lines, set } = useCart(subdomain);
   const [selection, setSelection] = useState(() => initialSelection(product));
   const variant = findVariant(product, selection);
   const price = Number(variant?.finalPrice ?? product.basePrice);
-  const stock = variant?.stock ?? product.stock ?? 0;
+  const stock = stockOf(product, selection);
+  const inCart = quantityOf(lines, product.slug, selection);
+
+  function addToCart() {
+    set({ slug: product.slug, values: selection }, inCart + 1);
+    toast(t("storefront.added"), "success");
+  }
 
   return (
     <StorefrontShell subdomain={subdomain}>
@@ -53,6 +65,8 @@ export function ProductView({ subdomain, product }: { subdomain: string; product
             </Badge>
           )}
         </div>
+        <Button disabled={inCart >= stock} onClick={addToCart}>{t("storefront.addToCart")}</Button>
+        {stock > 0 && inCart >= stock && <p className="text-muted">{t("storefront.maxInCart")}</p>}
       </article>
     </StorefrontShell>
   );

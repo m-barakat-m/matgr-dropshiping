@@ -530,6 +530,18 @@
     "from": "From {{price}}",
     "outOfStock": "Out of stock",
     "inStock": "In stock",
-    "left": "Only {{count}} left"
+    "left": "Only {{count}} left",
+    "cart": "Cart",
+    "cartCount": "Cart ({{count}})",
+    "addToCart": "Add to cart",
+    "added": "Added to cart",
+    "maxInCart": "All available stock is in your cart",
+    "emptyCart": "Your cart is empty",
+    "quantity": "Quantity: {{count}}",
+    "increase": "Increase quantity of {{name}}",
+    "decrease": "Decrease quantity of {{name}}",
+    "remove": "Remove",
+    "removeItem": "Remove {{name}}",
+    "total": "Total before shipping: {{price}}"
   }
 }
