@@ -389,6 +389,7 @@
 - `wallet.available`
 - `wallet.invalidAmount`
 - `wallet.limit`
+- `wallet.locked`
 - `wallet.method`
 - `wallet.methods.instapay`
 - `wallet.methods.vodafone_cash`
