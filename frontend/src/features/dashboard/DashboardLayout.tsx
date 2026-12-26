@@ -35,6 +35,7 @@ const routes: Partial<Record<(typeof sections)[number], string>> = {
   categories: "/dashboard/categories",
   orders: "/dashboard/orders",
   coupons: "/dashboard/coupons",
+  themes: "/dashboard/themes",
   team: "/dashboard/team",
   roles: "/dashboard/roles",
   wallet: "/dashboard/wallet",

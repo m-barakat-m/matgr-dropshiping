@@ -601,5 +601,24 @@
     "sortOrder": "Sort order",
     "badOrder": "A whole number, zero or more",
     "notSaved": "Category not saved: saving is not available yet"
+  },
+  "themes": {
+    "theme": "Theme",
+    "names": {
+      "theme-1": "Classic",
+      "theme-2": "Warm"
+    },
+    "mode": "Preview mode",
+    "modes": {
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "primary": "Primary color",
+    "font": "Font",
+    "preview": "Store preview",
+    "sampleProduct": "Product name",
+    "sampleText": "A short product description appears here",
+    "lowContrast": "Low contrast. Customers may struggle to read the text",
+    "notSaved": "Theme not saved: saving is not available yet"
   }
 }
