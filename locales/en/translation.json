@@ -175,7 +175,14 @@
     },
     "statusSaved": "Status changed",
     "notConnected": "Orders are not connected to a server in preview mode",
-    "truncated": "Showing the latest {{count}} orders. Use the filters to see others."
+    "truncated": "Showing the latest {{count}} orders. Use the filters to see others.",
+    "details": {
+      "title": "Order {{number}}",
+      "address": "Shipping address",
+      "noAddress": "No address",
+      "items": "Items",
+      "locked": "This order is locked, so the customer and address are hidden."
+    }
   },
   "products": {
     "name": "Product",
@@ -209,7 +216,11 @@
     "priceHelp": "Property prices are optional; without one the product price applies. A combination price beats a size or color price; if two apply, the higher one is used.",
     "finalPrice": "Applied price: {{price}}",
     "noPrice": "No price set",
-    "priceRequired": "Enter the product price (above zero)"
+    "priceRequired": "Enter the product price (above zero)",
+    "delete": "Delete",
+    "deleteItem": "Delete {{name}}",
+    "deleteMessage": "Delete the product “{{name}}”?",
+    "truncated": "Only the first {{count}} products are shown."
   },
   "roles": {
     "owner": "Owner",
@@ -249,7 +260,10 @@
     "ROLE_IN_USE": "The role is assigned to members and cannot be deleted",
     "GOVERNORATE_ALREADY_ZONED": "A governorate already belongs to another zone",
     "INSUFFICIENT_BALANCE": "Your wallet balance is not enough, top it up first",
-    "SUBSCRIPTION_UNAVAILABLE": "Subscription is not available right now"
+    "SUBSCRIPTION_UNAVAILABLE": "Subscription is not available right now",
+    "ORDER_NOT_FOUND": "No order matches this number and phone",
+    "STORE_NOT_FOUND": "Store not found",
+    "ORDER_REJECTED": "The order could not be accepted"
   },
   "stores": {
     "create": "Create store",
@@ -454,5 +468,22 @@
     "date": "Date",
     "paid": "Paid",
     "unpaid": "Due"
+  },
+  "tracking": {
+    "title": "Track your order",
+    "help": "Enter the order number and the phone number on it.",
+    "phone": "Phone number",
+    "submit": "Track",
+    "invalidNumber": "Enter a valid order number",
+    "invalidPhone": "Enter a valid phone number",
+    "order": "Order {{number}}",
+    "updated": "Last update: {{date}}",
+    "stopped": "The order stopped: {{status}}",
+    "timeline": "Order progress",
+    "state": {
+      "done": "Done",
+      "current": "Current status",
+      "upcoming": "Not yet"
+    }
   }
 }

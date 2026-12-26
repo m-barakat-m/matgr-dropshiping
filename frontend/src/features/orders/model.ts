@@ -1,6 +1,6 @@
 import type { CustomerHistory } from "./reliability";
 
-/** حسب docs/02 — Orders */
+/** حسب docs/02 | Orders */
 export const statuses = [
   "pending", "confirmed", "processing", "shipped", "delivered", "returned", "cancelled", "refunded",
 ] as const;
@@ -53,3 +53,26 @@ export const nextStatuses = (current: OrderStatus, canCancel: boolean) =>
 /** اليوم بتوقيت القاهرة بصيغة YYYY-MM-DD */
 export const cairoDay = (iso: string) =>
   new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo" }).format(new Date(iso));
+
+export interface OrderItem {
+  productId: string;
+  variantId: string | null;
+  /** العقد لا يحدد النوع: نص، أو كائن بمفتاح اللغة كأسماء المنتجات */
+  name: string | Record<string, string>;
+  quantity: number;
+  unitPrice: string;
+}
+
+export interface OrderDetails extends Order {
+  items: OrderItem[];
+  /** null للمحجوب. حقوله غير محددة في العقد بعد */
+  shippingAddress: Record<string, unknown> | string | null;
+}
+
+export const itemName = (name: OrderItem["name"], locale: string) =>
+  typeof name === "string" ? name : (name[locale] ?? Object.values(name)[0] ?? "");
+
+/** أسطر العنوان: القيم النصية بترتيبها */
+export const addressLines = (address: OrderDetails["shippingAddress"]) =>
+  address === null ? [] : (typeof address === "string" ? [address] : Object.values(address))
+    .filter((value): value is string => typeof value === "string" && value.trim() !== "");

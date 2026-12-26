@@ -114,7 +114,7 @@ function RolesList({ roles, storeId, reload }: { roles: Role[]; storeId: string 
                 const granted = role.permissions.includes(permission);
                 return (
                   <td key={role.key} className={`text-center ${granted ? "text-success" : "text-muted"}`}>
-                    <span aria-hidden="true">{granted ? "✓" : "–"}</span>
+                    <span aria-hidden="true">{granted ? "✓" : "-"}</span>
                     <span className="sr-only">{t(granted ? "rolesPage.allowed" : "rolesPage.denied")}</span>
                   </td>
                 );

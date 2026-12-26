@@ -1,5 +1,5 @@
 import { request } from "@/lib/api";
-import type { Order, OrderFilter, StatusChange } from "./model";
+import type { Order, OrderDetails, OrderFilter, StatusChange } from "./model";
 
 /** أقصى limit في العقود */
 export const PAGE_LIMIT = 100;
@@ -12,3 +12,6 @@ export function listOrders(storeId: string, filter: OrderFilter) {
 
 export const updateOrderStatus = (storeId: string, orderId: string, change: StatusChange) =>
   request<unknown>(`/stores/${storeId}/orders/${orderId}/status`, { method: "PATCH", body: change });
+
+export const getOrder = (storeId: string, orderId: string) =>
+  request<OrderDetails>(`/stores/${storeId}/orders/${encodeURIComponent(orderId)}`);

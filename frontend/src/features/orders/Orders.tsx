@@ -49,7 +49,7 @@ function OrdersContent() {
       key: "actions",
       header: t("team.actions"),
       value: () => "",
-      render: (row) => row.isLocked || nextStatuses(row.status, can(permissions, "orders:cancel")).length === 0 ? "—" : (
+      render: (row) => row.isLocked || nextStatuses(row.status, can(permissions, "orders:cancel")).length === 0 ? "-" : (
         <Button variant="secondary" onClick={() => setEditing(row)}>{t("orders.changeStatus")}</Button>
       ),
     });
