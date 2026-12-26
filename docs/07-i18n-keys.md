@@ -130,6 +130,13 @@
 - `errors.UNAUTHENTICATED`
 - `errors.UNKNOWN`
 - `errors.VALIDATION_ERROR`
+- `gateways.apiKey`
+- `gateways.apiSecret`
+- `gateways.connect`
+- `gateways.disabled`
+- `gateways.enabled`
+- `gateways.notSaved`
+- `gateways.provider`
 - `invitation.accept`
 - `invitation.accepted`
 - `invitation.login`
@@ -138,6 +145,7 @@
 - `invitation.title`
 - `nav.categories`
 - `nav.coupons`
+- `nav.gateways`
 - `nav.label`
 - `nav.menu`
 - `nav.orders`
