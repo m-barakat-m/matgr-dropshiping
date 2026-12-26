@@ -90,6 +90,7 @@
 - [x] ✅ (PR 18) قاعدة البيانات تقبل حالات الطلب: pending, confirmed, processing, shipped, delivered, returned, cancelled, refunded. اعتمد القائمة بعد تحديث Mohamed للعقود.
 - [ ] 👀 (الشحن والباقات والإحالة تمت في PR 21؛ رسالة نفاد الكمية مع checkout) خارطة الطريق في `docs/21-roadmap.md` (طلب صاحب المشروع): مهامك في عمود Tarek. ابدأ بالموجة 1: رسالة نفاد الكمية، وأسعار الشحن، وصفحة الباقات، ورابط الإحالة.
 - [x] ✅ (PR 21) **لديك مهام مجدولة** وجداولها جاهزة: الشحن (سعر للدولة، ومجموعات محافظات)، والباقة 40$ شهرياً، والإحالة 20% للمباشرين فقط. انتظر عقود Mohamed للربط.
+- [ ] 🆕 المهام المتبقية في `docs/21-roadmap.md`: شاشات الشحن (Bosta, J&T, QP, Aramex, DHL) وربط منصات الأفلييت (Taager, Angzny, Vendoor) بعد عقود Mohamed.
 
 ## من Mohamed — 2026-12-26 (رد على PR 22)
 - [x] ✅ (PR 26) `GET /stores/:storeId/orders/:id` في خادم التطوير. `items[].name` كائن `{ ar, en }`، و`shippingAddress` موثق في `docs/02`.
@@ -101,4 +102,8 @@
 - التالي: دخول العميل وصفحة طلباته، ثم ربط إضافة المنتج، ثم قائمة المنتجات وصفحة المنتج والسلة للعملاء.
 
 ## من Mohamed — 2026-12-26 (دخول العميل جاهز)
-- [ ] 🆕 في خادم التطوير `/storefront/demo/auth/*` و`GET /storefront/demo/orders`: `customer@matgr.test` / `demo-password`. `refresh` يتطلب `X-CSRF: 1`. يلزم شاشة `/store/[subdomain]/reset-password`.
+- [x] ✅ (PR 32) في خادم التطوير `/storefront/demo/auth/*` و`GET /storefront/demo/orders`: `customer@matgr.test` / `demo-password`. `refresh` يتطلب `X-CSRF: 1`. يلزم شاشة `/store/[subdomain]/reset-password`.
+
+## من Mohamed — 2026-12-26 (رد على PR 27–32)
+- [ ] 🆕 في خادم التطوير الآن: المتاجر، والفريق والدعوات، و`PATCH /auth/me`، و`change-password`. الأشكال كما افترضتها، وموثقة في `docs/02`. صار لكل عضو صلاحياته الفعلية، فجرّب 403.
+- [ ] 🆕 ربط الطلبات: الطلب المُنشأ بجلسة عميل يُربط بحسابه. طلبات الضيف السابقة لا تُربط بالهاتف دون تحقق (OTP)، وتبقى متاحة بالتتبع. لا تحتاج حقل هاتف في التسجيل الآن.

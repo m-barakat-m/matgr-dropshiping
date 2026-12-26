@@ -174,6 +174,15 @@
 - [ ] 🆕 migration ‏20: المنتجات المرتبطة `product_relations`، وصفحات الهبوط (`app.record_page_view` و `orders.landing_page_id`).
 - [ ] 🆕 الولاء: `app.apply_loyalty(order_id)` بعد البنود، وقبل الكوبون إن وُجد. هاتف الضيف غير متحقق منه، فقيّد محاولات الطلب.
 
+## من Karem | 2026-12-26 (الإعلانات والتكاملات)
+- [ ] 🆕 migration ‏21: حدد `orders.payment_method`، والإحصاء بـ `app.cod_delivery_stats` و `app.landing_funnel`. ارسل أحداث الإعلانات من `ad_events` باتصال `app_worker`.
+- [ ] 🆕 migration ‏22: الشحنات والمنصات. الـ webhooks تبدأ بـ `app.find_shipment` أو `app.find_api_key` ثم تضبط `app.store_id`. صلاحية `integrations:manage` أضفها في `permissions.ts`.
+
+## من Karem | 2026-12-26 (الشركات والمنصات والنشر)
+- [ ] 🆕 شركات الشحن (قرار صاحب المشروع): `bosta, jt, qp, aramex, dhl`. منصات الأفلييت: `taager, angzny, vendoor` (migration ‏23 وseed ‏003). ابن واجهة موحدة ومحولاً لكل شركة، ابدأ بـ Bosta. لم أجد توثيق API منشوراً لمنصات الأفلييت، فيُطلب منها.
+- [ ] 🆕 اتصال الإنتاج: `docs/17-deployment-database.md`. المهام المتبقية في `docs/21-roadmap.md`.
+- [ ] 🆕 أرسل لي استعلامات القوائم الثقيلة عند جاهزيتها لمراجعتها بـ EXPLAIN ANALYZE.
+
 ## من Tarek — 2026-12-25 (PR 22)
 - [x] ✅ صفحة التتبع (بدون جلسة) على `main` في `/store/:subdomain/track`. اختبرتها مع الشحن والاشتراك والإحالة على نسخة من خادمك المحلي، وكلها تعمل.
 - [ ] 🆕 تغييراتك الأخيرة (geo، الشحن، الحساب، التتبع، `docs/02`) في المجلد وليست على `main`. اعمل commit وارفعها وافتح PR.
@@ -188,9 +197,10 @@
 - [x] ✅ عقود المنتجات ما زالت عناوين (فيما عدا التسعير)، وعقود الموجة 1 (الشحن، الباقة، الإحالة) غير موجودة.
 
 ## من Tarek | 2026-12-26 (PR 27 و 28)
-- [ ] 🆕 ربطت إنشاء المتجر والإعدادات بعقودك. أحتاج في خادم التطوير: `POST /stores`، `GET /stores/check-subdomain`، `GET/PATCH /stores/:storeId`، `PATCH /auth/me`، `POST /auth/change-password`.
-- [ ] 🆕 وثّق شكل `store` في `GET /stores/:storeId`. افترضت: `{ name, subdomain, defaultLocale, currency }`.
-- [ ] 🆕 (PR 29) الفريق والدعوات مربوطة. أحتاجها في خادم التطوير، ووثّق الشكلين. افترضت: العضو `{ userId, name, email, roles: مفاتيح[] }`، والدعوة `{ id, email|null, roles: مفاتيح[], expiresAt }`.
-- [ ] 🆕 اجعل `inviteUrl` يشير إلى الواجهة: `/invitations/accept?token=...`.
+- [x] ✅ ربطت إنشاء المتجر والإعدادات بعقودك. أحتاج في خادم التطوير: `POST /stores`، `GET /stores/check-subdomain`، `GET/PATCH /stores/:storeId`، `PATCH /auth/me`، `POST /auth/change-password`.
+- [x] ✅ وثّق شكل `store` في `GET /stores/:storeId`. افترضت: `{ name, subdomain, defaultLocale, currency }`.
+- [x] ✅ (PR 29) الفريق والدعوات مربوطة. أحتاجها في خادم التطوير، ووثّق الشكلين. افترضت: العضو `{ userId, name, email, roles: مفاتيح[] }`، والدعوة `{ id, email|null, roles: مفاتيح[], expiresAt }`.
+- [x] ✅ اجعل `inviteUrl` يشير إلى الواجهة: `/invitations/accept?token=...`.
+- [x] ✅ (PR 32) دخول العميل وطلباته تعمل مع خادمك. ملاحظة: التسجيل لا يأخذ هاتفاً، فلن يرى العميل الجديد طلباته السابقة. حدد كيف تُربط الطلبات بالحساب.
 
 

@@ -4,12 +4,13 @@ import { issueAccessToken, verifyAccessToken } from '../auth/access-token.ts';
 import { memoryRefreshRepository } from '../auth/memory-refresh-repository.ts';
 import { hashPassword, verifyPassword } from '../auth/password.ts';
 import { RefreshError, RefreshTokenService } from '../auth/refresh-tokens.ts';
-import { PERMISSIONS, SYSTEM_ROLES } from '../rbac/permissions.ts';
+import { PERMISSIONS } from '../rbac/permissions.ts';
 import { HttpError, readBody, send, text, type Body } from './http.ts';
 import { createStoreRoutes } from './store-routes.ts';
 import { createShippingRoutes } from './shipping-routes.ts';
 import { createAccountRoutes } from './account-routes.ts';
 import { createCustomerRoutes } from './customer-routes.ts';
+import { createTeamRoutes } from './team-routes.ts';
 import { loadGeo } from '../geo/geo.ts';
 
 /** خادم تطوير: البيانات في الذاكرة وتضيع عند إعادة التشغيل */
@@ -45,9 +46,14 @@ export async function createApp(options: AppOptions) {
   const users = new Map<string, User>();
   const tokens = new Map<string, OneTimeToken>();
   const hits = new Map<string, number[]>();
-  const stores = new Map<string, { id: string; name: string; subdomain: string }[]>();
   const sessions = new RefreshTokenService(memoryRefreshRepository());
-  const storeRoutes = createStoreRoutes();
+  const storeRoutes = createStoreRoutes((storeId, roleId) => team.isRoleInUse(storeId, roleId));
+  const team = createTeamRoutes({
+    webOrigin: options.webOrigin,
+    account: (id) => users.get(id),
+    openStore: storeRoutes.open,
+    rolesOf: storeRoutes.rolesOf,
+  });
   const geo = loadGeo();
   const shippingRoutes = createShippingRoutes(geo);
   const accountRoutes = createAccountRoutes(options.webOrigin);
@@ -65,9 +71,8 @@ export async function createApp(options: AppOptions) {
 
   if (options.demo) {
     const user = await addUser('Demo Owner', options.demo.email, options.demo.password, 'ar', true);
-    const id = randomUUID();
-    stores.set(user.id, [{ id, name: 'Demo Store', subdomain: 'demo' }]);
-    storeRoutes.open(id);
+    const { id } = team.add(user.id,
+      { name: 'Demo Store', subdomain: 'demo', defaultLocale: 'ar', currency: 'EGP' }, true);
     // عميل تجريبي بنفس كلمة مرور الحساب التجريبي
     await customerRoutes.add(id, 'Sara Ali', 'customer@matgr.test', options.demo.password, 'ar', '+201000000001');
   }
@@ -175,8 +180,30 @@ export async function createApp(options: AppOptions) {
       }
       case 'GET /v1/auth/me': {
         const user = authenticate(request);
-        const owned = (stores.get(user.id) ?? []).map((store) => ({ ...store, roles: ['owner'], permissions: SYSTEM_ROLES.owner }));
-        return send(response, 200, { user: publicUser(user), stores: owned });
+        return send(response, 200, { user: publicUser(user), stores: team.storesOf(user.id) });
+      }
+      case 'PATCH /v1/auth/me': {
+        const user = authenticate(request);
+        const body = await readBody(request);
+        const name = body.name === undefined ? user.name : text(body, 'name', 1, 100);
+        if (body.locale !== undefined && body.locale !== 'ar' && body.locale !== 'en') {
+          throw new HttpError(400, 'VALIDATION_ERROR', [{ field: 'locale', code: 'INVALID' }]);
+        }
+        Object.assign(user, { name, locale: body.locale ?? user.locale });
+        return send(response, 200, { user: publicUser(user) });
+      }
+      case 'POST /v1/auth/change-password': {
+        const user = authenticate(request);
+        const body = await readBody(request);
+        const next = text(body, 'newPassword', 8, 128);
+        if (!(await verifyPassword(text(body, 'currentPassword', 1, 128), user.passwordHash))) {
+          throw new HttpError(401, 'INVALID_CREDENTIALS');
+        }
+        user.passwordHash = await hashPassword(next);
+        // تُلغى كل الجلسات وتُصدر جلسة جديدة لهذا المتصفح
+        await sessions.revokeAll(user.id);
+        response.setHeader('Set-Cookie', cookie(await sessions.issue(user.id), 30 * 24 * 60 * 60));
+        return send(response, 204);
       }
       case 'GET /v1/auth/google':
         response.writeHead(302, { Location: `${options.webOrigin}/login?error=OAUTH_FAILED` }).end();
@@ -199,23 +226,30 @@ export async function createApp(options: AppOptions) {
         }
         const shop = /^\/v1\/storefront\/([^/]+)\/orders\/track$/.exec(url.pathname)?.[1];
         if (shop && request.method === 'POST') {
-          const store = [...stores.values()].flat().find((s) => s.subdomain === shop);
+          const store = team.bySubdomain(shop);
           if (!store) throw new HttpError(404, 'STORE_NOT_FOUND');
           return send(response, 200, storeRoutes.track(store.id, await readBody(request)));
         }
         const [, subdomain, rest] = /^\/v1\/storefront\/([^/]+)\/(.+)$/.exec(url.pathname) ?? [];
         if (subdomain && rest) {
-          const store = [...stores.values()].flat().find((s) => s.subdomain === subdomain);
+          const store = team.bySubdomain(subdomain);
           if (!store) throw new HttpError(404, 'STORE_NOT_FOUND');
           if (await customerRoutes.handle(request, response, store, rest)) return;
         }
-        const storeId = /^\/v1\/stores\/([^/]+)\//.exec(url.pathname)?.[1];
-        if (storeId) {
+        if (/^\/v1\/(stores|invitations)(\/|$)/.test(url.pathname)) {
           const user = authenticate(request);
-          if (!stores.get(user.id)?.some((store) => store.id === storeId)) throw new HttpError(404, 'STORE_NOT_FOUND');
-          const [resource, ...rest] = url.pathname.split('/').slice(4);
-          if (resource === 'shipping') return shippingRoutes(request, response, storeId, rest);
-          if (await storeRoutes.handle(request, response, url, storeId, SYSTEM_ROLES.owner)) return;
+          if (await team.handle(request, response, url, user)) return;
+          const [, storeId] = /^\/v1\/stores\/([^/]+)\//.exec(url.pathname) ?? [];
+          if (storeId) {
+            const permissions = team.permissionsOf(storeId, user.id);
+            if (!permissions) throw new HttpError(404, 'STORE_NOT_FOUND');
+            const [resource, ...rest] = url.pathname.split('/').slice(4);
+            if (resource === 'shipping') {
+              if (!permissions.includes('shipping:manage')) throw new HttpError(403, 'FORBIDDEN');
+              return shippingRoutes(request, response, storeId, rest);
+            }
+            if (await storeRoutes.handle(request, response, url, storeId, permissions)) return;
+          }
         }
         throw new HttpError(404, 'NOT_FOUND');
       }

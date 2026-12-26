@@ -53,16 +53,18 @@ function permissionList(body: Body): Permission[] {
   return [...new Set(list)];
 }
 
-export function createStoreRoutes() {
+export function createStoreRoutes(isRoleInUse: (storeId: string, roleId: string) => boolean) {
   const stores = new Map<string, StoreData>();
 
-  function open(storeId: string): void {
+  function open(storeId: string, withSamples: boolean): void {
     const roles = Object.entries(SYSTEM_ROLES).map(([key, permissions]) =>
       ({ id: key, key, name: `roles.${key}`, isSystem: true, permissions }));
-    stores.set(storeId, { roles, orders: sampleOrders() });
+    stores.set(storeId, { roles, orders: withSamples ? sampleOrders() : [] });
   }
 
-  /** المستدعي تحقق من ملكية المتجر. ترجع false إن لم يطابق المسار */
+  const rolesOf = (storeId: string) => stores.get(storeId)?.roles ?? [];
+
+  /** المستدعي تحقق من العضوية. ترجع false إن لم يطابق المسار */
   async function handle(
     request: IncomingMessage, response: ServerResponse, url: URL, storeId: string, permissions: readonly Permission[],
   ): Promise<boolean> {
@@ -94,6 +96,7 @@ export function createStoreRoutes() {
         if (!role) throw new HttpError(404, 'NOT_FOUND');
         if (role.isSystem) throw new HttpError(403, 'FORBIDDEN');
         if (method === 'DELETE') {
+          if (isRoleInUse(storeId, role.id)) throw new HttpError(409, 'ROLE_IN_USE');
           data.roles.splice(data.roles.indexOf(role), 1);
           send(response, 204);
           return true;
@@ -183,5 +186,5 @@ export function createStoreRoutes() {
     (stores.get(storeId)?.orders ?? []).filter((o) => o.customerPhone === phone)
       .sort((a, b) => b.number - a.number).map((o) => ({ id: o.id, ...trackingView(o) }));
 
-  return { open, handle, track, ordersOf };
+  return { open, rolesOf, handle, track, ordersOf };
 }

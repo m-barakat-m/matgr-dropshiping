@@ -62,6 +62,13 @@
 
 الدعوة لمرة واحدة، مدتها 7 أيام، وبالرابط أو بالبريد. إن حُدد email فلا يقبلها غيره.
 
+**الأشكال:**
+- `store` في `GET/PATCH /stores/:storeId`: `{ name, subdomain, defaultLocale, currency }`، وفي رد الإنشاء مع `id`.
+- العضو: `{ userId, name, email, roles: string[] }` (مفاتيح الأدوار).
+- الدعوة: `{ id, email | null, roles: string[], expiresAt }`.
+- `inviteUrl`: `<الواجهة>/invitations/accept?token=...`.
+- `change-password` يلغي باقي الجلسات ويجدد cookie هذا المتصفح.
+
 ## Customer Auth
 حساب العميل **خاص بكل متجر**، والبريد فريد داخل المتجر فقط، ورمز متجر مرفوض في غيره. البادئة `/storefront/:subdomain/auth`، والمسارات `register, login, refresh, logout, forgot-password, reset-password` و`GET me`، بنفس أجسام Auth دون stores ودون اشتراط تأكيد البريد. خطأ: 404 STORE_NOT_FOUND، 409 EMAIL_TAKEN.
 
