@@ -279,6 +279,14 @@
 - `rolesPage.saved`
 - `rolesPage.single`
 - `rolesPage.system`
+- `settings.account`
+- `settings.accountLanguage`
+- `settings.changePassword`
+- `settings.currentPassword`
+- `settings.newPassword`
+- `settings.passwordChanged`
+- `settings.store`
+- `settings.wrongPassword`
 - `shipping.active`
 - `shipping.addZone`
 - `shipping.country`

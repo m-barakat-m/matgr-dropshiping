@@ -487,5 +487,15 @@
       "current": "Current status",
       "upcoming": "Not yet"
     }
+  },
+  "settings": {
+    "store": "Store",
+    "account": "Account",
+    "accountLanguage": "Account language",
+    "changePassword": "Change password",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "wrongPassword": "The current password is incorrect",
+    "passwordChanged": "Password changed. Other devices were signed out"
   }
 }

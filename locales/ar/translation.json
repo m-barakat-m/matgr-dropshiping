@@ -506,5 +506,15 @@
       "current": "الحالة الحالية",
       "upcoming": "لم تتم بعد"
     }
+  },
+  "settings": {
+    "store": "المتجر",
+    "account": "الحساب",
+    "accountLanguage": "لغة الحساب",
+    "changePassword": "تغيير كلمة المرور",
+    "currentPassword": "كلمة المرور الحالية",
+    "newPassword": "كلمة المرور الجديدة",
+    "wrongPassword": "كلمة المرور الحالية غير صحيحة",
+    "passwordChanged": "تم تغيير كلمة المرور وتسجيل الخروج من الأجهزة الأخرى"
   }
 }
