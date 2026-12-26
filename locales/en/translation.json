@@ -523,5 +523,13 @@
     "registered": "Account created. Sign in now.",
     "create": "No account? Create one",
     "have": "Already have an account? Sign in"
+  },
+  "storefront": {
+    "menu": "Store menu",
+    "products": "Products",
+    "from": "From {{price}}",
+    "outOfStock": "Out of stock",
+    "inStock": "In stock",
+    "left": "Only {{count}} left"
   }
 }
