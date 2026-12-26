@@ -124,7 +124,8 @@
     "referral": "Referral",
     "coupons": "Coupons",
     "categories": "Categories",
-    "gateways": "Payment gateways"
+    "gateways": "Payment gateways",
+    "stats": "Statistics"
   },
   "stats": {
     "sales": "Sales",
@@ -630,5 +631,17 @@
     "apiKey": "API key",
     "apiSecret": "Secret key",
     "notSaved": "Gateway not connected: saving is not available yet"
+  },
+  "statsPage": {
+    "from": "From",
+    "to": "To",
+    "export": "Export CSV",
+    "orders": "Orders",
+    "sales": "Sales",
+    "average": "Average order value",
+    "deliveryRate": "Delivery rate",
+    "byStatus": "Orders by status",
+    "status": "Status",
+    "empty": "No orders in this period"
   }
 }
