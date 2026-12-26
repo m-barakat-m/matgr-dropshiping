@@ -14,11 +14,12 @@ import { Drawer } from "@/widgets/Drawer";
 import { ErrorState, LoadingState } from "@/widgets/StateViews";
 import { useToast } from "@/widgets/Toast";
 
-const sections = ["overview", "products", "orders", "shipping", "team", "roles", "themes", "wallet", "plans", "referral", "settings"] as const;
+const sections = ["overview", "products", "orders", "coupons", "shipping", "team", "roles", "themes", "wallet", "plans", "referral", "settings"] as const;
 
 const required: Partial<Record<(typeof sections)[number], string>> = {
   products: "products:read",
   orders: "orders:read",
+  coupons: "coupons:manage",
   shipping: "shipping:manage",
   team: "staff:read",
   roles: "staff:read",
@@ -31,6 +32,7 @@ const routes: Partial<Record<(typeof sections)[number], string>> = {
   overview: "/dashboard",
   products: "/dashboard/products",
   orders: "/dashboard/orders",
+  coupons: "/dashboard/coupons",
   team: "/dashboard/team",
   roles: "/dashboard/roles",
   wallet: "/dashboard/wallet",

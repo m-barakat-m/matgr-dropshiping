@@ -121,7 +121,8 @@
     "roles": "Roles & permissions",
     "shipping": "Shipping",
     "plans": "Plans",
-    "referral": "Referral"
+    "referral": "Referral",
+    "coupons": "Coupons"
   },
   "stats": {
     "sales": "Sales",
@@ -561,5 +562,32 @@
     "confirm": "Place order",
     "notSent": "Order not sent: ordering is not available yet",
     "shippingFailed": "Could not get the shipping price"
+  },
+  "coupons": {
+    "add": "New coupon",
+    "code": "Code",
+    "type": "Discount type",
+    "percent": "Percentage",
+    "fixed": "Fixed amount",
+    "value": "Discount value",
+    "minSubtotal": "Minimum order value",
+    "maxUses": "Maximum uses",
+    "endsAt": "Ends on",
+    "used": "Used",
+    "status": "Status",
+    "notSaved": "Coupon not saved: saving is not available yet",
+    "statuses": {
+      "active": "Active",
+      "stopped": "Stopped",
+      "expired": "Expired",
+      "usedUp": "Used up"
+    },
+    "errors": {
+      "code": "3 to 30 letters or digits, not already used",
+      "value": "Above zero, and a percentage up to 100",
+      "minSubtotal": "Enter a valid amount",
+      "maxUses": "A whole number, 1 or more",
+      "endsAt": "This date has passed"
+    }
   }
 }
