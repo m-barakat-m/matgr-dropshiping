@@ -25,7 +25,6 @@ const required: Partial<Record<(typeof sections)[number], string>> = {
   themes: "themes:read",
   wallet: "wallet:read",
   plans: "wallet:read",
-  settings: "settings:read",
 };
 
 const routes: Partial<Record<(typeof sections)[number], string>> = {
@@ -38,6 +37,7 @@ const routes: Partial<Record<(typeof sections)[number], string>> = {
   shipping: "/dashboard/shipping",
   plans: "/dashboard/plans",
   referral: "/dashboard/referral",
+  settings: "/dashboard/settings",
 };
 
 /** صلاحيات العضو الحالي، و undefined في وضع المعاينة */
@@ -132,7 +132,7 @@ export function DashboardLayout({ storeName, requires, ownerOnly, children }: Pr
         <Nav permissions={permissions} owner={owner} />
       </aside>
       <main className="min-w-0 flex-1">
-        <div className="flex items-center justify-between gap-3 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 p-4">
           <span className="lg:hidden">
             <Button variant="secondary" onClick={() => setOpen(true)}>
               {t("nav.menu")}
