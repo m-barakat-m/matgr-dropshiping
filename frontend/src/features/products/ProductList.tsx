@@ -37,7 +37,18 @@ function ProductsContent() {
   const money = new Intl.NumberFormat(`${i18n.language}-u-nu-latn`, { style: "currency", currency: store.currency });
 
   const columns: Column<ProductRow>[] = [
-    { key: "name", header: t("products.name"), value: (row) => row.name },
+    {
+      key: "name",
+      header: t("products.name"),
+      value: (row) => row.name,
+      render: (row) => (
+        <span className="flex items-center gap-2">
+          {/* eslint-disable-next-line @next/next/no-img-element -- نطاق التخزين يُضبط عند النشر */}
+          {row.image && <img src={row.image} alt="" width={40} height={40} className="size-10 rounded-md border border-line object-cover" />}
+          {row.name}
+        </span>
+      ),
+    },
     ...(storeId ? [] : [{
       key: "category",
       header: t("products.category"),

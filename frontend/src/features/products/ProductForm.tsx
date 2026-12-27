@@ -12,9 +12,13 @@ import { FileField } from "@/widgets/FileField";
 import { FormField } from "@/widgets/FormField";
 import type { Language } from "@/widgets/Preferences";
 import { useToast } from "@/widgets/Toast";
-import { createProduct } from "./api";
+import { listCategories } from "@/features/categories/api";
+import { categoryTree } from "@/features/categories/model";
+import { sampleCategories } from "@/features/categories/sample";
+import { useResource } from "@/lib/useResource";
+import { createProduct, uploadImage } from "./api";
+import { imageError, IMAGE_TYPES } from "./images";
 import { draftError, isMoney, toProductBody, type ProductDraft } from "./payload";
-import { categories } from "./sample";
 import { buildVariants, parseValues, resolvePrice, valueKey, type ProductOption } from "./variants";
 
 const card = "flex flex-col gap-3 rounded-lg border border-line p-4";
@@ -27,6 +31,10 @@ function ProductFields({ languages, defaultLanguage }: { languages: Language[]; 
   const router = useRouter();
   const storeId = useStoreId();
   const [busy, setBusy] = useState(false);
+  const categories = useResource(storeId, listCategories, sampleCategories);
+  const [categoryId, setCategoryId] = useState("");
+  const [files, setFiles] = useState<File[]>([]);
+  const badImages = imageError(files);
   const [stock, setStock] = useState("");
   const [stockByVariant, setStockByVariant] = useState<Record<string, string>>({});
   const [names, setNames] = useState<Record<string, string>>({});
@@ -40,7 +48,7 @@ function ProductFields({ languages, defaultLanguage }: { languages: Language[]; 
   const [byVariant, setByVariant] = useState<Record<string, string>>({});
   const variants = buildVariants(options);
   const missingPrice = !isMoney(base);
-  const draft: ProductDraft = { names, base, stock, options, byValue, byVariant, stockByVariant };
+  const draft: ProductDraft = { names, base, stock, options, byValue, byVariant, stockByVariant, categoryId };
   const problem = draftError(draft);
   const money = new Intl.NumberFormat(`${i18n.language}-u-nu-latn`, { style: "currency", currency: store.currency });
   const missingName = !names[defaultLanguage]?.trim();
@@ -52,12 +60,18 @@ function ProductFields({ languages, defaultLanguage }: { languages: Language[]; 
   async function submit(event: FormEvent) {
     event.preventDefault();
     setSubmitted(true);
-    if (missingName || missingPrice || problem) return;
+    if (missingName || missingPrice || problem || badImages) return;
     if (!storeId) return toast(t("common.notConnected"), "danger");
     setBusy(true);
     try {
-      await createProduct(storeId, toProductBody(draft));
-      toast(t("common.saved"), "success");
+      const product = await createProduct(storeId, toProductBody(draft));
+      // المنتج حُفظ، ففشل صورة لا يعيد إرسال النموذج
+      try {
+        for (const file of files) await uploadImage(storeId, product.id, file);
+        toast(t("common.saved"), "success");
+      } catch {
+        toast(t("products.imagesFailed"), "danger");
+      }
       router.push("/dashboard/products");
     } catch (error) {
       toast(t(errorKey(error)), "danger");
@@ -86,17 +100,22 @@ function ProductFields({ languages, defaultLanguage }: { languages: Language[]; 
             />
           );
         })}
-        {/* رفع الصور والتصنيفات بلا عقد بعد، فيظهران في المعاينة فقط */}
-        {!storeId && (
-          <>
-            <FormField
-              as="select"
-              label={t("products.category")}
-              options={categories.map((value) => ({ value, label: t(`products.categories.${value}`) }))}
-            />
-            <FileField label={t("products.images")} accept="image/*" multiple />
-          </>
-        )}
+        <FormField
+          as="select"
+          label={t("products.category")}
+          value={categoryId}
+          onChange={(event) => setCategoryId(event.target.value)}
+          options={[{ value: "", label: t("products.noCategory") },
+            ...categoryTree(categories.data ?? []).map(({ category }) => ({
+              value: category.id,
+              label: category.name[i18n.language] ?? category.name[defaultLanguage] ?? "",
+            }))]}
+        />
+        <FileField label={t("products.images")} accept={IMAGE_TYPES.join(",")} multiple
+          onChange={(event) => setFiles(Array.from(event.target.files ?? []))} />
+        {badImages
+          ? <p role="alert" className="text-sm text-danger">{t(`products.errors.${badImages}`)}</p>
+          : <p className="text-sm text-muted">{t("products.imageHelp")}</p>}
       </section>
 
       <section className={`${card} sm:grid sm:grid-cols-2`}>

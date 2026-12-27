@@ -8,11 +8,13 @@ export interface ProductDraft {
   byValue: Record<string, string>;
   byVariant: Record<string, string>;
   stockByVariant: Record<string, string>;
+  categoryId?: string;
 }
 
 export interface ProductBody {
   name: Record<string, string>;
   basePrice: string;
+  categoryIds?: string[];
   stock?: number;
   options?: { name: string; values: { value: string; price?: string }[] }[];
   variants?: { values: string[]; price?: string; stock: number }[];
@@ -57,12 +59,13 @@ export function toProductBody(draft: ProductDraft): ProductBody {
       values: values.map((value) => ({ value, ...optionalPrice(draft.byValue[valueKey(index, value)]) })),
     }];
   });
-  if (options.length === 0) return { name, basePrice, stock: Number(draft.stock) };
+  const common = { name, basePrice, ...(draft.categoryId ? { categoryIds: [draft.categoryId] } : {}) };
+  if (options.length === 0) return { ...common, stock: Number(draft.stock) };
 
   const variants = buildVariants(draft.options).map((variant) => ({
     values: variant.keys.map((key) => key.slice(key.indexOf(":") + 1)),
     ...optionalPrice(draft.byVariant[variant.label]),
     stock: Number(draft.stockByVariant[variant.label] ?? ""),
   }));
-  return { name, basePrice, options, variants };
+  return { ...common, options, variants };
 }

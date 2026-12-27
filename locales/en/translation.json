@@ -228,8 +228,14 @@
       "optionName": "Name every option that has values",
       "price": "Special prices: a number above zero with at most two decimals",
       "stock": "Stock must be a whole number, zero or more",
-      "tooMany": "More than 200 variants. Use fewer values"
-    }
+      "tooMany": "More than 200 variants. Use fewer values",
+      "imageType": "Accepted types: JPG, PNG and WebP",
+      "imageSize": "Each image must be 5 MB or less",
+      "tooManyImages": "8 images at most"
+    },
+    "imageHelp": "JPG, PNG or WebP, up to 5 MB each, 8 images at most",
+    "noCategory": "No category",
+    "imagesFailed": "Product saved, but some images failed to upload"
   },
   "roles": {
     "owner": "Owner",
