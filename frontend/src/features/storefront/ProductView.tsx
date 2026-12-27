@@ -15,7 +15,7 @@ const FEW_LEFT = 5;
 
 export function ProductView({ subdomain, product }: { subdomain: string; product: StoreProduct }) {
   const { t, i18n } = useTranslation();
-  const money = useStoreMoney();
+  const money = useStoreMoney(product.currency);
   const toast = useToast();
   const { lines, set } = useCart(subdomain);
   const [selection, setSelection] = useState(() => initialSelection(product));

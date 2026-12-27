@@ -1,11 +1,13 @@
-/** شكل المنتج كما في docs/02 | Products، إلى أن تتوثق ردود واجهة المتجر */
+/** شكل المنتج في الواجهة */
 export interface StoreProduct {
+  id: string;
   slug: string;
+  currency: string;
   name: Record<string, string>;
   description: Record<string, string>;
   basePrice: string;
   options: { name: Record<string, string>; values: string[] }[];
-  variants: { values: string[]; finalPrice: string; stock: number }[];
+  variants: { id: string; values: string[]; finalPrice: string; stock: number }[];
   /** للمنتج بلا متغيرات */
   stock: number | null;
 }
@@ -32,3 +34,11 @@ export function priceSummary(product: StoreProduct) {
   const min = Math.min(...prices);
   return { min, varies: prices.some((price) => price !== min) };
 }
+
+/** رد المتجر حسب docs/02: اسم الخاصية نص، وقيمها كائنات */
+export type ServerProduct = Omit<StoreProduct, "options"> & { options: { name: string; values: { value: string }[] }[] };
+
+export const fromServer = (product: ServerProduct): StoreProduct => ({
+  ...product,
+  options: product.options.map((option) => ({ name: { ar: option.name }, values: option.values.map((item) => item.value) })),
+});

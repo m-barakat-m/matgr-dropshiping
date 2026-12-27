@@ -4,22 +4,25 @@ import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/widgets/Badge";
 import { Button } from "@/widgets/Button";
+import { ErrorState, LoadingState } from "@/widgets/StateViews";
 import { cartRows } from "./cart";
 import { localized } from "./model";
-import { sampleProducts } from "./sample";
 import { StorefrontShell, storePath, useStoreMoney } from "./StorefrontShell";
 import { useCart } from "./useCart";
+import { useCartProducts } from "./useStoreProducts";
 
 export function CartView({ subdomain }: { subdomain: string }) {
   const { t, i18n } = useTranslation();
-  const money = useStoreMoney();
   const { lines, set } = useCart(subdomain);
-  const rows = cartRows(lines, sampleProducts);
+  const { data, failure, reload } = useCartProducts(subdomain, lines.map((line) => line.slug));
+  const money = useStoreMoney(data?.[0]?.currency);
+  const rows = cartRows(lines, data ?? []);
+  const loading = lines.length > 0 && rows.length === 0 && !data;
 
   return (
     <StorefrontShell subdomain={subdomain}>
       <h1 className="text-2xl font-bold">{t("storefront.cart")}</h1>
-      {rows.length === 0 ? (
+      {failure ? <ErrorState onRetry={reload} /> : loading ? <LoadingState /> : rows.length === 0 ? (
         <>
           <p className="text-muted">{t("storefront.emptyCart")}</p>
           <Link href={storePath(subdomain)} className="underline">{t("storefront.products")}</Link>
