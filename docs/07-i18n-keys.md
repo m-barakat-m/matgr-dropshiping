@@ -61,10 +61,13 @@
 - `checkout.choose`
 - `checkout.city`
 - `checkout.confirm`
+- `checkout.coupon`
+- `checkout.discount`
 - `checkout.governorate`
 - `checkout.noShipping`
 - `checkout.notSent`
 - `checkout.pickGovernorate`
+- `checkout.placed`
 - `checkout.reduced`
 - `checkout.shipping`
 - `checkout.shippingFailed`
@@ -122,11 +125,13 @@
 - `dashboard.usage`
 - `dashboard.week`
 - `errors.ALREADY_MEMBER`
+- `errors.COUPON_INVALID`
 - `errors.CSRF_INVALID`
 - `errors.EMAIL_NOT_VERIFIED`
 - `errors.EMAIL_TAKEN`
 - `errors.FORBIDDEN`
 - `errors.GOVERNORATE_ALREADY_ZONED`
+- `errors.IDEMPOTENCY_CONFLICT`
 - `errors.INSUFFICIENT_BALANCE`
 - `errors.INVALID_CREDENTIALS`
 - `errors.INVALID_STATUS_TRANSITION`
@@ -137,9 +142,11 @@
 - `errors.ORDER_LOCKED`
 - `errors.ORDER_NOT_FOUND`
 - `errors.ORDER_REJECTED`
+- `errors.OUT_OF_STOCK`
 - `errors.RATE_LIMITED`
 - `errors.REFRESH_REUSED`
 - `errors.ROLE_IN_USE`
+- `errors.SHIPPING_UNAVAILABLE`
 - `errors.STORE_NOT_FOUND`
 - `errors.SUBSCRIPTION_UNAVAILABLE`
 - `errors.TOKEN_EXPIRED`
@@ -449,6 +456,7 @@
 - `storefront.left`
 - `storefront.maxInCart`
 - `storefront.menu`
+- `storefront.noProducts`
 - `storefront.outOfStock`
 - `storefront.products`
 - `storefront.quantity`

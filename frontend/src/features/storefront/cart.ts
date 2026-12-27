@@ -52,3 +52,11 @@ export function parseCart(raw: string | null): CartLine[] {
     return [];
   }
 }
+
+/** أسطر الطلب بمعرفات الخادم، دون ما نفدت كميته */
+export const orderItems = (rows: ReturnType<typeof cartRows>) =>
+  rows.filter((row) => row.quantity > 0).map(({ line, product, quantity }) => ({
+    productId: product.id,
+    variantId: findVariant(product, line.values)?.id,
+    quantity,
+  }));

@@ -51,5 +51,6 @@ export function useCart(subdomain: string) {
     (item: Pick<CartLine, "slug" | "values">, quantity: number) => write(key, setQuantity(read(key), item, quantity)),
     [key],
   );
-  return { lines, set };
+  const clear = useCallback(() => write(key, empty), [key]);
+  return { lines, set, clear };
 }

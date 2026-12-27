@@ -34,6 +34,11 @@ export function customerApi(subdomain: string) {
     },
     forgotPassword: (email: string) => post("forgot-password", { email }),
     resetPassword: (token: string, password: string) => post("reset-password", { token, password }),
+    /** العميل المسجل يُربط الطلب بحسابه، والزائر يشتري دون حساب */
+    async placeOrder<T>(body: unknown) {
+      if (!hasAccessToken()) await refreshSession().catch(() => {});
+      return request<T>(`${base}/orders`, { method: "POST", body });
+    },
     orders: () => request<CustomerOrder[]>(`${base}/orders`),
   };
 }

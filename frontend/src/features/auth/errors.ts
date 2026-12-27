@@ -26,6 +26,10 @@ const known = [
   "ORDER_REJECTED",
   "ALREADY_MEMBER",
   "LAST_OWNER",
+  "OUT_OF_STOCK",
+  "COUPON_INVALID",
+  "SHIPPING_UNAVAILABLE",
+  "IDEMPOTENCY_CONFLICT",
 ];
 
 /** مفتاح الترجمة لكود الخطأ القادم من الخادم */

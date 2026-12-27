@@ -289,7 +289,11 @@
     "STORE_NOT_FOUND": "المتجر غير موجود",
     "ORDER_REJECTED": "تعذر قبول الطلب",
     "ALREADY_MEMBER": "هذا البريد عضو بالفعل",
-    "LAST_OWNER": "لا يمكن ترك المتجر بلا مالك"
+    "LAST_OWNER": "لا يمكن ترك المتجر بلا مالك",
+    "OUT_OF_STOCK": "نفدت الكمية من بعض المنتجات",
+    "COUPON_INVALID": "الكوبون غير صالح",
+    "SHIPPING_UNAVAILABLE": "المتجر لا يشحن إلى هذه المحافظة",
+    "IDEMPOTENCY_CONFLICT": "تغير الطلب، حاول مرة أخرى"
   },
   "stores": {
     "create": "إنشاء متجر",
@@ -565,7 +569,8 @@
     "decrease": "إنقاص كمية {{name}}",
     "remove": "إزالة",
     "removeItem": "إزالة {{name}}",
-    "total": "الإجمالي قبل الشحن: {{price}}"
+    "total": "الإجمالي قبل الشحن: {{price}}",
+    "noProducts": "لا توجد منتجات بعد"
   },
   "checkout": {
     "title": "إتمام الطلب",
@@ -583,7 +588,10 @@
     "street": "العنوان بالتفصيل",
     "confirm": "تأكيد الطلب",
     "notSent": "لم يُرسل الطلب: إرسال الطلبات غير متاح بعد",
-    "shippingFailed": "تعذر حساب سعر الشحن"
+    "shippingFailed": "تعذر حساب سعر الشحن",
+    "coupon": "كوبون الخصم (اختياري)",
+    "placed": "تم استلام طلبك رقم {{number}}",
+    "discount": "الخصم: {{price}}"
   },
   "coupons": {
     "add": "كوبون جديد",

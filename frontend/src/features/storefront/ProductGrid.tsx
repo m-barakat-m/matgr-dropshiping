@@ -3,18 +3,22 @@
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/widgets/Badge";
+import { ErrorState, LoadingState } from "@/widgets/StateViews";
 import { localized, priceSummary, totalStock } from "./model";
-import { sampleProducts } from "./sample";
 import { StorefrontShell, storePath, useStoreMoney } from "./StorefrontShell";
+import { useStoreProducts } from "./useStoreProducts";
 
 export function ProductGrid({ subdomain }: { subdomain: string }) {
   const { t, i18n } = useTranslation();
-  const money = useStoreMoney();
+  const { data, failure, reload } = useStoreProducts(subdomain);
+  const money = useStoreMoney(data?.[0]?.currency);
   return (
     <StorefrontShell subdomain={subdomain}>
       <h1 className="text-2xl font-bold">{t("storefront.products")}</h1>
+      {failure ? <ErrorState onRetry={reload} /> : !data ? <LoadingState /> : null}
+      {data && data.length === 0 && <p className="text-muted">{t("storefront.noProducts")}</p>}
       <ul className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
-        {sampleProducts.map((product) => {
+        {(data ?? []).map((product) => {
           const { min, varies } = priceSummary(product);
           return (
             <li key={product.slug}>

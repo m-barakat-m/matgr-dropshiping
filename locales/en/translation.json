@@ -274,7 +274,11 @@
     "STORE_NOT_FOUND": "Store not found",
     "ORDER_REJECTED": "The order could not be accepted",
     "ALREADY_MEMBER": "This email is already a member",
-    "LAST_OWNER": "The store cannot be left without an owner"
+    "LAST_OWNER": "The store cannot be left without an owner",
+    "OUT_OF_STOCK": "Some items are out of stock",
+    "COUPON_INVALID": "This coupon is not valid",
+    "SHIPPING_UNAVAILABLE": "The store does not ship to this governorate",
+    "IDEMPOTENCY_CONFLICT": "The order changed, try again"
   },
   "stores": {
     "create": "Create store",
@@ -546,7 +550,8 @@
     "decrease": "Decrease quantity of {{name}}",
     "remove": "Remove",
     "removeItem": "Remove {{name}}",
-    "total": "Total before shipping: {{price}}"
+    "total": "Total before shipping: {{price}}",
+    "noProducts": "No products yet"
   },
   "checkout": {
     "title": "Checkout",
@@ -564,7 +569,10 @@
     "street": "Street address",
     "confirm": "Place order",
     "notSent": "Order not sent: ordering is not available yet",
-    "shippingFailed": "Could not get the shipping price"
+    "shippingFailed": "Could not get the shipping price",
+    "coupon": "Coupon code (optional)",
+    "placed": "Order {{number}} received",
+    "discount": "Discount: {{price}}"
   },
   "coupons": {
     "add": "New coupon",
