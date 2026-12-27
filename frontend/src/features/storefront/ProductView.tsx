@@ -6,6 +6,7 @@ import { Badge } from "@/widgets/Badge";
 import { Button } from "@/widgets/Button";
 import { useToast } from "@/widgets/Toast";
 import { quantityOf, stockOf } from "./cart";
+import { ProductImage } from "./ProductImage";
 import { findVariant, initialSelection, localized, type StoreProduct } from "./model";
 import { StorefrontShell, useStoreMoney } from "./StorefrontShell";
 import { useCart } from "./useCart";
@@ -30,8 +31,10 @@ export function ProductView({ subdomain, product }: { subdomain: string; product
   }
 
   return (
-    <StorefrontShell subdomain={subdomain}>
-      <article className="flex max-w-xl flex-col gap-4">
+    <StorefrontShell>
+      <article className="grid items-start gap-8 md:grid-cols-2">
+        <ProductImage src={product.images?.[0]} name={localized(product.name, i18n.language)} />
+        <div className="flex flex-col gap-4">
         <h1 className="text-2xl font-bold">{localized(product.name, i18n.language)}</h1>
         <p className="text-muted">{localized(product.description, i18n.language)}</p>
         {product.options.map((option, index) => (
@@ -67,6 +70,7 @@ export function ProductView({ subdomain, product }: { subdomain: string; product
         </div>
         <Button disabled={inCart >= stock} onClick={addToCart}>{t("storefront.addToCart")}</Button>
         {stock > 0 && inCart >= stock && <p className="text-muted">{t("storefront.maxInCart")}</p>}
+        </div>
       </article>
     </StorefrontShell>
   );

@@ -14,6 +14,7 @@ import { placeOrder, type OrderBody, type PlacedOrder } from "./api";
 import { cartRows, orderItems } from "./cart";
 import { emptyAddress, invalidFields, type Address, type AddressField } from "./checkout";
 import { localized } from "./model";
+import { useStorefront } from "./StoreChrome";
 import { StorefrontShell, storePath, useStoreMoney } from "./StorefrontShell";
 import { useCart } from "./useCart";
 import { useCheckoutPlaces } from "./useCheckoutPlaces";
@@ -31,9 +32,10 @@ export function CheckoutView({ subdomain }: { subdomain: string }) {
   const sending = useRef(false);
   const [busy, setBusy] = useState(false);
   const keyFor = useIdempotencyKey();
+  const { profile } = useStorefront();
   const [address, setAddress] = useState<Address>(emptyAddress);
   const [submitted, setSubmitted] = useState(false);
-  const places = useCheckoutPlaces(subdomain, address.countryId, address.governorateId);
+  const places = useCheckoutPlaces(subdomain, profile.countryId, address.governorateId);
 
   const rows = cartRows(lines, products.data ?? []);
   const loading = lines.length > 0 && rows.length === 0 && !products.data;
@@ -80,7 +82,7 @@ export function CheckoutView({ subdomain }: { subdomain: string }) {
 
   if (placed) {
     return (
-      <StorefrontShell subdomain={subdomain}>
+      <StorefrontShell>
         <section role="status" className="flex max-w-xl flex-col gap-2 rounded-lg border border-line p-4">
           <h1 className="text-2xl font-bold">{t("checkout.placed", { number: placed.number })}</h1>
           {Number(placed.discount) > 0 && <p>{t("checkout.discount", { price: money(Number(placed.discount)) })}</p>}
@@ -93,7 +95,7 @@ export function CheckoutView({ subdomain }: { subdomain: string }) {
   }
 
   return (
-    <StorefrontShell subdomain={subdomain}>
+    <StorefrontShell>
       <h1 className="text-2xl font-bold">{t("checkout.title")}</h1>
       {products.failure ? <ErrorState onRetry={products.reload} /> : loading ? <LoadingState /> : rows.length === 0 ? (
         <>
@@ -140,9 +142,6 @@ export function CheckoutView({ subdomain }: { subdomain: string }) {
             onChange={(event) => change({ name: event.target.value })} error={error("name")} />
           <FormField required type="tel" dir="ltr" autoComplete="tel" label={t("tracking.phone")} value={address.phone}
             onChange={(event) => change({ phone: event.target.value })} error={error("phone")} />
-          <FormField as="select" required label={t("shipping.country")} options={choices(places.countries)}
-            value={address.countryId} error={error("countryId")}
-            onChange={(event) => change({ countryId: event.target.value, governorateId: "", city: "" })} />
           <FormField as="select" required label={t("checkout.governorate")} options={choices(places.governorates)}
             value={address.governorateId} error={error("governorateId")}
             onChange={(event) => change({ governorateId: event.target.value, city: "" })} />

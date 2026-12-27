@@ -3,6 +3,7 @@ export interface StoreProduct {
   id: string;
   slug: string;
   currency: string;
+  images?: string[];
   name: Record<string, string>;
   description: Record<string, string>;
   basePrice: string;

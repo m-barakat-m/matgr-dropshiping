@@ -571,7 +571,20 @@
     "remove": "إزالة",
     "removeItem": "إزالة {{name}}",
     "total": "الإجمالي قبل الشحن: {{price}}",
-    "noProducts": "لا توجد منتجات بعد"
+    "noProducts": "لا توجد منتجات بعد",
+    "openMenu": "فتح القائمة",
+    "links": "روابط",
+    "contact": "تواصل معنا",
+    "whatsapp": "واتساب",
+    "rights": "© {{year}} {{name}}. جميع الحقوق محفوظة",
+    "draft": "معاينة: تخصيص غير منشور يظهر في هذا المتصفح فقط",
+    "heroText": "تسوق أحدث منتجاتنا",
+    "shopNow": "تسوق الآن",
+    "social": {
+      "facebook": "فيسبوك",
+      "instagram": "إنستجرام",
+      "tiktok": "تيك توك"
+    }
   },
   "checkout": {
     "title": "إتمام الطلب",

@@ -21,8 +21,10 @@ async function loadShipping(key: string) {
 }
 
 /** قوائم العنوان وسعر الشحن. دون خادم تُعرض عينة، والمدينة تُكتب يدوياً */
-export function useCheckoutPlaces(subdomain: string, countryId: string, governorateId: string) {
+export function useCheckoutPlaces(subdomain: string, storeCountryId: string | undefined, governorateId: string) {
   const countries = useResource(API_URL || undefined, loadCountries, sampleCountries);
+  // دولة المتجر، وإلى أن يرسلها الخادم تُفترض مصر
+  const countryId = storeCountryId ?? countries.data?.find((country) => country.name.en === "Egypt")?.id ?? "";
   const governorates = useResource(API_URL ? countryId : undefined, loadGovernorates, sampleGovernorates[countryId] ?? none);
   const cities = useResource(API_URL ? governorateId : undefined, loadCities, none);
   const key = `${subdomain}|${governorateId}`;
@@ -31,7 +33,6 @@ export function useCheckoutPlaces(subdomain: string, countryId: string, governor
     price: governorateId ? SAMPLE_SHIPPING : null,
   });
   return {
-    countries: countries.data ?? none,
     governorates: governorates.data ?? none,
     cities: cities.data ?? none,
     /** undefined أثناء التحميل، و null لا يوجد شحن */

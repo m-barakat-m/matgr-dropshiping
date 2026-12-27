@@ -552,7 +552,20 @@
     "remove": "Remove",
     "removeItem": "Remove {{name}}",
     "total": "Total before shipping: {{price}}",
-    "noProducts": "No products yet"
+    "noProducts": "No products yet",
+    "openMenu": "Open menu",
+    "links": "Links",
+    "contact": "Contact us",
+    "whatsapp": "WhatsApp",
+    "rights": "© {{year}} {{name}}. All rights reserved",
+    "draft": "Preview: unpublished customization, visible only in this browser",
+    "heroText": "Shop our latest products",
+    "shopNow": "Shop now",
+    "social": {
+      "facebook": "Facebook",
+      "instagram": "Instagram",
+      "tiktok": "TikTok"
+    }
   },
   "checkout": {
     "title": "Checkout",

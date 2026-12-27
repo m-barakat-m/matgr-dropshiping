@@ -18,7 +18,7 @@ export function ProductLoader({ subdomain, slug }: { subdomain: string; slug: st
   const { data, failure, reload } = useResource<StoreProduct | null>(`${subdomain}|${slug}`, load, null);
   if (data) return <ProductView key={data.id} subdomain={subdomain} product={data} />;
   return (
-    <StorefrontShell subdomain={subdomain}>
+    <StorefrontShell>
       {failure ? <ErrorState onRetry={reload} /> : data === null ? <p role="status">{t("errors.NOT_FOUND")}</p> : <LoadingState />}
     </StorefrontShell>
   );

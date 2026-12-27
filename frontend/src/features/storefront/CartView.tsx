@@ -20,7 +20,7 @@ export function CartView({ subdomain }: { subdomain: string }) {
   const loading = lines.length > 0 && rows.length === 0 && !data;
 
   return (
-    <StorefrontShell subdomain={subdomain}>
+    <StorefrontShell>
       <h1 className="text-2xl font-bold">{t("storefront.cart")}</h1>
       {failure ? <ErrorState onRetry={reload} /> : loading ? <LoadingState /> : rows.length === 0 ? (
         <>
