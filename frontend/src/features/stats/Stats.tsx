@@ -13,16 +13,8 @@ import { Button } from "@/widgets/Button";
 import { DataTable } from "@/widgets/DataTable";
 import { FormField } from "@/widgets/FormField";
 import { StatCard } from "@/widgets/StatCard";
+import { downloadCsv } from "@/lib/download";
 import { inRange, summarize, toCsv } from "./model";
-
-function download(csv: string) {
-  const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "orders.csv";
-  link.click();
-  URL.revokeObjectURL(url);
-}
 
 function StatsContent() {
   const { t, i18n } = useTranslation();
@@ -53,7 +45,7 @@ function StatsContent() {
         <FormField type="date" label={t("statsPage.from")} value={from} max={to || undefined} onChange={(event) => setFrom(event.target.value)} />
         <FormField type="date" label={t("statsPage.to")} value={to} min={from || undefined} onChange={(event) => setTo(event.target.value)} />
         {exportable && (
-          <Button variant="secondary" disabled={!selected.length} onClick={() => download(toCsv(selected))}>
+          <Button variant="secondary" disabled={!selected.length} onClick={() => downloadCsv("orders.csv", toCsv(selected))}>
             {t("statsPage.export")}
           </Button>
         )}

@@ -187,7 +187,8 @@
       "items": "Items",
       "locked": "This order is locked, so the customer and address are hidden.",
       "print": "Print invoice"
-    }
+    },
+    "export": "Export CSV"
   },
   "products": {
     "name": "Product",
