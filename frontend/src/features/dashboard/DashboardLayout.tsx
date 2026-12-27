@@ -57,6 +57,10 @@ export const usePermissions = () => useContext(PermissionsContext);
 const StoreContext = createContext<string | undefined>(undefined);
 export const useStoreId = () => useContext(StoreContext);
 
+/** اسم المتجر المعروض */
+const NameContext = createContext("");
+export const useStoreName = () => useContext(NameContext);
+
 /** ملكية الحساب، وصحيحة في وضع المعاينة */
 const OwnerContext = createContext(true);
 export const useIsOwner = () => useContext(OwnerContext);
@@ -136,12 +140,12 @@ export function DashboardLayout({ storeName, requires, ownerOnly, children }: Pr
 
   return (
     <div className="flex">
-      <aside className="hidden min-h-dvh w-60 shrink-0 border-e border-line bg-surface p-4 lg:block">
+      <aside className="hidden min-h-dvh w-60 shrink-0 border-e border-line bg-surface p-4 lg:block print:hidden">
         <p className="mb-4 text-xl font-bold">{t("app.name")}</p>
         <Nav permissions={permissions} owner={owner} />
       </aside>
       <main className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center justify-between gap-3 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 p-4 print:hidden">
           <span className="lg:hidden">
             <Button variant="secondary" onClick={() => setOpen(true)}>
               {t("nav.menu")}
@@ -161,6 +165,7 @@ export function DashboardLayout({ storeName, requires, ownerOnly, children }: Pr
             </Button>
           )}
         </div>
+        <NameContext.Provider value={name}>
         <StoreContext.Provider value={membership?.id}>
         <PermissionsContext.Provider value={permissions}>
           <OwnerContext.Provider value={owner}>
@@ -168,6 +173,7 @@ export function DashboardLayout({ storeName, requires, ownerOnly, children }: Pr
           </OwnerContext.Provider>
         </PermissionsContext.Provider>
         </StoreContext.Provider>
+        </NameContext.Provider>
       </main>
       <Drawer open={open} title={t("app.name")} onClose={() => setOpen(false)}>
         <Nav permissions={permissions} owner={owner} />

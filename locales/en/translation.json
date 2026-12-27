@@ -185,7 +185,8 @@
       "address": "Shipping address",
       "noAddress": "No address",
       "items": "Items",
-      "locked": "This order is locked, so the customer and address are hidden."
+      "locked": "This order is locked, so the customer and address are hidden.",
+      "print": "Print invoice"
     }
   },
   "products": {
