@@ -2,7 +2,7 @@ import { listCities, listCountries, listGovernorates, type Place } from "@/featu
 import { sampleCountries, sampleGovernorates } from "@/features/geo/sample";
 import { API_URL } from "@/lib/api";
 import { useResource } from "@/lib/useResource";
-import { getShippingPrice } from "./api";
+import { getShippingPrice, getStoreCountry } from "./api";
 
 const none: Place[] = [];
 /** سعر ثابت لوضع المعاينة */
@@ -21,8 +21,11 @@ async function loadShipping(key: string) {
 }
 
 /** قوائم العنوان وسعر الشحن. دون خادم تُعرض عينة، والمدينة تُكتب يدوياً */
-export function useCheckoutPlaces(subdomain: string, countryId: string, governorateId: string) {
+export function useCheckoutPlaces(subdomain: string, governorateId: string) {
+  const store = useResource(API_URL ? subdomain : undefined, getStoreCountry, null);
   const countries = useResource(API_URL || undefined, loadCountries, sampleCountries);
+  // العميل لا يختار الدولة: دولة المتجر، وإن لم يرسلها الخادم فمصر
+  const countryId = store.data === undefined ? "" : (store.data ?? countries.data?.find((country) => country.name.en === "Egypt")?.id ?? "");
   const governorates = useResource(API_URL ? countryId : undefined, loadGovernorates, sampleGovernorates[countryId] ?? none);
   const cities = useResource(API_URL ? governorateId : undefined, loadCities, none);
   const key = `${subdomain}|${governorateId}`;
@@ -31,7 +34,6 @@ export function useCheckoutPlaces(subdomain: string, countryId: string, governor
     price: governorateId ? SAMPLE_SHIPPING : null,
   });
   return {
-    countries: countries.data ?? none,
     governorates: governorates.data ?? none,
     cities: cities.data ?? none,
     /** undefined أثناء التحميل، و null لا يوجد شحن */

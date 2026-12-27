@@ -33,7 +33,7 @@ export function CheckoutView({ subdomain }: { subdomain: string }) {
   const keyFor = useIdempotencyKey();
   const [address, setAddress] = useState<Address>(emptyAddress);
   const [submitted, setSubmitted] = useState(false);
-  const places = useCheckoutPlaces(subdomain, address.countryId, address.governorateId);
+  const places = useCheckoutPlaces(subdomain, address.governorateId);
 
   const rows = cartRows(lines, products.data ?? []);
   const loading = lines.length > 0 && rows.length === 0 && !products.data;
@@ -140,9 +140,6 @@ export function CheckoutView({ subdomain }: { subdomain: string }) {
             onChange={(event) => change({ name: event.target.value })} error={error("name")} />
           <FormField required type="tel" dir="ltr" autoComplete="tel" label={t("tracking.phone")} value={address.phone}
             onChange={(event) => change({ phone: event.target.value })} error={error("phone")} />
-          <FormField as="select" required label={t("shipping.country")} options={choices(places.countries)}
-            value={address.countryId} error={error("countryId")}
-            onChange={(event) => change({ countryId: event.target.value, governorateId: "", city: "" })} />
           <FormField as="select" required label={t("checkout.governorate")} options={choices(places.governorates)}
             value={address.governorateId} error={error("governorateId")}
             onChange={(event) => change({ governorateId: event.target.value, city: "" })} />
