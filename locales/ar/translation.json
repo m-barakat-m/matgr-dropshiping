@@ -722,6 +722,35 @@
     "editLimit": "تعديل حد الائتمان: {{name}}",
     "reason": "سبب التعديل",
     "invalidLimit": "أدخل رقماً غير سالب بمنزلتين عشريتين على الأكثر",
-    "notSaved": "لم يُحفظ التعديل: الحفظ غير متاح بعد"
+    "notSaved": "لم يُحفظ التعديل: الحفظ غير متاح بعد",
+    "pricing": "الأسعار",
+    "topups": "طلبات الشحن",
+    "invalidValue": "أدخل رقماً صحيحاً ضمن الحدود",
+    "planInEgp": "سعر الباقة غير المحدودة: {{price}} شهرياً",
+    "amount": "المبلغ",
+    "method": "طريقة التحويل",
+    "sender": "المحول",
+    "date": "التاريخ",
+    "receipt": "الإيصال",
+    "openReceipt": "فتح الإيصال",
+    "noReceipt": "لا يوجد",
+    "approve": "قبول",
+    "reject": "رفض",
+    "approveItem": "قبول طلب {{name}}",
+    "rejectItem": "رفض طلب {{name}}",
+    "approveMessage": "سيُضاف {{amount}} إلى رصيد التاجر",
+    "rejectReason": "سبب الرفض",
+    "methods": {
+      "vodafone_cash": "فودافون كاش",
+      "instapay": "إنستاباي"
+    },
+    "pricingFields": {
+      "freeOrdersPerMonth": "الطلبات المجانية شهرياً لكل تاجر",
+      "extraOrderPrice": "سعر الطلب الإضافي بالجنيه",
+      "defaultCreditLimit": "حد الائتمان الابتدائي بالجنيه",
+      "unlimitedPriceUsd": "سعر الباقة غير المحدودة بالدولار",
+      "usdEgpRate": "سعر صرف الدولار بالجنيه",
+      "referralPercent": "عمولة الإحالة (%)"
+    }
   }
 }

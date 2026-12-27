@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/widgets/Badge";
 
-const sections = ["merchants", "stores"] as const;
+const sections = ["merchants", "stores", "topups", "pricing"] as const;
 
 /** لا توجد هوية أدمن بعد، فالصفحات تعرض بيانات تجريبية فقط والتحقق الفعلي في الخادم */
 export function AdminLayout({ title, children }: { title: (typeof sections)[number]; children: ReactNode }) {

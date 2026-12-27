@@ -703,6 +703,35 @@
     "editLimit": "Edit credit limit: {{name}}",
     "reason": "Reason",
     "invalidLimit": "Enter a non-negative number with at most two decimals",
-    "notSaved": "Change not saved: saving is not available yet"
+    "notSaved": "Change not saved: saving is not available yet",
+    "pricing": "Pricing",
+    "topups": "Top-up requests",
+    "invalidValue": "Enter a valid number within limits",
+    "planInEgp": "Unlimited plan: {{price}} per month",
+    "amount": "Amount",
+    "method": "Transfer method",
+    "sender": "Sender",
+    "date": "Date",
+    "receipt": "Receipt",
+    "openReceipt": "Open receipt",
+    "noReceipt": "None",
+    "approve": "Approve",
+    "reject": "Reject",
+    "approveItem": "Approve request from {{name}}",
+    "rejectItem": "Reject request from {{name}}",
+    "approveMessage": "{{amount}} will be added to the merchant balance",
+    "rejectReason": "Rejection reason",
+    "methods": {
+      "vodafone_cash": "Vodafone Cash",
+      "instapay": "InstaPay"
+    },
+    "pricingFields": {
+      "freeOrdersPerMonth": "Free orders per merchant each month",
+      "extraOrderPrice": "Extra order price (EGP)",
+      "defaultCreditLimit": "Starting credit limit (EGP)",
+      "unlimitedPriceUsd": "Unlimited plan price (USD)",
+      "usdEgpRate": "Exchange rate (EGP per USD)",
+      "referralPercent": "Referral commission (%)"
+    }
   }
 }
