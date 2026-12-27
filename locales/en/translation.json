@@ -622,7 +622,12 @@
     "childOf": "Under {{name}}",
     "sortOrder": "Sort order",
     "badOrder": "A whole number, zero or more",
-    "notSaved": "Category not saved: saving is not available yet"
+    "edit": "Edit category {{name}}",
+    "editShort": "Edit",
+    "remove": "Delete category {{name}}",
+    "removeShort": "Delete",
+    "removeMessage": "Subcategories move to the top level and products are kept",
+    "cancelEdit": "Cancel editing"
   },
   "themes": {
     "theme": "Theme",

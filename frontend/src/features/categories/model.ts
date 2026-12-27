@@ -1,7 +1,8 @@
-/** الحقول كما في جدول categories (migration 6) إلى أن تُوثق العقود */
+/** docs/02 | Categories */
 export interface Category {
   id: string;
   parentId: string | null;
+  slug: string;
   name: Record<string, string>;
   sortOrder: number;
 }
@@ -24,3 +25,12 @@ export function categoryTree(categories: Category[]): CategoryNode[] {
 }
 
 export const isSortOrder = (input: string) => /^\d{0,6}$/.test(input);
+
+export type CategoryBody = Pick<Category, "parentId" | "name" | "sortOrder">;
+
+/** التصنيف نفسه وكل ما تحته: لا يصلح أي منها أباً له */
+export const descendants = (categories: Category[], id: string): Set<string> => {
+  const found = new Set([id]);
+  for (const { category } of categoryTree(categories)) if (category.parentId && found.has(category.parentId)) found.add(category.id);
+  return found;
+};
