@@ -66,16 +66,28 @@ function ProductsContent() {
       },
     },
   ];
-  if (can(permissions, "products:delete")) {
+  const updatable = Boolean(storeId) && can(permissions, "products:update");
+  const removable = can(permissions, "products:delete");
+  if (updatable || removable) {
     columns.push({
       key: "actions",
       header: t("team.actions"),
       value: () => "",
       render: (row) => (
-        <Button variant="secondary" disabled={busy} aria-label={t("products.deleteItem", { name: row.name })}
-          onClick={() => setRemoving(row)}>
-          {t("products.delete")}
-        </Button>
+        <span className="flex flex-wrap gap-2">
+          {updatable && (
+            <Link href={`/dashboard/products/${row.id}`} aria-label={t("products.editItem", { name: row.name })}
+              className="flex min-h-11 items-center rounded-md border border-input bg-surface px-4">
+              {t("products.edit")}
+            </Link>
+          )}
+          {removable && (
+            <Button variant="secondary" disabled={busy} aria-label={t("products.deleteItem", { name: row.name })}
+              onClick={() => setRemoving(row)}>
+              {t("products.delete")}
+            </Button>
+          )}
+        </span>
       ),
     });
   }

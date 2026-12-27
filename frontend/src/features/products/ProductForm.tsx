@@ -8,6 +8,7 @@ import { DashboardLayout, useStoreId } from "@/features/dashboard/DashboardLayou
 import { store } from "@/features/dashboard/sample";
 import { Breadcrumbs } from "@/widgets/Breadcrumbs";
 import { Button } from "@/widgets/Button";
+import { ConfirmDialog } from "@/widgets/ConfirmDialog";
 import { FileField } from "@/widgets/FileField";
 import { FormField } from "@/widgets/FormField";
 import type { Language } from "@/widgets/Preferences";
@@ -16,8 +17,9 @@ import { listCategories } from "@/features/categories/api";
 import { categoryTree } from "@/features/categories/model";
 import { sampleCategories } from "@/features/categories/sample";
 import { useResource } from "@/lib/useResource";
-import { createProduct, uploadImage } from "./api";
-import { imageError, IMAGE_TYPES } from "./images";
+import { createProduct, removeImage, updateProduct, uploadImage } from "./api";
+import { draftOf, productChanges, type ProductDetails } from "./edit";
+import { imageError, IMAGE_TYPES, MAX_IMAGES } from "./images";
 import { draftError, isMoney, toProductBody, type ProductDraft } from "./payload";
 import { buildVariants, parseValues, resolvePrice, valueKey, type ProductOption } from "./variants";
 
@@ -25,33 +27,54 @@ const card = "flex flex-col gap-3 rounded-lg border border-line p-4";
 
 const priceProps = { type: "number", min: "0.01", step: "0.01", inputMode: "decimal" } as const;
 
-function ProductFields({ languages, defaultLanguage }: { languages: Language[]; defaultLanguage: string }) {
+interface Props {
+  languages: Language[];
+  defaultLanguage: string;
+  /** للتعديل. دونه يُنشأ منتج جديد */
+  product?: ProductDetails;
+}
+
+export function ProductFields({ languages, defaultLanguage, product }: Props) {
   const { t, i18n } = useTranslation();
   const toast = useToast();
   const router = useRouter();
   const storeId = useStoreId();
+  const [initial] = useState(() => draftOf(product));
   const [busy, setBusy] = useState(false);
   const categories = useResource(storeId, listCategories, sampleCategories);
-  const [categoryId, setCategoryId] = useState("");
+  const [categoryId, setCategoryId] = useState(initial.categoryId ?? "");
+  const [images, setImages] = useState(product?.images ?? []);
+  const [removing, setRemoving] = useState<string>();
   const [files, setFiles] = useState<File[]>([]);
-  const badImages = imageError(files);
-  const [stock, setStock] = useState("");
-  const [stockByVariant, setStockByVariant] = useState<Record<string, string>>({});
-  const [names, setNames] = useState<Record<string, string>>({});
+  const badImages = imageError(files) ?? (images.length + files.length > MAX_IMAGES ? "tooManyImages" : undefined);
+  const [stock, setStock] = useState(initial.stock);
+  const [stockByVariant, setStockByVariant] = useState(initial.stockByVariant);
+  const [names, setNames] = useState(initial.names);
   const [submitted, setSubmitted] = useState(false);
-  const [options, setOptions] = useState<ProductOption[]>([
-    { name: "", values: "" },
-    { name: "", values: "" },
-  ]);
-  const [base, setBase] = useState("");
-  const [byValue, setByValue] = useState<Record<string, string>>({});
-  const [byVariant, setByVariant] = useState<Record<string, string>>({});
+  const [options, setOptions] = useState<ProductOption[]>(initial.options);
+  const [base, setBase] = useState(initial.base);
+  const [byValue, setByValue] = useState(initial.byValue);
+  const [byVariant, setByVariant] = useState(initial.byVariant);
   const variants = buildVariants(options);
   const missingPrice = !isMoney(base);
   const draft: ProductDraft = { names, base, stock, options, byValue, byVariant, stockByVariant, categoryId };
   const problem = draftError(draft);
   const money = new Intl.NumberFormat(`${i18n.language}-u-nu-latn`, { style: "currency", currency: store.currency });
   const missingName = !names[defaultLanguage]?.trim();
+
+  const title = t(product ? "products.editTitle" : "products.add");
+
+  async function deleteImage(url: string) {
+    setRemoving(undefined);
+    if (!storeId || !product) return;
+    setBusy(true);
+    try {
+      setImages((await removeImage(storeId, product.id, url)).images);
+    } catch (error) {
+      toast(t(errorKey(error)), "danger");
+    }
+    setBusy(false);
+  }
 
   function setOption(index: number, patch: Partial<ProductOption>) {
     setOptions((current) => current.map((option, i) => (i === index ? { ...option, ...patch } : option)));
@@ -64,10 +87,15 @@ function ProductFields({ languages, defaultLanguage }: { languages: Language[]; 
     if (!storeId) return toast(t("common.notConnected"), "danger");
     setBusy(true);
     try {
-      const product = await createProduct(storeId, toProductBody(draft));
+      let productId = product?.id;
+      if (!productId) productId = (await createProduct(storeId, toProductBody(draft))).id;
+      else {
+        const changes = productChanges(initial, draft);
+        if (Object.keys(changes).length > 0) await updateProduct(storeId, productId, changes);
+      }
       // المنتج حُفظ، ففشل صورة لا يعيد إرسال النموذج
       try {
-        for (const file of files) await uploadImage(storeId, product.id, file);
+        for (const file of files) await uploadImage(storeId, productId, file);
         toast(t("common.saved"), "success");
       } catch {
         toast(t("products.imagesFailed"), "danger");
@@ -81,8 +109,8 @@ function ProductFields({ languages, defaultLanguage }: { languages: Language[]; 
 
   return (
     <form noValidate onSubmit={(event) => void submit(event)} className="mx-auto flex max-w-3xl flex-col gap-4 p-4 pt-0">
-      <Breadcrumbs items={[{ label: t("nav.products"), href: "/dashboard/products" }, { label: t("products.add") }]} />
-      <h1 className="text-2xl font-bold">{t("products.add")}</h1>
+      <Breadcrumbs items={[{ label: t("nav.products"), href: "/dashboard/products" }, { label: title }]} />
+      <h1 className="text-2xl font-bold">{title}</h1>
 
       <section className={card}>
         {languages.map((language) => {
@@ -111,6 +139,21 @@ function ProductFields({ languages, defaultLanguage }: { languages: Language[]; 
               label: category.name[i18n.language] ?? category.name[defaultLanguage] ?? "",
             }))]}
         />
+        {images.length > 0 && (
+          <ul className="flex flex-wrap gap-3">
+            {images.map((url, index) => (
+              <li key={url} className="flex flex-col items-center gap-2">
+                {/* eslint-disable-next-line @next/next/no-img-element -- نطاق التخزين يُضبط عند النشر */}
+                <img src={url} alt={t("products.imageNumber", { number: index + 1 })} width={96} height={96}
+                  className="size-24 rounded-md border border-line object-cover" />
+                <Button variant="secondary" disabled={busy} aria-label={t("products.removeImage", { number: index + 1 })}
+                  onClick={() => setRemoving(url)}>
+                  {t("products.delete")}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
         <FileField label={t("products.images")} accept={IMAGE_TYPES.join(",")} multiple
           onChange={(event) => setFiles(Array.from(event.target.files ?? []))} />
         {badImages
@@ -199,11 +242,13 @@ function ProductFields({ languages, defaultLanguage }: { languages: Language[]; 
 
       {submitted && problem && <p role="alert" className="text-danger">{t(`products.errors.${problem}`)}</p>}
       <Button type="submit" disabled={busy}>{t("showcase.save")}</Button>
+      <ConfirmDialog open={Boolean(removing)} title={t("products.removeImageTitle")} message={t("products.removeImageMessage")}
+        onClose={() => setRemoving(undefined)} onConfirm={() => removing && void deleteImage(removing)} />
     </form>
   );
 }
 
-export function ProductForm(props: { languages: Language[]; defaultLanguage: string }) {
+export function ProductForm(props: Omit<Props, "product">) {
   return (
     <DashboardLayout storeName={store.name} requires="products:create">
       <ProductFields {...props} />

@@ -149,6 +149,7 @@
 - `errors.FORBIDDEN`
 - `errors.GOVERNORATE_ALREADY_ZONED`
 - `errors.IDEMPOTENCY_CONFLICT`
+- `errors.IMAGE_LIMIT`
 - `errors.INSUFFICIENT_BALANCE`
 - `errors.INVALID_CREDENTIALS`
 - `errors.INVALID_STATUS_TRANSITION`
@@ -164,12 +165,15 @@
 - `errors.REFRESH_REUSED`
 - `errors.ROLE_IN_USE`
 - `errors.SHIPPING_UNAVAILABLE`
+- `errors.SLUG_TAKEN`
+- `errors.STORAGE_ERROR`
 - `errors.STORE_NOT_FOUND`
 - `errors.SUBSCRIPTION_UNAVAILABLE`
 - `errors.TOKEN_EXPIRED`
 - `errors.TOKEN_INVALID_OR_EXPIRED`
 - `errors.UNAUTHENTICATED`
 - `errors.UNKNOWN`
+- `errors.UPLOADS_UNAVAILABLE`
 - `errors.VALIDATION_ERROR`
 - `gateways.apiKey`
 - `gateways.apiSecret`
@@ -319,6 +323,9 @@
 - `products.delete`
 - `products.deleteItem`
 - `products.deleteMessage`
+- `products.edit`
+- `products.editItem`
+- `products.editTitle`
 - `products.errors.imageSize`
 - `products.errors.imageType`
 - `products.errors.optionName`
@@ -328,6 +335,7 @@
 - `products.errors.tooManyImages`
 - `products.finalPrice`
 - `products.imageHelp`
+- `products.imageNumber`
 - `products.images`
 - `products.imagesFailed`
 - `products.name`
@@ -340,6 +348,9 @@
 - `products.price`
 - `products.priceHelp`
 - `products.priceRequired`
+- `products.removeImage`
+- `products.removeImageMessage`
+- `products.removeImageTitle`
 - `products.stock`
 - `products.stockState.in`
 - `products.stockState.low`

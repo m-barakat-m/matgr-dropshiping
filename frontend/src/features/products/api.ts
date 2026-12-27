@@ -1,4 +1,5 @@
 import { ApiError, request } from "@/lib/api";
+import type { ProductDetails } from "./edit";
 import type { Product } from "./model";
 import type { ProductBody } from "./payload";
 
@@ -25,3 +26,10 @@ export async function uploadImage(storeId: string, productId: string, file: File
   if (!uploaded.ok) throw new ApiError("STORAGE_ERROR");
   await request(base, { method: "POST", body: { key: ticket.key } });
 }
+
+export const getProduct = (storeId: string, productId: string) =>
+  request<ProductDetails>(`/stores/${storeId}/products/${productId}`);
+export const updateProduct = (storeId: string, productId: string, body: Partial<ProductBody>) =>
+  request<Product>(`/stores/${storeId}/products/${productId}`, { method: "PATCH", body });
+export const removeImage = (storeId: string, productId: string, url: string) =>
+  request<{ images: string[] }>(`/stores/${storeId}/products/${productId}/images`, { method: "DELETE", body: { url } });
