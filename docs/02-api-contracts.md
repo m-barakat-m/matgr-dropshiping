@@ -89,6 +89,15 @@
 | PATCH | /stores/:storeId/products/:id | products:update | حقول جزئية |
 | DELETE | /stores/:storeId/products/:id | products:delete | 204 |
 
+## صور المنتجات (Cloudflare R2) — `products:update`
+المسار داخل التخزين: `<subdomain>/<اسم-المنتج>-<8 من المعرف>/<uuid>.<ext>`.
+
+1. `POST /stores/:storeId/products/:id/images/upload-url` بـ `{ contentType, size }` ← 201 `{ key, uploadUrl, headers }`.
+2. الواجهة ترفع الملف بـ `PUT uploadUrl` مع `headers` (خلال 10 دقائق).
+3. `POST .../images` بـ `{ key }` ← `{ images[] }`.
+
+الحذف: `DELETE .../images` بـ `{ url }`. الأنواع jpeg/png/webp، والحد 5MB و8 صور. الأخطاء: 409 IMAGE_LIMIT، 502 STORAGE_ERROR، 503 UPLOADS_UNAVAILABLE.
+
 ## Categories
 `Category = { id, parentId|null, slug, name: { ar, en }, sortOrder }`. اسم لغة المتجر الافتراضية إلزامي. الصلاحيات `categories:read|create|update|delete`. القائمة مرتبة بـ `sortOrder`. حذف الأب ينقل أبناءه إلى الجذر. الأخطاء: 400 VALIDATION_ERROR (منها التداخل الدائري)، 404 NOT_FOUND، 409 SLUG_TAKEN.
 

@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { createApp } from './app.ts';
+import { r2FromEnv } from '../storage/r2.ts';
 
 const PORT = 4000;
 const demo = { email: 'demo@matgr.test', password: 'demo-password' };
@@ -8,6 +9,7 @@ const server = await createApp({
   webOrigin: 'http://localhost:3000',
   secret: randomBytes(32).toString('hex'),
   demo,
+  r2: r2FromEnv(process.env),
   // لا بريد في التطوير: الرابط يظهر في الطرفية
   sendLink: (to, url) => console.log(`[mail] ${to}: ${url}`),
 });

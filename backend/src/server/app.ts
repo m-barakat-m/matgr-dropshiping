@@ -15,6 +15,8 @@ import { createProductRoutes, view as productView } from './product-routes.ts';
 import { createCouponRoutes } from './coupon-routes.ts';
 import { createCheckout } from './checkout.ts';
 import { createCategoryRoutes } from './category-routes.ts';
+import { createImageRoutes } from './image-routes.ts';
+import type { R2Config } from '../storage/r2.ts';
 import { loadGeo } from '../geo/geo.ts';
 
 /** خادم تطوير: البيانات في الذاكرة وتضيع عند إعادة التشغيل */
@@ -23,6 +25,7 @@ export interface AppOptions {
   secret: string;
   sendLink: (email: string, url: string) => void;
   demo?: { email: string; password: string };
+  r2?: R2Config;
 }
 
 interface User { id: string; name: string; email: string; locale: string; passwordHash: string; verified: boolean }
@@ -66,6 +69,7 @@ export async function createApp(options: AppOptions) {
   const shippingRoutes = createShippingRoutes(geo);
   const accountRoutes = createAccountRoutes(options.webOrigin);
   const couponRoutes = createCouponRoutes();
+  const imageRoutes = createImageRoutes(options.r2);
   const categoryRoutes = createCategoryRoutes({
     defaultLocaleOf: (storeId) => team.defaultLocaleOf(storeId), productsOf: productRoutes.productsOf });
   const checkout = createCheckout({ geo, productsOf: productRoutes.productsOf, shippingPrice: shippingRoutes.quote,
@@ -296,6 +300,13 @@ export async function createApp(options: AppOptions) {
             }
             if (resource === 'categories') {
               return categoryRoutes(request, response, storeId, rest, permissions);
+            }
+            if (resource === 'products' && rest[1] === 'images' && rest.length <= 3) {
+              if (!permissions.includes('products:update')) throw new HttpError(403, 'FORBIDDEN');
+              const product = productRoutes.productsOf(storeId).find((p) => p.id === rest[0]);
+              const subdomain = team.storesOf(user.id).find((s) => s.id === storeId)?.subdomain;
+              if (!product || !subdomain) throw new HttpError(404, 'NOT_FOUND');
+              return imageRoutes(request, response, subdomain, product, rest[2]);
             }
             if (resource === 'products') {
               return productRoutes.handle(request, response, url, storeId, rest, permissions);
