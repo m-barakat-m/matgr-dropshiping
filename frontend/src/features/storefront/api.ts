@@ -45,3 +45,7 @@ export interface PlacedOrder {
 
 export const placeOrder = (subdomain: string, idempotencyKey: string, body: OrderBody) =>
   customerApi(subdomain).placeOrder<PlacedOrder>({ idempotencyKey, ...body });
+
+/** دولة المتجر من صفحته العامة. null إلى أن ينفذ الخادم المسار */
+export const getStoreCountry = (subdomain: string) =>
+  request<{ countryId?: string }>(base(subdomain)).then((store) => store.countryId ?? null, () => null);
