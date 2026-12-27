@@ -112,6 +112,7 @@
 - `common.chooseFile`
 - `common.close`
 - `common.confirm`
+- `common.home`
 - `common.loading`
 - `common.noFile`
 - `common.notConnected`
