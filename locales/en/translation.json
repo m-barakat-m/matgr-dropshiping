@@ -278,7 +278,8 @@
     "OUT_OF_STOCK": "Some items are out of stock",
     "COUPON_INVALID": "This coupon is not valid",
     "SHIPPING_UNAVAILABLE": "The store does not ship to this governorate",
-    "IDEMPOTENCY_CONFLICT": "The order changed, try again"
+    "IDEMPOTENCY_CONFLICT": "The order changed, try again",
+    "COUPON_CODE_TAKEN": "This code is already used by another coupon"
   },
   "stores": {
     "create": "Create store",
@@ -586,20 +587,31 @@
     "endsAt": "Ends on",
     "used": "Used",
     "status": "Status",
-    "notSaved": "Coupon not saved: saving is not available yet",
     "statuses": {
       "active": "Active",
       "stopped": "Stopped",
       "expired": "Expired",
-      "usedUp": "Used up"
+      "usedUp": "Used up",
+      "scheduled": "Scheduled"
     },
     "errors": {
       "code": "3 to 30 letters or digits, not already used",
       "value": "Above zero, and a percentage up to 100",
       "minSubtotal": "Enter a valid amount",
       "maxUses": "A whole number, 1 or more",
-      "endsAt": "This date has passed"
-    }
+      "endsAt": "This date has passed",
+      "maxUsesPerPhone": "A whole number, 1 or more"
+    },
+    "actions": "Actions",
+    "stop": "Stop coupon {{code}}",
+    "resume": "Activate coupon {{code}}",
+    "stopShort": "Stop",
+    "resumeShort": "Activate",
+    "remove": "Delete coupon {{code}}",
+    "removeShort": "Delete",
+    "removeMessage": "Customers will no longer be able to use this coupon",
+    "maxUsesPerPhone": "Limit per phone (optional)",
+    "startsAt": "Start date (optional)"
   },
   "categories": {
     "add": "New category",
