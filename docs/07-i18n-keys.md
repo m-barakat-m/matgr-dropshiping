@@ -244,6 +244,7 @@
 - `orders.details.noAddress`
 - `orders.details.print`
 - `orders.details.title`
+- `orders.export`
 - `orders.from`
 - `orders.locked`
 - `orders.lockedHelp`
