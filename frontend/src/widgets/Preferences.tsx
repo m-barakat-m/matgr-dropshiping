@@ -31,7 +31,7 @@ export function Preferences({ languages, initialMode }: { languages: Language[];
   }
 
   return (
-    <header className="flex flex-wrap items-center justify-end gap-2 border-b border-line p-4">
+    <header className="flex flex-wrap items-center justify-end gap-2 border-b border-line p-4 print:hidden">
       <select
         aria-label={t("preferences.language")}
         className="min-h-11 rounded-md border border-input bg-bg px-3"

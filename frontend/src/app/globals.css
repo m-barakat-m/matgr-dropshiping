@@ -47,6 +47,19 @@
   --font-sans: Tahoma, "Noto Kufi Arabic", system-ui, sans-serif;
 }
 
+/* الورق أبيض دائماً، حتى في الوضع الداكن */
+@media print {
+  :root,
+  :root[data-theme="dark"] {
+    color-scheme: light;
+    --color-bg: #ffffff;
+    --color-surface: #ffffff;
+    --color-text: #000000;
+    --color-text-muted: #333333;
+    --color-border: #999999;
+  }
+}
+
 body {
   background: var(--color-bg);
   color: var(--color-text);

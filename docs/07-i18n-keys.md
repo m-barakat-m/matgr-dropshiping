@@ -242,6 +242,7 @@
 - `orders.details.items`
 - `orders.details.locked`
 - `orders.details.noAddress`
+- `orders.details.print`
 - `orders.details.title`
 - `orders.from`
 - `orders.locked`

@@ -35,7 +35,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext.Provider value={show}>
       {children}
       {/* رسائل الخطأ لا تختفي تلقائياً حتى يتمكن المستخدم من قراءتها */}
-      <div aria-live="polite" className="fixed bottom-4 end-4 flex flex-col gap-2">
+      <div aria-live="polite" className="fixed bottom-4 end-4 flex flex-col gap-2 print:hidden">
         {toasts.map((toast) => (
           <div
             key={toast.id}

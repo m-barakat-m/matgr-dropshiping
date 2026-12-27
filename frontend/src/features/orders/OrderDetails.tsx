@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { DashboardLayout, usePermissions, useStoreId } from "@/features/dashboard/DashboardLayout";
+import { DashboardLayout, usePermissions, useStoreId, useStoreName } from "@/features/dashboard/DashboardLayout";
 import { store } from "@/features/dashboard/sample";
 import { can } from "@/features/session/permissions";
 import { ApiError } from "@/lib/api";
@@ -23,6 +23,7 @@ import { StatusForm } from "./StatusForm";
 function DetailsContent({ orderId }: { orderId: string }) {
   const { t, i18n } = useTranslation();
   const storeId = useStoreId();
+  const storeName = useStoreName();
   const permissions = usePermissions();
   const [editing, setEditing] = useState(false);
   const load = useCallback((id: string) => getOrder(id, orderId), [orderId]);
@@ -53,16 +54,26 @@ function DetailsContent({ orderId }: { orderId: string }) {
 
   return (
     <div className="flex flex-col gap-4 p-4 pt-0">
-      <Breadcrumbs items={[
-        { label: t("nav.overview"), href: "/dashboard" },
-        { label: t("nav.orders"), href: "/dashboard/orders" },
-        { label: title },
-      ]} />
+      <div className="print:hidden">
+        <Breadcrumbs items={[
+          { label: t("nav.overview"), href: "/dashboard" },
+          { label: t("nav.orders"), href: "/dashboard/orders" },
+          { label: title },
+        ]} />
+      </div>
+      {/* ترويسة الفاتورة: تظهر في الورق فقط */}
+      {storeName && <p className="hidden text-xl font-bold print:block">{storeName}</p>}
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-bold">{title}</h1>
-        <StatusBadge status={order.status} />
+        <span className="print:hidden"><StatusBadge status={order.status} /></span>
         {!storeId && <Badge tone="warning">{t("dashboard.sample")}</Badge>}
-        {canChange && <Button onClick={() => setEditing(true)}>{t("orders.changeStatus")}</Button>}
+        <span className="flex flex-wrap gap-3 print:hidden">
+          {canChange && <Button onClick={() => setEditing(true)}>{t("orders.changeStatus")}</Button>}
+          {/* الطلب المحجوب بلا بيانات عميل، فلا فاتورة له */}
+          {can(permissions, "invoices:print") && !order.isLocked && (
+            <Button variant="secondary" onClick={() => window.print()}>{t("orders.details.print")}</Button>
+          )}
+        </span>
       </div>
       <p className="text-muted">{date.format(new Date(order.createdAt))}</p>
       {order.isLocked && <p className="text-warning">{t("orders.details.locked")}</p>}
@@ -70,7 +81,7 @@ function DetailsContent({ orderId }: { orderId: string }) {
         <section className={card}>
           <h2 className="font-bold">{t("orders.customer")}</h2>
           <CustomerCell customer={order.customer} />
-          {order.customer?.history && <ReliabilityIndicator history={order.customer.history} />}
+          {order.customer?.history && <div className="print:hidden"><ReliabilityIndicator history={order.customer.history} /></div>}
         </section>
         <section className={card}>
           <h2 className="font-bold">{t("orders.details.address")}</h2>
