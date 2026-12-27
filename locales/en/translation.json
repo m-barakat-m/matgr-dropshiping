@@ -24,7 +24,8 @@
     "breadcrumbs": "Breadcrumb",
     "save": "Save",
     "saved": "Saved",
-    "notConnected": "Preview mode: no server connected"
+    "notConnected": "Preview mode: no server connected",
+    "home": "Home page"
   },
   "state": {
     "errorTitle": "Something went wrong",
@@ -702,7 +703,7 @@
     "creditLimit": "Credit limit",
     "actions": "Actions",
     "edit": "Edit limit",
-    "editLimit": "Edit credit limit: {{name}}",
+    "editLimit": "Edit limit: {{name}}",
     "reason": "Reason",
     "invalidLimit": "Enter a non-negative number with at most two decimals",
     "notSaved": "Change not saved: saving is not available yet",

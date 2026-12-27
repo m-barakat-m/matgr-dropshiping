@@ -27,7 +27,13 @@ function Editor({ productId, ...props }: Props) {
   if (failure) return <ErrorState onRetry={reload} />;
   if (data) return <ProductFields key={data.id} product={data} {...props} />;
   // دون خادم لا يوجد منتج يُعدل
-  return storeId ? <LoadingState /> : <p className="p-4 text-muted">{t("common.notConnected")}</p>;
+  if (storeId) return <LoadingState />;
+  return (
+    <div className="flex flex-col gap-2 p-4 pt-0">
+      <h1 className="text-2xl font-bold">{t("products.editTitle")}</h1>
+      <p className="text-muted">{t("common.notConnected")}</p>
+    </div>
+  );
 }
 
 export function ProductEditor(props: Props) {
