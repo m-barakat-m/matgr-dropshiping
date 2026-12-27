@@ -15,4 +15,5 @@ const server = await createApp({
 server.listen(PORT, '127.0.0.1', () => {
   console.log(`API: http://localhost:${PORT}/v1`);
   console.log(`Demo: ${demo.email} / ${demo.password}`);
+  console.log(`Customer (store "demo"): customer@matgr.test / ${demo.password}`);
 });

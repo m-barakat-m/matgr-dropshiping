@@ -1,6 +1,6 @@
 # Event Bus
 
-> **المسؤول:** Mohamed Barakat. يراجع Karem ما يخص قاعدة البيانات.
+> **المسؤول:** Karem Osman (قرار صاحب المشروع 2026-12-24)، بالتنسيق مع Mohamed صاحب المسودة الأولى.
 > **الحالة:** مسودة المرحلة 1.
 
 ## الآلية
@@ -25,3 +25,17 @@
 | `staff.joined` / `staff.removed` | userId | سجل التدقيق |
 
 الرموز التي يحتاجها البريد تمر في job مشفر قصير العمر، لا في الحدث.
+
+## قاعدة البيانات
+جدول `outbox_events`: id (= eventId)، type، version، store_id، actor_id، payload، occurred_at، available_at، processed_at، attempts، last_error.
+
+- التطبيق (`app_user`) يُدرج فقط، ولمتجره الحالي أو بـ `store_id = NULL`. لا تستخدم `RETURNING`.
+- العامل يتصل بعضو في `app_worker` ويقرأ ويحدّث:
+```sql
+SELECT * FROM outbox_events
+WHERE processed_at IS NULL AND available_at <= now()
+ORDER BY available_at
+LIMIT 100 FOR UPDATE SKIP LOCKED;
+```
+- عند الفشل: زد `attempts` وأخّر `available_at` بتدرج متزايد.
+- تُحذف الأحداث المعالجة بعد 30 يوماً.

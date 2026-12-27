@@ -7,7 +7,7 @@ export const PERMISSIONS = [
   'orders:read', 'orders:create', 'orders:update', 'orders:update_status', 'orders:cancel', 'orders:refund',
   'customers:read', 'customers:export', 'invoices:print',
   'wallet:read', 'wallet:topup_request', 'gateways:read', 'gateways:manage',
-  'stats:read', 'stats:export', 'marketing:manage', 'themes:read', 'themes:customize', 'shipping:manage',
+  'stats:read', 'stats:export', 'marketing:manage', 'themes:read', 'themes:customize', 'shipping:manage', 'coupons:manage',
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];

@@ -4,9 +4,18 @@ import { issueAccessToken, verifyAccessToken } from '../auth/access-token.ts';
 import { memoryRefreshRepository } from '../auth/memory-refresh-repository.ts';
 import { hashPassword, verifyPassword } from '../auth/password.ts';
 import { RefreshError, RefreshTokenService } from '../auth/refresh-tokens.ts';
-import { PERMISSIONS, SYSTEM_ROLES } from '../rbac/permissions.ts';
+import { PERMISSIONS } from '../rbac/permissions.ts';
 import { HttpError, readBody, send, text, type Body } from './http.ts';
 import { createStoreRoutes } from './store-routes.ts';
+import { createShippingRoutes } from './shipping-routes.ts';
+import { createAccountRoutes } from './account-routes.ts';
+import { createCustomerRoutes } from './customer-routes.ts';
+import { createTeamRoutes } from './team-routes.ts';
+import { createProductRoutes, view as productView } from './product-routes.ts';
+import { createCouponRoutes } from './coupon-routes.ts';
+import { createCheckout } from './checkout.ts';
+import { createCategoryRoutes } from './category-routes.ts';
+import { loadGeo } from '../geo/geo.ts';
 
 /** خادم تطوير: البيانات في الذاكرة وتضيع عند إعادة التشغيل */
 export interface AppOptions {
@@ -41,9 +50,27 @@ export async function createApp(options: AppOptions) {
   const users = new Map<string, User>();
   const tokens = new Map<string, OneTimeToken>();
   const hits = new Map<string, number[]>();
-  const stores = new Map<string, { id: string; name: string; subdomain: string }[]>();
   const sessions = new RefreshTokenService(memoryRefreshRepository());
-  const storeRoutes = createStoreRoutes();
+  const storeRoutes = createStoreRoutes((storeId, roleId) => team.isRoleInUse(storeId, roleId));
+  const team = createTeamRoutes({
+    webOrigin: options.webOrigin,
+    account: (id) => users.get(id),
+    openStore: (storeId, withSamples) => {
+      storeRoutes.open(storeId, withSamples);
+      productRoutes.open(storeId, withSamples);
+    },
+    rolesOf: storeRoutes.rolesOf,
+  });
+  const productRoutes = createProductRoutes((storeId) => team.defaultLocaleOf(storeId));
+  const geo = loadGeo();
+  const shippingRoutes = createShippingRoutes(geo);
+  const accountRoutes = createAccountRoutes(options.webOrigin);
+  const couponRoutes = createCouponRoutes();
+  const categoryRoutes = createCategoryRoutes({
+    defaultLocaleOf: (storeId) => team.defaultLocaleOf(storeId), productsOf: productRoutes.productsOf });
+  const checkout = createCheckout({ geo, productsOf: productRoutes.productsOf, shippingPrice: shippingRoutes.quote,
+    quoteCoupon: couponRoutes.quote, addOrder: storeRoutes.addOrder });
+  const customerRoutes = createCustomerRoutes({ ...options, ordersOf: storeRoutes.ordersOf });
 
   const byEmail = (value: string) => [...users.values()].find((user) => user.email === value);
 
@@ -57,9 +84,12 @@ export async function createApp(options: AppOptions) {
 
   if (options.demo) {
     const user = await addUser('Demo Owner', options.demo.email, options.demo.password, 'ar', true);
-    const id = randomUUID();
-    stores.set(user.id, [{ id, name: 'Demo Store', subdomain: 'demo' }]);
-    storeRoutes.open(id);
+    const { id } = team.add(user.id,
+      { name: 'Demo Store', subdomain: 'demo', defaultLocale: 'ar', currency: 'EGP' }, true);
+    const egypt = geo.countries().find((c) => c.name.en === 'Egypt');
+    if (egypt) shippingRoutes.seed(id, egypt.id, '60');
+    // عميل تجريبي بنفس كلمة مرور الحساب التجريبي
+    await customerRoutes.add(id, 'Sara Ali', 'customer@matgr.test', options.demo.password, 'ar', '+201000000001');
   }
 
   function link(user: User, purpose: OneTimeToken['purpose'], path: string): void {
@@ -113,7 +143,7 @@ export async function createApp(options: AppOptions) {
   async function route(request: IncomingMessage, response: ServerResponse): Promise<void> {
     const url = new URL(request.url ?? '/', 'http://localhost');
     const action = `${request.method} ${url.pathname}`;
-    if (request.method === 'POST' && url.pathname.startsWith('/v1/auth/')) limit(request, url.pathname);
+    if (request.method === 'POST' && (url.pathname.startsWith('/v1/auth/') || url.pathname.endsWith('/orders/track') || /^\/v1\/storefront\/[^/]+\/orders$/.test(url.pathname) || /^\/v1\/storefront\/[^/]+\/auth\//.test(url.pathname))) limit(request, url.pathname);
 
     switch (action) {
       case 'POST /v1/auth/register': {
@@ -165,8 +195,30 @@ export async function createApp(options: AppOptions) {
       }
       case 'GET /v1/auth/me': {
         const user = authenticate(request);
-        const owned = (stores.get(user.id) ?? []).map((store) => ({ ...store, roles: ['owner'], permissions: SYSTEM_ROLES.owner }));
-        return send(response, 200, { user: publicUser(user), stores: owned });
+        return send(response, 200, { user: publicUser(user), stores: team.storesOf(user.id) });
+      }
+      case 'PATCH /v1/auth/me': {
+        const user = authenticate(request);
+        const body = await readBody(request);
+        const name = body.name === undefined ? user.name : text(body, 'name', 1, 100);
+        if (body.locale !== undefined && body.locale !== 'ar' && body.locale !== 'en') {
+          throw new HttpError(400, 'VALIDATION_ERROR', [{ field: 'locale', code: 'INVALID' }]);
+        }
+        Object.assign(user, { name, locale: body.locale ?? user.locale });
+        return send(response, 200, { user: publicUser(user) });
+      }
+      case 'POST /v1/auth/change-password': {
+        const user = authenticate(request);
+        const body = await readBody(request);
+        const next = text(body, 'newPassword', 8, 128);
+        if (!(await verifyPassword(text(body, 'currentPassword', 1, 128), user.passwordHash))) {
+          throw new HttpError(401, 'INVALID_CREDENTIALS');
+        }
+        user.passwordHash = await hashPassword(next);
+        // تُلغى كل الجلسات وتُصدر جلسة جديدة لهذا المتصفح
+        await sessions.revokeAll(user.id);
+        response.setHeader('Set-Cookie', cookie(await sessions.issue(user.id), 30 * 24 * 60 * 60));
+        return send(response, 204);
       }
       case 'GET /v1/auth/google':
         response.writeHead(302, { Location: `${options.webOrigin}/login?error=OAUTH_FAILED` }).end();
@@ -175,11 +227,81 @@ export async function createApp(options: AppOptions) {
         authenticate(request);
         return send(response, 200, PERMISSIONS);
       default: {
-        const storeId = /^\/v1\/stores\/([^/]+)\//.exec(url.pathname)?.[1];
-        if (storeId) {
+        if (/^\/v1\/(plans|subscription|referral)(\/|$)/.test(url.pathname)) {
           const user = authenticate(request);
-          if (!stores.get(user.id)?.some((store) => store.id === storeId)) throw new HttpError(404, 'STORE_NOT_FOUND');
-          if (await storeRoutes.handle(request, response, url, storeId, SYSTEM_ROLES.owner)) return;
+          // في التطوير: الحساب التجريبي وحده يملك رصيداً
+          if (await accountRoutes(request, response, action, user.id, user.email === options.demo?.email)) return;
+        }
+        const [, governoratesOf] = /^\/v1\/geo\/countries\/([^/]+)\/governorates$/.exec(url.pathname) ?? [];
+        const [, citiesOf] = /^\/v1\/geo\/governorates\/([^/]+)\/cities$/.exec(url.pathname) ?? [];
+        if (request.method === 'GET') {
+          if (url.pathname === '/v1/geo/countries') return send(response, 200, geo.countries());
+          if (governoratesOf) return send(response, 200, geo.governorates(governoratesOf));
+          if (citiesOf) return send(response, 200, geo.cities(citiesOf));
+        }
+        const shop = /^\/v1\/storefront\/([^/]+)\/orders\/track$/.exec(url.pathname)?.[1];
+        if (shop && request.method === 'POST') {
+          const store = team.bySubdomain(shop);
+          if (!store) throw new HttpError(404, 'STORE_NOT_FOUND');
+          return send(response, 200, storeRoutes.track(store.id, await readBody(request)));
+        }
+        const [, shopName, section, slug] =
+          /^\/v1\/storefront\/([^/]+)\/(products|shipping|orders)(?:\/([^/]+))?$/.exec(url.pathname) ?? [];
+        const isPublic = (request.method === 'GET' && (section === 'products' || (section === 'shipping' && !slug)))
+          || (request.method === 'POST' && section === 'orders' && !slug);
+        if (shopName && isPublic) {
+          const store = team.bySubdomain(shopName);
+          if (!store) throw new HttpError(404, 'STORE_NOT_FOUND');
+          if (section === 'orders') {
+            const customerId = customerRoutes.identify(request, store.id);
+            return send(response, 201, checkout(store, await readBody(request), customerId));
+          }
+          if (section === 'shipping') {
+            const price = shippingRoutes.quote(store.id, url.searchParams.get('governorateId') ?? '');
+            return send(response, 200, price === null ? null : { price });
+          }
+          const active = productRoutes.productsOf(store.id).filter((p) => p.isActive);
+          if (slug) {
+            const product = active.find((p) => p.slug === slug);
+            if (!product) throw new HttpError(404, 'NOT_FOUND');
+            return send(response, 200, { ...productView(product), currency: store.currency });
+          }
+          const page = Math.max(1, Math.trunc(Number(url.searchParams.get('page'))) || 1);
+          const size = Math.min(100, Math.max(1, Math.trunc(Number(url.searchParams.get('limit'))) || 20));
+          return send(response, 200,
+            active.slice((page - 1) * size, page * size).map((p) => ({ ...productView(p), currency: store.currency })),
+            { page, limit: size, total: active.length, totalPages: Math.ceil(active.length / size) });
+        }
+        const [, subdomain, rest] = /^\/v1\/storefront\/([^/]+)\/(.+)$/.exec(url.pathname) ?? [];
+        if (subdomain && rest) {
+          const store = team.bySubdomain(subdomain);
+          if (!store) throw new HttpError(404, 'STORE_NOT_FOUND');
+          if (await customerRoutes.handle(request, response, store, rest)) return;
+        }
+        if (/^\/v1\/(stores|invitations)(\/|$)/.test(url.pathname)) {
+          const user = authenticate(request);
+          if (await team.handle(request, response, url, user)) return;
+          const [, storeId] = /^\/v1\/stores\/([^/]+)\//.exec(url.pathname) ?? [];
+          if (storeId) {
+            const permissions = team.permissionsOf(storeId, user.id);
+            if (!permissions) throw new HttpError(404, 'STORE_NOT_FOUND');
+            const [resource, ...rest] = url.pathname.split('/').slice(4);
+            if (resource === 'shipping') {
+              if (!permissions.includes('shipping:manage')) throw new HttpError(403, 'FORBIDDEN');
+              return shippingRoutes.handle(request, response, storeId, rest);
+            }
+            if (resource === 'coupons') {
+              if (!permissions.includes('coupons:manage')) throw new HttpError(403, 'FORBIDDEN');
+              return couponRoutes.handle(request, response, storeId, rest);
+            }
+            if (resource === 'categories') {
+              return categoryRoutes(request, response, storeId, rest, permissions);
+            }
+            if (resource === 'products') {
+              return productRoutes.handle(request, response, url, storeId, rest, permissions);
+            }
+            if (await storeRoutes.handle(request, response, url, storeId, permissions)) return;
+          }
         }
         throw new HttpError(404, 'NOT_FOUND');
       }
@@ -191,7 +313,7 @@ export async function createApp(options: AppOptions) {
       response.setHeader('Access-Control-Allow-Origin', options.webOrigin);
       response.setHeader('Access-Control-Allow-Credentials', 'true');
       response.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type, X-CSRF');
-      response.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE');
+      response.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE');
       response.setHeader('Vary', 'Origin');
     }
     if (request.method === 'OPTIONS') {

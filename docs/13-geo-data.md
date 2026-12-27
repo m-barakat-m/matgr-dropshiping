@@ -1,6 +1,6 @@
 # Geo Data
 
-> **المسؤول:** Karem Osman. التنفيذ (migration و seed) في مرحلة الطلبات.
+> **المسؤول:** Karem Osman. الـ migration والـ seed مكتوبان.
 
 ## المصادر
 - `data/geo/locations.csv`: الملف الأصلي، 8 دول و132 محافظة و1096 مدينة.
@@ -23,3 +23,6 @@
 
 ## التحقق بعد الاستيراد
 العدد 8 / 132 / 1105، ولا محافظة بلا مدن، ولا أب مفقود.
+
+## التنفيذ
+`db/migrations/20261224000008_geo.sql` ثم `scripts/seed/002_geo.sql`، والاختبار في `db/tests/geo_customers_test.sql`.

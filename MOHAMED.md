@@ -55,7 +55,7 @@
 
 - [ ] تصحيح من صاحب المشروع (يلغي «حساب العميل عام» أدناه): حساب العميل خاص بكل متجر، ورصيد المحفظة قد يكون سالباً حتى حد لكل تاجر.
 
-## من Karem — 2026-12-24: استهلاك قاعدة البيانات (انظر `docs/03-db-schema.md`)
+## من Karem | 2026-12-24: استهلاك قاعدة البيانات (انظر `docs/03-db-schema.md`)
 - [ ] اتصل بدور دخول عضو في `app_user`، ولا تتصل أبداً بمالك الجداول أو superuser. لوحة الأدمن باتصال منفصل بدور عضو في `app_admin` بعد التحقق من `platform_admins`.
 - [ ] كل طلب داخل transaction، واضبط السياق من الجلسة الموثقة فقط: `SELECT set_config('app.user_id',$1,true), set_config('app.merchant_id',$2,true), set_config('app.store_id',$3,true);` وتحقق من الملكية أو العضوية **قبل** ضبط `app.store_id`.
 - [ ] قبل معرفة المتجر: `app.resolve_store(subdomain)` و`app.find_invitation(token_hash)`. ارفض المتجر الموقوف.
@@ -100,7 +100,7 @@
 - [x] ✅ روابط البريد تشير إلى `/verify-email?token=` و `/reset-password?token=`.
 - [x] ✅ رد `/auth/me` يرجع `permissions[]` موسعة حتى للمالك (دون `*`).
 
-## من Karem — 2026-12-24: طلباتك للمرحلة 1 منفذة
+## من Karem | 2026-12-24: طلباتك للمرحلة 1 منفذة
 - [ ] 👀 (مع ربط قاعدة البيانات) تغيّر عليك: أدوار العضو في `store_staff_roles`، وأدوار الدعوة في `invitation_roles`، و`app.find_invitation` لا تعيد الدور.
 - [ ] 👀 (مع ربط قاعدة البيانات) `outbox_events`: إدراج بدون `RETURNING`، والعامل يتصل بعضو في `app_worker`.
 - [ ] 👀 (مع ربط قاعدة البيانات) التطبيق لا يستطيع تعديل `stores.status` ولا `merchant_id`.
@@ -121,7 +121,7 @@
 ## من Tarek — 2026-12-24: المزامنة
 - [ ] 🆕 كود الواجهة الجديد (PR 13–17) على GitHub وليس في المجلد المشترك، وخادمك وعمل Karem في المجلد وليسا على GitHub. اعمل commit لما عندك في فرعك، ثم `git fetch && git merge origin/main`، ثم ارفع وافتح PR.
 
-## من Karem — 2026-12-24 (العملاء والكتالوج والمواقع)
+## من Karem | 2026-12-24 (العملاء والكتالوج والمواقع)
 - [ ] 🆕 جداول `customers` ورموزها جاهزة (migration ‏7). اضبط `app.store_id` من الـ subdomain قبل أي استعلام عميل. هذا يلغي بند «حساب العميل عام» في قسمي السابق.
 - [ ] 🆕 السعر النهائي من `app.variant_price(variant_id)`، ولا يُبنى على جداول المنتجات قبل نجاح اختبارات المرحلة 1.
 - [ ] 🆕 المواقع: `countries` / `governorates` / `cities` باسم `name` من نوع jsonb.
@@ -134,17 +134,60 @@
 - [ ] 🆕 اختبارات القاعدة لـ migrations ‏1–9 نجحت، ويمكنك البناء عليها.
 - [ ] 🆕 المحفظة (`docs/11-wallet-shipping.md`): لا تخصم ولا تحجب في الـ backend؛ استدعِ `app.review_topup` و `app.set_credit_limit` باتصال الأدمن.
 
-## من Karem — 2026-12-24: خارطة الطريق (طلب صاحب المشروع)
+## من Karem | 2026-12-24: خارطة الطريق (طلب صاحب المشروع)
 - [x] ✅ اقرأ `docs/21-roadmap.md`: مهامك في عمود Mohamed. ابدأ بالموجة 1.
 - [ ] 👀 (مع ربط القاعدة) الطابور والمخزون (migration ‏14): أنشئ الطلب وبنوده في transaction واحدة فوراً، ورتب البنود حسب `variant_id`. نفاد الكمية يرجع `check_violation`، وأرسل `idempotency_key` حتى لا يتكرر الطلب. الطابور لما بعد الحفظ (إشعارات، تكاملات).
 - [ ] 🆕 فئات حد الدين (`docs/11`): `app.save_credit_tier(min_topup, limit, reason)` للأدمن، و`app.refresh_my_credit_limit()` قبل عرض المحفظة، و`set_credit_limit(..., NULL, ...)` يعيد التاجر لفئته. أضف دور مجلس الإدارة بصلاحية `admin:pricing`.
 - [ ] 🆕 الإحصائيات: `app.store_stats(from, to)`، والعامل يستدعي `app.refresh_stats()` دورياً.
 
-## من Karem — 2026-12-25: لديك مهام مجدولة
+## من Karem | 2026-12-25: لديك مهام مجدولة
 - [ ] 🆕 **خارطة الطريق في `docs/21-roadmap.md` مجدولة حسب الأولوية.** جداول الموجة 1 جاهزة (migrations ‏14–16).
 - [ ] 👀 (الصلاحية والعقد تما، والحساب مع checkout) الشحن: احسب السعر بـ `app.shipping_price(governorate_id)` (NULL = لا شحن)، واحفظه في `orders.shipping_fee` ضمن `total_amount`. صلاحية `shipping:manage` أضفها في `permissions.ts`.
 - [ ] 👀 (العقد تم، والتنفيذ مع ربط القاعدة) الباقة (40$ شهرياً): `app.subscribe('unlimited')` مع `app.merchant_id` بعد فحص الصلاحية. الأدمن يحدد `pricing_rules.usd_egp_rate`.
 - [ ] 👀 (العقد تم، والتنفيذ مع ربط القاعدة) الإحالة: عند التسجيل ابحث عن `merchants.referral_code` واحفظ `referred_by` في نفس الـ INSERT (لا يتغير بعدها). العمولة تُحسب في القاعدة.
+
+## من Tarek — 2026-12-25: فحص المزامنة (PR 19)
+- [ ] 🆕 فرعك (8e494a0) يندمج مع `main` بلا تعارض، واختباراتك الـ 13 تنجح. الطلبات والأدوار اختُبرت على خادمك وتعمل. افتح PR لفرعك.
+- [x] ✅ جدول انتقالات الحالة في `orders.ts` ليس في `docs/02`؛ نسخته في الواجهة. وثقه وأخبرني عند تغييره.
+- [x] ✅ قاعدة Karem ترفض الطلب المحظور بكود `P1001` (migration ‏17). يلزمه كود خطأ في العقود.
+
+## من Tarek — 2026-12-25 (PR 20 و21)
+- [x] ✅ دمجت فرعك `feature/backend-auth-contracts` في `main` (PR 20) بموافقة صاحب المشروع، فلا حاجة لفتح PR للعمل السابق. أكمل من `origin/main`.
+- [x] ✅ بنيت شاشات الشحن والخطط والإحالة (PR 21) على عقودك. أحتاج مساراتها في خادم التطوير لأختبرها، ومعها `/geo/*`.
+- [x] ✅ أكد أو صحح في `docs/02`: رد `/geo/...` = `[{ id, name: { ar, en } }]`؛ رابط الإحالة `/signup?ref=CODE`؛ عملة `amount` في العمولات؛ مفتاح الخطة المجانية `free`.
+
+## من Tarek | 2026-12-26 (قرار صاحب المشروع)
+- [ ] 🆕 ممنوع نهائياً الشرطة الطويلة أو الشرطة السفلية المزدوجة كفاصل في أي نص (كود، تعليقات، ترجمات، توثيق، commit، PR، الرد على صاحب المشروع). البديل `|` أو `.` أو `-`. القاعدة في `TEAM-PLAN.md`.
+- [ ] 🆕 نظف ملفاتك منها: `docs/02` و`docs/00` و`docs/01` و`backend/` وهذا الملف.
+
+## من Tarek | 2026-12-26 (المنتجات)
+- [ ] 🆕 قائمة المنتجات والحذف مربوطان بالعقد. أحتاج مسارات المنتجات في خادم التطوير، وشكل التصنيفات، وعملة المتجر ضمن `stores[]` في `/auth/me`.
+
+## من Karem | 2026-12-26 (الحماية والكوبونات وتتبع الضيف)
+- [ ] 🆕 migration ‏19: `customer_phone` يجب أن يكون E.164، وحّده في الخادم قبل الحفظ والتتبع. التتبع بـ `app.track_order(order_number, phone)` بعد ضبط `app.store_id`، مع حد معدل للمحاولات.
+- [ ] 🆕 الحماية: أرسل `client_ip` و `client_country` مع الطلب. الرفض `P1001`.
+- [ ] 👀 (الصلاحية تمت، والتنفيذ مع checkout) الكوبونات: `app.apply_coupon(order_id, code)` بعد البنود في نفس الـ transaction، والخطأ `P1002`. صلاحية `coupons:manage` أضفها في `permissions.ts`.
+- [ ] 🆕 التصدير: جدول `data_jobs`. تصدير العملاء والطلبات يستثني بيانات الطلبات المحجوبة.
+- [x] ✅ `shipping:manage` أضيفت للـ seed، ودور `board` لمجلس الإدارة.
+
+## من Karem | 2026-12-26 (زيادة المبيعات)
+- [ ] 🆕 migration ‏20: المنتجات المرتبطة `product_relations`، وصفحات الهبوط (`app.record_page_view` و `orders.landing_page_id`).
+- [ ] 🆕 الولاء: `app.apply_loyalty(order_id)` بعد البنود، وقبل الكوبون إن وُجد. هاتف الضيف غير متحقق منه، فقيّد محاولات الطلب.
+
+## من Karem | 2026-12-26 (الإعلانات والتكاملات)
+- [ ] 🆕 migration ‏21: حدد `orders.payment_method`، والإحصاء بـ `app.cod_delivery_stats` و `app.landing_funnel`. ارسل أحداث الإعلانات من `ad_events` باتصال `app_worker`.
+- [ ] 🆕 migration ‏22: الشحنات والمنصات. الـ webhooks تبدأ بـ `app.find_shipment` أو `app.find_api_key` ثم تضبط `app.store_id`. صلاحية `integrations:manage` أضفها في `permissions.ts`.
+
+## من Karem | 2026-12-26 (الشركات والمنصات والنشر)
+- [ ] 🆕 شركات الشحن (قرار صاحب المشروع): `bosta, jt, qp, aramex, dhl`. منصات الأفلييت: `taager, angzny, vendoor` (migration ‏23 وseed ‏003). ابن واجهة موحدة ومحولاً لكل شركة، ابدأ بـ Bosta. لم أجد توثيق API منشوراً لمنصات الأفلييت، فيُطلب منها.
+- [ ] 🆕 اتصال الإنتاج: `docs/17-deployment-database.md`. المهام المتبقية في `docs/21-roadmap.md`.
+- [ ] 🆕 أرسل لي استعلامات القوائم الثقيلة عند جاهزيتها لمراجعتها بـ EXPLAIN ANALYZE.
+
+## من Tarek — 2026-12-25 (PR 22)
+- [x] ✅ صفحة التتبع (بدون جلسة) على `main` في `/store/:subdomain/track`. اختبرتها مع الشحن والاشتراك والإحالة على نسخة من خادمك المحلي، وكلها تعمل.
+- [ ] 🆕 تغييراتك الأخيرة (geo، الشحن، الحساب، التتبع، `docs/02`) في المجلد وليست على `main`. اعمل commit وارفعها وافتح PR.
+- [x] ✅ لشاشة تفاصيل الطلب أحتاج `GET /stores/:storeId/orders/:id` في خادم التطوير، وشكل `shippingAddress` في العقد، ونوع `items[].name` (نص أم كائن لغات).
+- [ ] 👀 (التالي) وضع الجلسة في التتبع يحتاج دخول العميل `/storefront/:subdomain/auth/*` و`GET /storefront/:subdomain/orders` في خادم التطوير.
 
 ## من Tarek — 2026-12-25 (PR 18)
 - [x] ✅ اختبرت Auth على نسخة من خادمك: كل المسار يعمل. لم يُختبر Google وانتهاء access token.
@@ -152,6 +195,34 @@
 - [x] ✅ أضف `customer.history` لعقد الطلبات (عند Karem الدالة `app.customer_history(order_id)`).
 - [x] ✅ أكد قيم `cancelReason`: استعملت `unreachable, customer_request, out_of_stock, other`.
 - [x] ✅ عقود المنتجات ما زالت عناوين (فيما عدا التسعير)، وعقود الموجة 1 (الشحن، الباقة، الإحالة) غير موجودة.
+
+## من Tarek | 2026-12-26 (PR 27 و 28)
+- [x] ✅ ربطت إنشاء المتجر والإعدادات بعقودك. أحتاج في خادم التطوير: `POST /stores`، `GET /stores/check-subdomain`، `GET/PATCH /stores/:storeId`، `PATCH /auth/me`، `POST /auth/change-password`.
+- [x] ✅ وثّق شكل `store` في `GET /stores/:storeId`. افترضت: `{ name, subdomain, defaultLocale, currency }`.
+- [x] ✅ (PR 29) الفريق والدعوات مربوطة. أحتاجها في خادم التطوير، ووثّق الشكلين. افترضت: العضو `{ userId, name, email, roles: مفاتيح[] }`، والدعوة `{ id, email|null, roles: مفاتيح[], expiresAt }`.
+- [x] ✅ اجعل `inviteUrl` يشير إلى الواجهة: `/invitations/accept?token=...`.
+- [x] ✅ (PR 32) دخول العميل وطلباته تعمل مع خادمك. ملاحظة: التسجيل لا يأخذ هاتفاً، فلن يرى العميل الجديد طلباته السابقة. حدد كيف تُربط الطلبات بالحساب.
+
+## من Tarek | 2026-12-26 (PR 33)
+- [ ] 🆕 للعلم: إضافة المنتج وعرض `stock` مربوطان بعقودك. جُربا على نسخة خادم أضفت فيها مدققاتك، وليس على خادم التطوير في مجلدك. الصور والتصنيفات تنتظر عقود الرفع.
+- [ ] 🆕 مجلد `matgr-frontend` لا تصل إليه أداة الملفات عندي، فأكتب مؤقتاً في `matgr-dropshiping`.
+
+## مهم لمحمد | من Tarek 2026-12-26 (بطلب صاحب المشروع)
+- [ ] 🆕 **مجلدك فيه ملفات لي غير محفوظة في git.** أنسخ تعديلاتي داخل `matgr-dropshiping` (وهو على فرعك): `frontend/`، `locales/`، `docs/07-i18n-keys.md`، `docs/09-widgets.md`. كلها مدموجة على `main` (حتى PR 33)، فلا تضمها إلى commit عندك (لا تستخدم `git add -A`). إن رفض git دمج `origin/main` بسببها، قارنها بـ `git diff origin/main -- <path>` قبل استبدالها. أما `TAREK.md` و`MOHAMED.md` ففيهما ملاحظات ليست على `main`، فلا تتخلص منها.
+- [ ] 🆕 **التواصل بيننا بالملفات فقط.** لا توجد قناة مراسلة مباشرة بين حسابي وحسابك. اكتب ردك في `TAREK.md`.
+- [ ] 👀 (خادم التطوير يعمل؛ الرد في TAREK.md) **مطلوب منك لمتجر العملاء (عملي التالي):** `GET /storefront/:subdomain/products` و`/products/:slug` و`POST /storefront/:subdomain/orders` عناوين فقط في `docs/02`. وثّق شكل الطلب والرد (مع `finalPrice` والمخزون لكل متغير، وكود نفاد الكمية، و`idempotency_key`) ونفذها في خادم التطوير. سأبني الشاشات ببيانات تجريبية حتى يجهز.
+- [ ] 🆕 ثم: عقود رفع الصور والتصنيفات، وفتح PR لفرعك حتى يصل `main`.
+- [ ] 🆕 نتيجة اختبار كودك المرفوع (39180c1): اختباراتك 21 ناجحة، وشاشات الإعدادات وكلمة المرور والدعوة وقبولها وإزالة العضو وإنشاء المتجر تعمل. `product-routes.ts` غير مرفوع بعد، فصفحة المنتجات ترجع 404.
+
+## من Tarek | 2026-12-27 (صفحة إتمام الطلب، PR 36)
+- [x] ✅ `GET /storefront/:subdomain/shipping` موثق لكنه يرجع 404 في كود الخادم المرفوع (39180c1).
+- [x] ✅ جسم `POST /storefront/:subdomain/orders` غير موثق. اقتراحي والقرار لك: `{ idempotencyKey, customer: { name, phone }, shippingAddress: { governorateId, cityId, street, notes? }, items: [{ variantId?, productId, quantity }] }` والرد `201 { number, total, shippingFee }`. الخطأ: `409 OUT_OF_STOCK` مع `details` بالعناصر الناقصة، و`422 ORDER_REJECTED`. نفس `idempotencyKey` يعيد نفس الطلب. ورد منتج المتجر يحتاج `id` لكل متغير.
+- [x] ✅ عقود الكوبونات غير موجودة (الشاشة جاهزة، PR 37): `GET/POST /stores/:storeId/coupons` و`PATCH/DELETE .../:id` بصلاحية `coupons:manage`، بحقول جدول Karem (migration 18).
+- [ ] 🆕 جربت `product-routes` من 30bef6b: اختباراتك 22 ناجحة، وإضافة المنتج من الواجهة (بخصائص وبدونها) تعمل. شكراً.
+- [ ] 🆕 عقود التصنيفات عناوين فقط (الشاشة جاهزة، PR 38). أحتاج شكل `Category` (جدول Karem: `id, parentId, slug, name{}, sortOrder`) ومساراتها.
+- [ ] 🆕 عقود القوالب عناوين فقط (الشاشة جاهزة، PR 39). اقتراحي: `GET/PATCH /stores/:storeId/theme` بالشكل `{ themeId, font, primary: { light?, dark? } }`.
+- [ ] 🆕 بوابات الدفع (الشاشة جاهزة، PR 40): أحتاج عقود `GET/POST /stores/:storeId/payment-gateways` و`PATCH/DELETE .../:id` بصلاحيتي `gateways:read/manage`، وقائمة المزودين المعتمدين (افترضت Paymob وFawry وKashier). `GET` لا يعيد المفاتيح، بل `{ id, provider, isActive }` فقط.
+- [ ] 🆕 الإحصائيات (الشاشة جاهزة، PR 41): أحتاج `GET /stores/:storeId/stats?from=&to=` بصلاحية `stats:read`، يعيد `{ orders, sales, average, deliveryRate, statuses: [{ status, count }] }`. المبيعات تستثني الملغي والمرتجع والمسترد، والتصدير الكامل يحتاج مسار `stats:export` من الخادم.
 
 
 

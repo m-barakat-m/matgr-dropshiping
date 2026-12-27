@@ -3,86 +3,129 @@
 > **المسؤول:** Karem Osman
 > **القاعدة:** أي تغيير في Schema يُوثّق هنا أولاً + Migration جديدة.
 
-PostgreSQL 15+ (يُختبر على 16). الـ migrations في `db/migrations` بأداة dbmate (up/down).
+PostgreSQL 15+ (يُختبر على 16). ‏Drizzle للاستعلامات، والـ migrations ‏SQL في `db/migrations` بأداة dbmate (up/down).
 
 ## استراتيجية العزل
 - Shared Schema + `store_id` + RLS: ‏migrations واحدة وتطوير أسرع، مع عزل تفرضه قاعدة البيانات.
-- كل جدول تابع لمتجر فيه `store_id` مفهرس. الهوية وRBAC عامة، والمحفظة تُعزل بـ `merchant_id`.
+- كل جدول تابع لمتجر فيه `store_id` مفهرس. الهوية عامة، والمحفظة تُعزل بـ `merchant_id`.
 - السياق يُضبط لكل transaction: `app.user_id`, `app.merchant_id`, `app.store_id`. غيابه يعني لا صفوف.
 - التطبيق يتصل بعضو في `app_user` لا يملك الجداول. لا نستخدم `FORCE ROW LEVEL SECURITY` لأنه يعطل دوال SECURITY DEFINER إن لم يكن المالك superuser.
-- `app_admin` له سياسات وصول كامل.
+- `app_admin` للوحة الأدمن، و`app_worker` لعامل الأحداث.
 - قاعدة البيانات تثق بالسياق الذي يضبطه الـ backend، والصلاحيات تُفحص في التطبيق.
 
 ## قرارات عامة
 - المعرّفات `uuid`، والتواريخ `timestamptz`، والمبالغ `numeric(14,3)`.
-- الحالات `text` مع `CHECK` (تُضاف قيمة جديدة بـ migration صغيرة).
-- المحتوى المترجم `jsonb` بمفتاح اللغة، مثل `{"ar":"...","en":"..."}`. لا أعمدة `name_ar` / `name_en`. لغة المتجر الافتراضية إلزامية.
-- العلاقات بين جداول المتجر بمفاتيح مركبة `(store_id, id)` حتى لا يشير صف إلى متجر آخر.
-- الجلسات في `refresh_tokens` فقط (لا جدول `sessions`).
-- الصلاحيات من `roles` / `role_permissions` فقط، و`store_staff.role_id` يشير إليها.
-- حساب العميل عام في `users`، و`store_customers` يربطه بالمتجر.
+- الحالات `text` مع `CHECK`.
+- المحتوى المترجم `jsonb` بمفتاح اللغة. لا أعمدة `name_ar` / `name_en`. لغة المتجر الافتراضية إلزامية.
+- العلاقات بين جداول المتجر بمفاتيح مركبة `(store_id, id)`.
+- الجلسات في `refresh_tokens` فقط.
+- الصلاحيات من `roles` / `role_permissions` فقط.
 
-## المرحلة 1: Auth & Tenancy (لها migrations)
+## المرحلة 1: Auth & Tenancy
 | الجدول | الأعمدة الرئيسية | RLS |
 |---|---|---|
-| users | email فريد، full_name، password_hash (يقبل NULL مع OAuth)، is_active | لا |
-| user_identities | user_id، provider، provider_user_id (فريدان معاً) | لا |
+| users | email فريد، full_name، password_hash، locale، is_active | لا |
+| user_identities | user_id، provider، provider_user_id | لا |
 | merchants | user_id فريد، business_name | لا |
-| roles, permissions, role_permissions | key، scope = platform/store | لا |
-| platform_admins | user_id فريد، role_id | لا |
-| refresh_tokens, password_reset_tokens | user_id، token_hash، expires_at | لا |
-| stores | merchant_id، name، subdomain فريد، status، logo_url، default_locale، currency، settings | نعم |
-| store_staff | store_id، user_id، role_id، accepted_at | نعم |
-| invitations | store_id، email، role_id، token_hash، status، expires_at | نعم |
+| refresh_tokens | user_id، family_id، token_hash، expires_at، used_at، revoked_at | لا |
+| password_reset_tokens, email_verification_tokens | user_id، token_hash، expires_at، used_at | لا |
+| permissions, platform_admins | RBAC المنصة | لا |
+| roles | store_id (‏NULL لأدوار النظام)، key، name (للمخصصة)، scope | نعم |
+| role_permissions | role_id، permission_id | نعم |
+| stores | merchant_id، name، subdomain، status، logo_url، default_locale، currency، settings | نعم |
+| store_staff | store_id، user_id، accepted_at | نعم |
+| store_staff_roles | store_id، staff_id، role_id | نعم |
+| invitations, invitation_roles | email (‏NULL للرابط)، token_hash، status، expires_at، الأدوار | نعم |
 | audit_logs | store_id، actor، action، target، metadata، ip (إلحاقي) | نعم |
+| outbox_events | انظر `14-event-bus.md` | نعم |
+
+قيود الأمان:
+- لا يُسند لعضو دور يخص متجراً آخر.
+- الدور المخصص لا يأخذ `store:delete` ولا صلاحيات `admin:*`.
+- التطبيق لا يستطيع تعديل `stores.status` ولا `merchant_id`.
+- المستخدم يقرأ الأدوار المخصصة المسندة إليه في أي متجر (لأجل `/auth/me`).
 
 دوال ما قبل تحديد المستأجر: `app.resolve_store(subdomain)` و`app.find_invitation(token_hash)`.
 
+## المرحلة 2: المتاجر والمنتجات
+مكتوبة، ولا يُبنى عليها قبل نجاح اختبارات المرحلة 1. كل جداولها بـ `store_id` وRLS.
+
+| الجدول | الأعمدة الرئيسية |
+|---|---|
+| categories | parent_id، slug، name jsonb، sort_order |
+| products | slug، name jsonb، description jsonb، base_price، images jsonb، is_active |
+| product_categories | product_id، category_id |
+| product_variants | product_id، sku، price (يقبل NULL)، stock (≥ 0)، is_default |
+| product_options | product_id، name jsonb |
+| product_option_values | option_id، value jsonb، price_override (يقبل NULL) |
+| variant_option_values | product_id، variant_id، option_id، option_value_id (قيمة واحدة لكل خاصية) |
+
+- **السعر:** `app.variant_price(variant_id)`: سعر التوليفة، ثم أعلى `price_override` بين قيمها (**ينتظر تأكيد صاحب المشروع**)، ثم `base_price`.
+- المخزون على الـ variants فقط. المنتج بلا خيارات له variant واحد `is_default`، ينشئه التطبيق.
+
 ## المراحل التالية (تصميم، بلا migrations بعد)
 
-### المرحلة 2: المتاجر والمنتجات
-- **categories**: store_id، parent_id، slug (فريد في المتجر)، name jsonb، sort_order.
-- **products**: store_id، slug (فريد في المتجر)، name jsonb، description jsonb، images jsonb، is_active.
-- **product_variants**: store_id، product_id، name jsonb، sku، price، stock (≥ 0)، attributes jsonb، is_default. السعر والمخزون هنا فقط، ولكل منتج variant افتراضي واحد.
-- **product_categories**: ‏(store_id، product_id، category_id).
-
 ### المرحلة 3: الثيمات والترجمة
-- **locales**: code، name، direction، is_active.
-- **store_locales**: store_id، locale_code.
-- **translations**: store_id (‏NULL للمنصة)، locale_code، key، value. ‏`UNIQUE NULLS NOT DISTINCT (store_id, locale_code, key)`.
-- **themes**: slug فريد، version، is_active، config_schema jsonb.
+منفذ (migration ‏11) مع notifications و store_payment_gateways.
+- **locales**: code، name، direction، is_active. و**store_locales**: store_id، locale_code.
+- **translations**: store_id (‏NULL للمنصة)، locale_code، key، value. ‏`UNIQUE NULLS NOT DISTINCT`.
+- **themes**: slug، version، is_active، config_schema jsonb.
 - **store_theme_config**: store_id فريد، theme_id، config_values jsonb.
 
 ### المرحلة 4: العملاء والطلبات والمواقع
-- **countries, governorates, cities**: انظر `13-geo-data.md`.
-- **store_customers**: store_id، user_id (فريدان معاً)، phone.
+- **منفذ (migrations ‏7 و8):**
+  - **customers**: store_id، email، full_name، phone، password_hash، locale، is_active. حساب مستقل لكل متجر، تفرد (store_id, email)، RLS. ‏`audit_logs.actor_type` يقبل `customer`.
+  - **customer_refresh_tokens** و**customer_password_reset_tokens**: بـ store_id وRLS.
+  - **countries, governorates, cities**: عامة بلا RLS، انظر `13-geo-data.md`.
 - **customer_addresses**: store_id، customer_id، country_id، governorate_id، city_id، address_line.
-- **orders**: store_id، customer_id، order_number (فريد في المتجر)، status، is_locked، locked_at، total_amount، currency، shipping_address jsonb (نسخة وقت الطلب).
-- **order_items**: store_id، order_id، product_id، variant_id، product_name jsonb، quantity (> 0)، unit_price. لا يوجد `orders.items`.
-- **monthly_order_counters**: store_id، year، month، count (فريد: store_id, year, month). يُحدَّث بـ trigger عبر `INSERT ... ON CONFLICT DO UPDATE`.
-- **notifications**: store_id، user_id، type، payload jsonb (تترجمه الواجهة)، read_at.
+- **orders**: store_id، customer_id، order_number، status، is_locked، locked_at، total_amount، currency، shipping_address jsonb، confirmed_at، shipped_at، delivered_at، returned_at، cancelled_at، cancel_reason، cancelled_by.
+  - **منفذ (migration ‏9)** مع customer_addresses و order_items و store_order_sequences و monthly_order_counters، وبه customer_name و customer_phone (نسخة وقت الطلب).
+  - status: pending, confirmed, processing, shipped, delivered, returned, cancelled, refunded (جمع العقود وطلب مؤشر العميل). وcancelled_by: customer أو merchant.
+  - التواريخ يملؤها trigger عند تغيير الحالة، وانتقالات الحالة يفحصها الـ backend.
+  - التطبيق يعدّل status و cancel_reason و cancelled_by و shipping_address فقط، ولا يفك الحجب.
+  - المؤشر من `app.customer_history(order_id)`، ويطابق العميل بالحساب أو بالهاتف.
+  - متجر له طلبات لا يُحذف.
+  - cancel_reason رمز ثابت، منه `unreachable` (تعذر التأكيد).
+  - فهرس (store_id, customer_id, status).
+- **مؤشر العميل** (يُحسب عند القراءة من طلباته السابقة في نفس المتجر، تحت RLS): confirmed = له confirmed_at؛ unconfirmed = ألغاه العميل قبل الشحن أو تعذر تأكيده؛ received = delivered؛ refused = returned. إلغاء التاجر لأسباب أخرى لا يُحتسب.
+- الطلب المحجوب: الـ backend لا يعيد بيانات العميل ولا سجله.
+- **order_items**: store_id، order_id، product_id، variant_id، product_name jsonb، quantity، unit_price.
+- **monthly_order_counters**: لكل **تاجر** (merchant_id, year, month) بتوقيت Africa/Cairo، ويُحدَّث بـ trigger.
+- **notifications**: store_id، user_id، type، payload jsonb، read_at.
+
+**اختبار الاستيراد:** `scripts/seed/002_geo.sql` يُشغَّل بـ psql من جذر المشروع.
 
 ### المرحلة 5: المحفظة والتسعير
 - **pricing_rules**: free_orders_per_month (الافتراضي 100)، extra_order_price، currency، is_active.
-- **wallets**: merchant_id فريد، balance (≥ 0)، currency.
-- **wallet_transactions**: wallet_id، type (credit/debit)، amount (> 0)، reference_type، reference_id، status. إلحاقي، وفريد على (reference_type, reference_id, type).
+- منفذ (migration ‏10)، والتفاصيل في `11-wallet-shipping.md`. **topup_methods**: key، is_active.
+- **wallets**: merchant_id (PK)، balance (قد يكون سالباً)، credit_limit (≥ 0)، currency. حد الدين يُفحص عند الخصم.
+- **wallet_transactions**: merchant_id، type، amount (> 0)، balance_after، reference_type، reference_id. إلحاقي، وفريد على (reference_type, reference_id, type).
 - **wallet_topup_requests**: merchant_id، method، amount، sender_name، sender_phone، receipt_image_url، status، reviewed_by، reviewed_at، rejection_reason.
-- **الحجب**: الطلب الزائد عن الحد دون رصيد كافٍ يُقبل بـ `is_locked = true`.
+- **الحجب**: إذا تجاوز الخصم الرصيد مع حد الدين، يُقبل الطلب بـ `is_locked = true`.
 
 ### المرحلة 6: بوابات الدفع
-- **store_payment_gateways**: store_id، provider، api_key_encrypted، api_secret_encrypted، config jsonb، is_active. التشفير في التطبيق (يؤكده Mohamed).
+- **store_payment_gateways**: store_id، provider، api_key_encrypted، api_secret_encrypted، config jsonb، is_active. التشفير في التطبيق.
+
+## إضافات migrations ‏12–14
+- **credit_tiers**: min_topup، credit_limit. وفي wallets: limit_override، tier_month. انظر `11-wallet-shipping.md`.
+- **store_daily_stats** (materialized view): تُقرأ بـ `app.store_stats` فقط، وتُحدث بـ `app.refresh_stats` من العامل.
+- **المخزون:** يُحجز ذرياً عند إدراج بند الطلب، ويعود عند cancelled أو returned. طلب أُرجع مخزونه لا يُعاد فتحه.
+- **orders.idempotency_key** فريد داخل المتجر.
+
+## إضافات migrations ‏15–16
+- **الشحن:** store_country_shipping، shipping_zones، shipping_zone_governorates (المحافظة في مجموعة واحدة)، وorders.shipping_fee. السعر من `app.shipping_price`: المجموعة ثم الدولة.
+- **الباقة:** plans، subscriptions، وpricing_rules.usd_egp_rate. المشترك لا يُخصم منه رسم الطلب.
+- **الإحالة:** merchants.referral_code و referred_by (ثابتان)، وreferral_commissions.
 
 ## Indexes
-الحالية: القيود الفريدة، و`stores(merchant_id)`، و`user_id` في store_staff وuser_identities وrefresh_tokens وpassword_reset_tokens، و`audit_logs(store_id, created_at)`. كل FK في المراحل التالية يُفهرس، مع `(store_id, created_at DESC)` للطلبات.
+القيود الفريدة، ومفاتيح البحث في المرحلة 1 (user_id، family_id، role_id، `audit_logs(store_id, created_at)`، فهرس جزئي للأحداث)، وفي المرحلة 2 `products(store_id, created_at)` ومفاتيح الربط.
 
-## التشغيل
-```sh
-dbmate up
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/seed/001_rbac.sql
-psql "$DATABASE_URL" -f db/tests/rls_test.sql
+## الاختبار محلياً (يحتاج PostgreSQL 15+، بلا Docker)
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\test-db.ps1
 ```
 
 ## البيئات والنسخ الاحتياطي
-- لكل بيئة دور دخول عضو في `app_user` وآخر في `app_admin`، وكلمات المرور خارج Git.
+- لكل بيئة أدوار دخول أعضاء في `app_user` و`app_admin` و`app_worker`، وكلمات المرور خارج Git.
 - دور الـ migrations منفصل ويحتاج صلاحية إنشاء الأدوار.
 - المقترح: `pg_dump -Fc` يومياً مع حفظ 14 يوماً خارج الخادم، وPITR في الإنتاج، واختبار استعادة شهرياً.

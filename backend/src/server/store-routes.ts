@@ -5,9 +5,12 @@ import { isValidCustomRole } from '../rbac/rbac.ts';
 import {
   CANCEL_ACTORS, CANCEL_REASONS, STATUSES, canTransition, customerHistory, type OrderRecord, type Status,
 } from '../orders/orders.ts';
+import { normalizePhone, trackingSteps } from '../orders/tracking.ts';
 import { HttpError, invalid, readBody, send, text, type Body } from './http.ts';
 
 /** بيانات تطوير في الذاكرة */
+export type NewOrder = Pick<OrderRecord, 'customerName' | 'customerPhone' | 'customerId' | 'total' | 'currency'
+  | 'items' | 'shippingAddress' | 'restoreStock' | 'releaseCoupon'>;
 interface Role { id: string; key: string; name: string; isSystem: boolean; permissions: readonly Permission[] }
 interface StoreData { roles: Role[]; orders: OrderRecord[] }
 
@@ -21,10 +24,14 @@ function sampleOrders(): OrderRecord[] {
     { status: 'pending' },
     { status: 'pending', isLocked: true, customerName: 'Omar Said', customerPhone: '+201000000002' },
   ];
-  return rows.map((row, index) => ({
-    ...base, ...row, status: row.status!, id: randomUUID(), number: index + 1, total: `${150 + index * 25}.00`,
-    createdAt: new Date(Date.now() - (rows.length - index) * 86_400_000).toISOString(),
-  }));
+  return rows.map((row, index) => {
+    const createdAt = new Date(Date.now() - (rows.length - index) * 86_400_000).toISOString();
+    const times: OrderRecord['times'] = { pending: createdAt, [row.status!]: createdAt };
+    if (row.confirmed) times.confirmed = createdAt;
+    if (row.shipped) times.shipped = createdAt;
+    return { ...base, ...row, status: row.status!, id: randomUUID(), number: index + 1,
+      total: `${150 + index * 25}.00`, createdAt, updatedAt: createdAt, times };
+  });
 }
 
 const cairoDay = (iso: string): string =>
@@ -34,7 +41,11 @@ function view(data: StoreData, order: OrderRecord) {
   const { id, number, status, isLocked, total, currency, createdAt } = order;
   const customer = isLocked ? null
     : { name: order.customerName, phone: order.customerPhone, history: customerHistory(data.orders, order) };
-  return { id, number, status, isLocked, total, currency, itemsCount: 1, createdAt, customer };
+  return { id, number, status, isLocked, total, currency, itemsCount: order.items?.length ?? 1, createdAt, customer };
+}
+
+function trackingView({ number, status, total, currency, createdAt, updatedAt, times }: OrderRecord) {
+  return { number, status, total, currency, createdAt, updatedAt, steps: trackingSteps(status, times) };
 }
 
 function permissionList(body: Body): Permission[] {
@@ -44,16 +55,18 @@ function permissionList(body: Body): Permission[] {
   return [...new Set(list)];
 }
 
-export function createStoreRoutes() {
+export function createStoreRoutes(isRoleInUse: (storeId: string, roleId: string) => boolean) {
   const stores = new Map<string, StoreData>();
 
-  function open(storeId: string): void {
+  function open(storeId: string, withSamples: boolean): void {
     const roles = Object.entries(SYSTEM_ROLES).map(([key, permissions]) =>
       ({ id: key, key, name: `roles.${key}`, isSystem: true, permissions }));
-    stores.set(storeId, { roles, orders: sampleOrders() });
+    stores.set(storeId, { roles, orders: withSamples ? sampleOrders() : [] });
   }
 
-  /** المستدعي تحقق من ملكية المتجر. ترجع false إن لم يطابق المسار */
+  const rolesOf = (storeId: string) => stores.get(storeId)?.roles ?? [];
+
+  /** المستدعي تحقق من العضوية. ترجع false إن لم يطابق المسار */
   async function handle(
     request: IncomingMessage, response: ServerResponse, url: URL, storeId: string, permissions: readonly Permission[],
   ): Promise<boolean> {
@@ -85,6 +98,7 @@ export function createStoreRoutes() {
         if (!role) throw new HttpError(404, 'NOT_FOUND');
         if (role.isSystem) throw new HttpError(403, 'FORBIDDEN');
         if (method === 'DELETE') {
+          if (isRoleInUse(storeId, role.id)) throw new HttpError(409, 'ROLE_IN_USE');
           data.roles.splice(data.roles.indexOf(role), 1);
           send(response, 204);
           return true;
@@ -117,6 +131,20 @@ export function createStoreRoutes() {
       return true;
     }
 
+    if (resource === 'orders' && method === 'GET' && id && !sub) {
+      require('orders:read');
+      const order = data.orders.find((o) => o.id === id);
+      if (!order) throw new HttpError(404, 'NOT_FOUND');
+      send(response, 200, {
+        ...view(data, order),
+        items: order.items ?? [{ productId: 'sample-product', variantId: null,
+          name: { ar: 'منتج تجريبي', en: 'Sample product' }, quantity: 1, unitPrice: order.total }],
+        shippingAddress: order.isLocked ? null
+          : order.shippingAddress ?? { country: 'مصر', governorate: 'دمياط', city: 'دمياط', street: '1 شارع تجريبي' },
+      });
+      return true;
+    }
+
     if (resource === 'orders' && method === 'PATCH' && id && sub === 'status') {
       require('orders:update_status');
       const order = data.orders.find((o) => o.id === id);
@@ -135,6 +163,16 @@ export function createStoreRoutes() {
         Object.assign(order, { cancelledBy: by, cancelReason: reason });
       }
       order.status = status;
+      if (status === 'cancelled' || status === 'returned') {
+        order.restoreStock?.();
+        order.restoreStock = undefined;
+      }
+      if (status === 'cancelled') {
+        order.releaseCoupon?.();
+        order.releaseCoupon = undefined;
+      }
+      order.updatedAt = new Date().toISOString();
+      order.times[status] = order.updatedAt;
       if (status === 'confirmed' || status === 'shipped' || status === 'delivered' || status === 'returned') {
         order[status] = true;
       }
@@ -144,5 +182,28 @@ export function createStoreRoutes() {
     return false;
   }
 
-  return { open, handle };
+  /** تتبع عام: رقم الطلب والهاتف معاً، ولا يعيد بيانات العميل */
+  function track(storeId: string, body: Body) {
+    const number = Number(body.number);
+    const phone = normalizePhone(text(body, 'phone', 8, 20));
+    const order = stores.get(storeId)?.orders.find((o) => o.number === number && o.customerPhone === phone);
+    if (!order) throw new HttpError(404, 'ORDER_NOT_FOUND');
+    return trackingView(order);
+  }
+
+  /** طلبات العميل المسجل، الأحدث أولاً */
+  const ordersOf = (storeId: string, customerId: string, phone: string | undefined) =>
+    (stores.get(storeId)?.orders ?? []).filter((o) => o.customerId === customerId || o.customerPhone === phone)
+      .sort((a, b) => b.number - a.number).map((o) => ({ id: o.id, ...trackingView(o) }));
+
+  function addOrder(storeId: string, order: NewOrder): number {
+    const { orders } = stores.get(storeId)!;
+    const number = orders.reduce((max, o) => Math.max(max, o.number), 0) + 1;
+    const createdAt = new Date().toISOString();
+    orders.push({ ...order, id: randomUUID(), number, status: 'pending', isLocked: false, confirmed: false,
+      shipped: false, delivered: false, returned: false, createdAt, updatedAt: createdAt, times: { pending: createdAt } });
+    return number;
+  }
+
+  return { open, rolesOf, handle, track, ordersOf, addOrder };
 }

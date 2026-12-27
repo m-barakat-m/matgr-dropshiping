@@ -1,4 +1,4 @@
--- الهوية والصلاحيات (جداول عامة بدون RLS)
+-- الهوية والصلاحيات
 
 -- migrate:up
 CREATE TABLE users (
@@ -30,11 +30,15 @@ CREATE TABLE merchants (
   updated_at    timestamptz NOT NULL DEFAULT now()
 );
 
+-- store_id = NULL لأدوار النظام (الـ FK وRLS تضاف في migration المتاجر)
 CREATE TABLE roles (
-  id    uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  key   text NOT NULL UNIQUE,
-  scope text NOT NULL CHECK (scope IN ('platform', 'store')),
-  UNIQUE (id, scope)
+  id       uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  store_id uuid,
+  key      text NOT NULL,
+  scope    text NOT NULL CHECK (scope IN ('platform', 'store')),
+  UNIQUE NULLS NOT DISTINCT (store_id, key),
+  UNIQUE (id, scope),
+  CHECK (store_id IS NULL OR scope = 'store')
 );
 
 CREATE TABLE permissions (
@@ -60,8 +64,10 @@ CREATE TABLE platform_admins (
 CREATE TABLE refresh_tokens (
   id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id     uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  family_id   uuid NOT NULL,  -- جلسة واحدة عبر التدوير
   token_hash  text NOT NULL UNIQUE,
   expires_at  timestamptz NOT NULL,
+  used_at     timestamptz,
   revoked_at  timestamptz,
   replaced_by uuid REFERENCES refresh_tokens(id) ON DELETE SET NULL,
   user_agent  text,
@@ -69,6 +75,7 @@ CREATE TABLE refresh_tokens (
   created_at  timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX refresh_tokens_user_idx ON refresh_tokens (user_id);
+CREATE INDEX refresh_tokens_family_idx ON refresh_tokens (family_id);
 
 CREATE TABLE password_reset_tokens (
   id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -80,16 +87,27 @@ CREATE TABLE password_reset_tokens (
 );
 CREATE INDEX password_reset_tokens_user_idx ON password_reset_tokens (user_id);
 
+CREATE TABLE email_verification_tokens (
+  id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id    uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  token_hash text NOT NULL UNIQUE,
+  expires_at timestamptz NOT NULL,
+  used_at    timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX email_verification_tokens_user_idx ON email_verification_tokens (user_id);
+
 CREATE TRIGGER users_updated_at BEFORE UPDATE ON users
   FOR EACH ROW EXECUTE FUNCTION app.set_updated_at();
 CREATE TRIGGER merchants_updated_at BEFORE UPDATE ON merchants
   FOR EACH ROW EXECUTE FUNCTION app.set_updated_at();
 
 GRANT SELECT, INSERT, UPDATE, DELETE
-  ON users, user_identities, merchants, refresh_tokens, password_reset_tokens TO app_user;
+  ON users, user_identities, merchants, refresh_tokens, password_reset_tokens, email_verification_tokens
+  TO app_user;
 GRANT SELECT ON roles, permissions, role_permissions, platform_admins TO app_user;
 GRANT INSERT, UPDATE, DELETE ON roles, permissions, role_permissions, platform_admins TO app_admin;
 
 -- migrate:down
-DROP TABLE password_reset_tokens, refresh_tokens, platform_admins, role_permissions,
-  permissions, roles, merchants, user_identities, users;
+DROP TABLE email_verification_tokens, password_reset_tokens, refresh_tokens, platform_admins,
+  role_permissions, permissions, roles, merchants, user_identities, users;

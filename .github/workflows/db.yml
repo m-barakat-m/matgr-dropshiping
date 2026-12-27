@@ -1,7 +1,7 @@
 name: database
 on:
   pull_request:
-    paths: ['db/**', 'scripts/seed/**', '.github/workflows/db.yml']
+    paths: ['db/**', 'scripts/seed/**', 'data/geo/**', '.github/workflows/db.yml']
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -19,11 +19,9 @@ jobs:
         run: |
           dbm() { docker run --rm --network host -v "$PWD/db:/db" -e DATABASE_URL ghcr.io/amacneil/dbmate:2 --no-dump-schema "$@"; }
           dbm up
-          dbm rollback && dbm rollback && dbm rollback
+          for f in db/migrations/*.sql; do dbm rollback; done
           dbm up
       - name: seed twice (idempotency)
-        run: |
-          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/seed/001_rbac.sql
-          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/seed/001_rbac.sql
-      - name: RLS tests
-        run: psql "$DATABASE_URL" -f db/tests/rls_test.sql
+        run: for f in scripts/seed/*.sql scripts/seed/*.sql; do psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$f"; done
+      - name: database tests
+        run: for f in db/tests/*.sql; do psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$f"; done

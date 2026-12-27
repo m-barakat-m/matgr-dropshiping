@@ -62,6 +62,13 @@
 
 الدعوة لمرة واحدة، مدتها 7 أيام، وبالرابط أو بالبريد. إن حُدد email فلا يقبلها غيره.
 
+**الأشكال:**
+- `store` في `GET/PATCH /stores/:storeId`: `{ name, subdomain, defaultLocale, currency }`، وفي رد الإنشاء مع `id`.
+- العضو: `{ userId, name, email, roles: string[] }` (مفاتيح الأدوار).
+- الدعوة: `{ id, email | null, roles: string[], expiresAt }`.
+- `inviteUrl`: `<الواجهة>/invitations/accept?token=...`.
+- `change-password` يلغي باقي الجلسات ويجدد cookie هذا المتصفح.
+
 ## Customer Auth
 حساب العميل **خاص بكل متجر**، والبريد فريد داخل المتجر فقط، ورمز متجر مرفوض في غيره. البادئة `/storefront/:subdomain/auth`، والمسارات `register, login, refresh, logout, forgot-password, reset-password` و`GET me`، بنفس أجسام Auth دون stores ودون اشتراط تأكيد البريد. خطأ: 404 STORE_NOT_FOUND، 409 EMAIL_TAKEN.
 
@@ -72,7 +79,7 @@
 - السعر: سعر التوليفة، ثم أعلى سعر خاص بين قيمها، ثم `basePrice`. أي خاصية بلا سعر تأخذ `basePrice`.
 - الطلب يرسل `variantId` و`quantity` فقط، والخادم يحسب السعر.
 
-`Product = { id, slug, name, description, basePrice, images[], isActive, categoryIds[], options[], variants[] }`. حقلا `name` و`description` كائن بمفتاح اللغة ويلزم لغة المتجر الافتراضية، والمبالغ نص عشري.
+`Product = { id, slug, name, description, basePrice, images[], isActive, categoryIds[], options[], variants[], stock }`. `stock` عدد للمنتج بلا متغيرات، و`null` مع المتغيرات. كل متغير يعود مع `id` و`finalPrice` المحسوب. تعديل `options` يتطلب إرسال `variants` معها. حقلا `name` و`description` كائن بمفتاح اللغة ويلزم لغة المتجر الافتراضية، والمبالغ نص عشري.
 
 | Method | Path | Permission | ملاحظة |
 |---|---|---|---|
@@ -83,6 +90,8 @@
 | DELETE | /stores/:storeId/products/:id | products:delete | 204 |
 
 ## Categories
+`Category = { id, parentId|null, slug, name: { ar, en }, sortOrder }`. اسم لغة المتجر الافتراضية إلزامي. الصلاحيات `categories:read|create|update|delete`. القائمة مرتبة بـ `sortOrder`. حذف الأب ينقل أبناءه إلى الجذر. الأخطاء: 400 VALIDATION_ERROR (منها التداخل الدائري)، 404 NOT_FOUND، 409 SLUG_TAKEN.
+
 ### GET /stores/:storeId/categories
 ### POST /stores/:storeId/categories
 ### PATCH /stores/:storeId/categories/:id
@@ -101,10 +110,21 @@
 المبالغ نص عشري مثل `"150.00"`. **الطلب المحجوب:** `isLocked: true` و`customer: null`، والبحث لا يطابق بيانات عميله.
 
 ### GET /stores/:storeId/orders/:id
-`orders:read` — `Order` مع `items: [{ productId, variantId, name, quantity, unitPrice }]` و`shippingAddress`، والأخير `null` للمحجوب. خطأ: 404 NOT_FOUND.
+`orders:read` — `Order` مع `items: [{ productId, variantId, name: { ar, en }, quantity, unitPrice }]` و`shippingAddress: { country, governorate, city, street, notes? }` (نصوص للعرض)، والأخير `null` للمحجوب. خطأ: 404 NOT_FOUND.
 
 ### PATCH /stores/:storeId/orders/:id/status
 `orders:update_status` — body: `{ status, cancelledBy?, cancelReason? }`، والأخيران إلزاميان عند `cancelled` (`cancelledBy`: `customer, merchant`؛ `cancelReason`: `unreachable, customer_request, out_of_stock, other`). والإلغاء يتطلب `orders:cancel`. خطأ: 409 INVALID_STATUS_TRANSITION، 409 ORDER_LOCKED.
+
+### انتقالات الحالة
+| من | إلى |
+|---|---|
+| pending | confirmed, cancelled |
+| confirmed | processing, shipped, cancelled |
+| processing | shipped, cancelled |
+| shipped | delivered, returned |
+| delivered | refunded |
+| returned | refunded |
+| cancelled, refunded | لا شيء |
 
 ## Themes
 ### GET /themes
@@ -137,15 +157,22 @@
 | GET | /subscription | wallet:read | `{ planKey, endsAt }` أو `null` |
 | POST | /subscription | المالك | `{ planKey: "unlimited" }`، 409 INSUFFICIENT_BALANCE أو SUBSCRIPTION_UNAVAILABLE |
 
+مفتاحا الخطط: `free` و`unlimited`. رابط الإحالة: `/signup?ref=CODE`.
+
 40$ شهرياً من رصيد موجب بسعر صرف يحدده الأدمن، والتجديد يدوي.
 
 ## Referrals (الموجتان 1 و5)
 | Method | Path | Success |
 |---|---|---|
 | GET | /referral | `{ code, url }` (المالك) |
-| GET | /referral/commissions | `[{ amount, createdAt, paidAt }]` |
+| GET | /referral/commissions | `[{ amount, createdAt, paidAt }]` (`amount` بالجنيه EGP) |
 
 `referralCode` يُرسل عند التسجيل فقط، والرمز غير المعروف يُتجاهل. 20% للمستوى المباشر فقط.
+
+## Coupons — `coupons:manage`
+`GET/POST /stores/:storeId/coupons` و`PATCH/DELETE .../coupons/:id`.
+
+`Coupon = { id, code, type: percent|fixed, value, minSubtotal, maxUses|null, maxUsesPerPhone|null, startsAt|null, endsAt|null, isActive, usedCount }`. التواريخ `YYYY-MM-DD` بتوقيت القاهرة وشاملة. الرمز 3–30 من `A-Z 0-9 _ -`. خطأ: 409 COUPON_CODE_TAKEN.
 
 ## Payment Gateways
 ### GET /stores/:storeId/payment-gateways
@@ -169,9 +196,34 @@
 ### GET /storefront/:subdomain/products
 ### GET /storefront/:subdomain/products/:slug
 ### POST /storefront/:subdomain/orders
-### GET /storefront/:subdomain/orders/:id (auth customer)
+الشراء بدون حساب مسموح؛ وبرمز عميل يُربط الطلب بحسابه. حد: 10 في الدقيقة لكل IP.
+
+body: `{ idempotencyKey, customer: { name, phone }, shippingAddress: { governorateId, cityId, street, notes? }, items: [{ productId, variantId?, quantity }], couponCode? }`
+
+201: `{ number, total, shippingFee, discount, currency }`. نفس `idempotencyKey` بنفس الجسم يعيد نفس الرد. `variantId` إلزامي للمنتج ذي المتغيرات.
+
+الأخطاء: 400 VALIDATION_ERROR، 409 OUT_OF_STOCK (`details: [{ field: "items.0", code }]`)، 409 COUPON_INVALID، 409 IDEMPOTENCY_CONFLICT، 422 SHIPPING_UNAVAILABLE، 422 ORDER_REJECTED (المحظور؛ غير منفذ في خادم التطوير).
+
+### GET /storefront/:subdomain/products و /products/:slug
+عامة، المنتجات النشطة فقط. القائمة بـ `page, limit` و`meta`. العنصر: `Product` مع `currency`، ولكل متغير `id, values, stock, finalPrice`. خطأ: 404 NOT_FOUND.
+
+### POST /storefront/:subdomain/orders/track (بدون جلسة)
+body: `{ number, phone }` (الهاتف المسجل في الطلب). حد: 10 محاولات في الدقيقة لكل IP. خطأ واحد `404 ORDER_NOT_FOUND` سواء كان الخطأ في الرقم أو الهاتف.
+
+`{ number, status, total, currency, createdAt, updatedAt, steps: [{ status, at, state }] }`
+- `steps`: `pending, confirmed, processing, shipped, delivered`، و`state`: `done | current | upcoming`، و`at` قد يكون `null`.
+- عند `cancelled, returned, refunded` لا توجد خطوة `current`؛ تعرض الواجهة الحالة منفصلة.
+- لا تُعاد بيانات العميل أو عنوانه.
+
+### GET /storefront/:subdomain/orders (بجلسة عميل)
+طلبات العميل المسجل دون إدخال رقم أو هاتف: مصفوفة بنفس شكل التتبع مع `id`، الأحدث أولاً. لا تُربط طلبات الضيف بحساب جديد بمجرد تطابق الهاتف.
+
+### GET /storefront/:subdomain/orders/:id (بجلسة عميل)
+نفس عنصر القائمة. `items` تُضاف مع checkout.
 
 ## Geo
+عامة بدون جلسة. الرد: `[{ id, name: { ar, en } }]`.
+
 ### GET /geo/countries
 ### GET /geo/countries/:id/governorates
 ### GET /geo/governorates/:id/cities

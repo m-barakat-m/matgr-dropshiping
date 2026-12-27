@@ -31,6 +31,10 @@ test('orders: history, locking and transitions', async () => {
   assert.equal((await call('PATCH', `${root}/orders/${pending.id}/status`, { status: 'cancelled' })).status, 400);
   assert.equal((await call('PATCH', `${root}/orders/${pending.id}/status`, { status: 'confirmed' })).status, 200);
   assert.equal((await call('GET', '/stores/other/orders')).status, 404);
+  const details = (await call('GET', `${root}/orders/${pending.id}`)).body.data;
+  assert.equal(details.items.length, 1);
+  assert.ok(details.shippingAddress.city);
+  assert.equal((await call('GET', `${root}/orders/${locked.id}`)).body.data.shippingAddress, null);
   close();
 });
 
@@ -41,5 +45,16 @@ test('roles: custom role lifecycle', async () => {
   assert.equal((await call('POST', `${root}/roles`, { name: 'X', permissions: ['store:delete'] })).status, 400);
   assert.equal((await call('PATCH', `${root}/roles/owner`, { name: 'X' })).status, 403);
   assert.equal((await call('DELETE', `${root}/roles/${created.body.data.id}`)).status, 204);
+  close();
+});
+
+test('guest tracking needs number and phone together', async () => {
+  const { call, close } = await start();
+  const path = '/storefront/demo/orders/track';
+  const found = await call('POST', path, { number: 4, phone: '01000000001' });
+  assert.equal(found.status, 200);
+  assert.equal(found.body.data.steps[0].state, 'current');
+  assert.equal(found.body.data.customer, undefined);
+  assert.equal((await call('POST', path, { number: 4, phone: '01000000002' })).body.error.code, 'ORDER_NOT_FOUND');
   close();
 });
