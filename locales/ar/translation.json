@@ -250,7 +250,14 @@
     },
     "imageHelp": "JPG أو PNG أو WebP، حتى 5 ميجابايت للصورة، و8 صور كحد أقصى",
     "noCategory": "بدون تصنيف",
-    "imagesFailed": "حُفظ المنتج، لكن تعذر رفع بعض الصور"
+    "imagesFailed": "حُفظ المنتج، لكن تعذر رفع بعض الصور",
+    "editTitle": "تعديل المنتج",
+    "edit": "تعديل",
+    "editItem": "تعديل {{name}}",
+    "imageNumber": "صورة المنتج رقم {{number}}",
+    "removeImage": "حذف الصورة رقم {{number}}",
+    "removeImageTitle": "حذف الصورة",
+    "removeImageMessage": "تُحذف الصورة نهائياً"
   },
   "roles": {
     "owner": "المالك",
@@ -300,7 +307,11 @@
     "COUPON_INVALID": "الكوبون غير صالح",
     "SHIPPING_UNAVAILABLE": "المتجر لا يشحن إلى هذه المحافظة",
     "IDEMPOTENCY_CONFLICT": "تغير الطلب، حاول مرة أخرى",
-    "COUPON_CODE_TAKEN": "الكود مستخدم في كوبون آخر"
+    "COUPON_CODE_TAKEN": "الكود مستخدم في كوبون آخر",
+    "SLUG_TAKEN": "الرابط مستخدم لعنصر آخر",
+    "IMAGE_LIMIT": "وصلت للحد الأقصى من الصور",
+    "STORAGE_ERROR": "تعذر الوصول إلى تخزين الصور",
+    "UPLOADS_UNAVAILABLE": "رفع الصور غير متاح حالياً"
   },
   "stores": {
     "create": "إنشاء متجر",

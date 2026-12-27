@@ -31,6 +31,10 @@ const known = [
   "COUPON_CODE_TAKEN",
   "SHIPPING_UNAVAILABLE",
   "IDEMPOTENCY_CONFLICT",
+  "SLUG_TAKEN",
+  "IMAGE_LIMIT",
+  "STORAGE_ERROR",
+  "UPLOADS_UNAVAILABLE",
 ];
 
 /** مفتاح الترجمة لكود الخطأ القادم من الخادم */
