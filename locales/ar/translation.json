@@ -293,7 +293,8 @@
     "OUT_OF_STOCK": "نفدت الكمية من بعض المنتجات",
     "COUPON_INVALID": "الكوبون غير صالح",
     "SHIPPING_UNAVAILABLE": "المتجر لا يشحن إلى هذه المحافظة",
-    "IDEMPOTENCY_CONFLICT": "تغير الطلب، حاول مرة أخرى"
+    "IDEMPOTENCY_CONFLICT": "تغير الطلب، حاول مرة أخرى",
+    "COUPON_CODE_TAKEN": "الكود مستخدم في كوبون آخر"
   },
   "stores": {
     "create": "إنشاء متجر",
@@ -605,20 +606,31 @@
     "endsAt": "ينتهي في",
     "used": "الاستخدام",
     "status": "الحالة",
-    "notSaved": "لم يُحفظ الكوبون: الحفظ غير متاح بعد",
     "statuses": {
       "active": "فعال",
       "stopped": "متوقف",
       "expired": "منتهي",
-      "usedUp": "استُنفد"
+      "usedUp": "استُنفد",
+      "scheduled": "لم يبدأ بعد"
     },
     "errors": {
       "code": "من 3 إلى 30 حرفاً إنجليزياً أو رقماً، وغير مستخدم",
       "value": "أكبر من صفر، والنسبة لا تتجاوز 100",
       "minSubtotal": "أدخل مبلغاً صحيحاً",
       "maxUses": "عدد صحيح من 1 فأكثر",
-      "endsAt": "التاريخ مضى"
-    }
+      "endsAt": "التاريخ مضى",
+      "maxUsesPerPhone": "عدد صحيح من 1 فأكثر"
+    },
+    "actions": "إجراءات",
+    "stop": "إيقاف الكوبون {{code}}",
+    "resume": "تفعيل الكوبون {{code}}",
+    "stopShort": "إيقاف",
+    "resumeShort": "تفعيل",
+    "remove": "حذف الكوبون {{code}}",
+    "removeShort": "حذف",
+    "removeMessage": "لن يتمكن العملاء من استخدام هذا الكوبون بعد حذفه",
+    "maxUsesPerPhone": "حد الاستخدام لكل هاتف (اختياري)",
+    "startsAt": "تاريخ البدء (اختياري)"
   },
   "categories": {
     "add": "تصنيف جديد",
