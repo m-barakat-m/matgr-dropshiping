@@ -35,6 +35,11 @@ export interface OrderRecord {
   updatedAt: string;
   /** وقت بلوغ كل حالة */
   times: Partial<Record<Status, string>>;
+  customerId?: string;
+  items?: { productId: string; variantId: string | null; name: Record<string, string>; quantity: number; unitPrice: string }[];
+  shippingAddress?: { country: string; governorate: string; city: string; street: string; notes?: string };
+  restoreStock?: () => void;
+  releaseCoupon?: () => void;
 }
 
 /** مطابق لـ app.customer_history: الطلبات السابقة فقط لنفس العميل في نفس المتجر */

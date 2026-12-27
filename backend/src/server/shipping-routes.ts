@@ -30,8 +30,20 @@ export function createShippingRoutes(geo: ReturnType<typeof loadGeo>) {
       isActive: body.isActive !== false, governorateIds: [...new Set(ids)] };
   }
 
+  /** المجموعة أولاً ثم الدولة. null إن كان المتجر لا يشحن */
+  function quote(storeId: string, governorateId: string): string | null {
+    const shipping = stores.get(storeId);
+    const location = geo.locate(governorateId);
+    if (!shipping || !location) return null;
+    const zone = shipping.zones.find((z) => z.isActive && z.governorateIds.includes(governorateId));
+    return zone?.price ?? shipping.countries.get(location.countryId) ?? null;
+  }
+
+  const seed = (storeId: string, countryId: string, value: string) =>
+    stores.set(storeId, { countries: new Map([[countryId, value]]), zones: [] });
+
   /** المستدعي تحقق من الملكية وصلاحية shipping:manage */
-  return async function handle(
+  async function handle(
     request: IncomingMessage, response: ServerResponse, storeId: string, path: string[],
   ): Promise<void> {
     const shipping = stores.get(storeId) ?? { countries: new Map(), zones: [] };
@@ -69,5 +81,7 @@ export function createShippingRoutes(geo: ReturnType<typeof loadGeo>) {
       return send(response, 200, shipping.zones[index]);
     }
     throw new HttpError(404, 'NOT_FOUND');
-  };
+  }
+
+  return { handle, quote, seed };
 }

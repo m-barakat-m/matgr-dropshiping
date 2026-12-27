@@ -167,6 +167,11 @@
 
 `referralCode` يُرسل عند التسجيل فقط، والرمز غير المعروف يُتجاهل. 20% للمستوى المباشر فقط.
 
+## Coupons — `coupons:manage`
+`GET/POST /stores/:storeId/coupons` و`PATCH/DELETE .../coupons/:id`.
+
+`Coupon = { id, code, type: percent|fixed, value, minSubtotal, maxUses|null, maxUsesPerPhone|null, startsAt|null, endsAt|null, isActive, usedCount }`. التواريخ `YYYY-MM-DD` بتوقيت القاهرة وشاملة. الرمز 3–30 من `A-Z 0-9 _ -`. خطأ: 409 COUPON_CODE_TAKEN.
+
 ## Payment Gateways
 ### GET /stores/:storeId/payment-gateways
 ### POST /stores/:storeId/payment-gateways
@@ -189,7 +194,16 @@
 ### GET /storefront/:subdomain/products
 ### GET /storefront/:subdomain/products/:slug
 ### POST /storefront/:subdomain/orders
-الشراء بدون حساب مسموح. يعيد `number` للتتبع. الطلب المحظور (`P1001` في القاعدة) يرجع `422 ORDER_REJECTED` دون ذكر السبب.
+الشراء بدون حساب مسموح؛ وبرمز عميل يُربط الطلب بحسابه. حد: 10 في الدقيقة لكل IP.
+
+body: `{ idempotencyKey, customer: { name, phone }, shippingAddress: { governorateId, cityId, street, notes? }, items: [{ productId, variantId?, quantity }], couponCode? }`
+
+201: `{ number, total, shippingFee, discount, currency }`. نفس `idempotencyKey` بنفس الجسم يعيد نفس الرد. `variantId` إلزامي للمنتج ذي المتغيرات.
+
+الأخطاء: 400 VALIDATION_ERROR، 409 OUT_OF_STOCK (`details: [{ field: "items.0", code }]`)، 409 COUPON_INVALID، 409 IDEMPOTENCY_CONFLICT، 422 SHIPPING_UNAVAILABLE، 422 ORDER_REJECTED (المحظور؛ غير منفذ في خادم التطوير).
+
+### GET /storefront/:subdomain/products و /products/:slug
+عامة، المنتجات النشطة فقط. القائمة بـ `page, limit` و`meta`. العنصر: `Product` مع `currency`، ولكل متغير `id, values, stock, finalPrice`. خطأ: 404 NOT_FOUND.
 
 ### POST /storefront/:subdomain/orders/track (بدون جلسة)
 body: `{ number, phone }` (الهاتف المسجل في الطلب). حد: 10 محاولات في الدقيقة لكل IP. خطأ واحد `404 ORDER_NOT_FOUND` سواء كان الخطأ في الرقم أو الهاتف.

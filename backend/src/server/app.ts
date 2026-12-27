@@ -11,7 +11,9 @@ import { createShippingRoutes } from './shipping-routes.ts';
 import { createAccountRoutes } from './account-routes.ts';
 import { createCustomerRoutes } from './customer-routes.ts';
 import { createTeamRoutes } from './team-routes.ts';
-import { createProductRoutes } from './product-routes.ts';
+import { createProductRoutes, view as productView } from './product-routes.ts';
+import { createCouponRoutes } from './coupon-routes.ts';
+import { createCheckout } from './checkout.ts';
 import { loadGeo } from '../geo/geo.ts';
 
 /** خادم تطوير: البيانات في الذاكرة وتضيع عند إعادة التشغيل */
@@ -62,6 +64,9 @@ export async function createApp(options: AppOptions) {
   const geo = loadGeo();
   const shippingRoutes = createShippingRoutes(geo);
   const accountRoutes = createAccountRoutes(options.webOrigin);
+  const couponRoutes = createCouponRoutes();
+  const checkout = createCheckout({ geo, productsOf: productRoutes.productsOf, shippingPrice: shippingRoutes.quote,
+    quoteCoupon: couponRoutes.quote, addOrder: storeRoutes.addOrder });
   const customerRoutes = createCustomerRoutes({ ...options, ordersOf: storeRoutes.ordersOf });
 
   const byEmail = (value: string) => [...users.values()].find((user) => user.email === value);
@@ -78,6 +83,8 @@ export async function createApp(options: AppOptions) {
     const user = await addUser('Demo Owner', options.demo.email, options.demo.password, 'ar', true);
     const { id } = team.add(user.id,
       { name: 'Demo Store', subdomain: 'demo', defaultLocale: 'ar', currency: 'EGP' }, true);
+    const egypt = geo.countries().find((c) => c.name.en === 'Egypt');
+    if (egypt) shippingRoutes.seed(id, egypt.id, '60');
     // عميل تجريبي بنفس كلمة مرور الحساب التجريبي
     await customerRoutes.add(id, 'Sara Ali', 'customer@matgr.test', options.demo.password, 'ar', '+201000000001');
   }
@@ -133,7 +140,7 @@ export async function createApp(options: AppOptions) {
   async function route(request: IncomingMessage, response: ServerResponse): Promise<void> {
     const url = new URL(request.url ?? '/', 'http://localhost');
     const action = `${request.method} ${url.pathname}`;
-    if (request.method === 'POST' && (url.pathname.startsWith('/v1/auth/') || url.pathname.endsWith('/orders/track') || /^\/v1\/storefront\/[^/]+\/auth\//.test(url.pathname))) limit(request, url.pathname);
+    if (request.method === 'POST' && (url.pathname.startsWith('/v1/auth/') || url.pathname.endsWith('/orders/track') || /^\/v1\/storefront\/[^/]+\/orders$/.test(url.pathname) || /^\/v1\/storefront\/[^/]+\/auth\//.test(url.pathname))) limit(request, url.pathname);
 
     switch (action) {
       case 'POST /v1/auth/register': {
@@ -235,6 +242,33 @@ export async function createApp(options: AppOptions) {
           if (!store) throw new HttpError(404, 'STORE_NOT_FOUND');
           return send(response, 200, storeRoutes.track(store.id, await readBody(request)));
         }
+        const [, shopName, section, slug] =
+          /^\/v1\/storefront\/([^/]+)\/(products|shipping|orders)(?:\/([^/]+))?$/.exec(url.pathname) ?? [];
+        const isPublic = (request.method === 'GET' && (section === 'products' || (section === 'shipping' && !slug)))
+          || (request.method === 'POST' && section === 'orders' && !slug);
+        if (shopName && isPublic) {
+          const store = team.bySubdomain(shopName);
+          if (!store) throw new HttpError(404, 'STORE_NOT_FOUND');
+          if (section === 'orders') {
+            const customerId = customerRoutes.identify(request, store.id);
+            return send(response, 201, checkout(store, await readBody(request), customerId));
+          }
+          if (section === 'shipping') {
+            const price = shippingRoutes.quote(store.id, url.searchParams.get('governorateId') ?? '');
+            return send(response, 200, price === null ? null : { price });
+          }
+          const active = productRoutes.productsOf(store.id).filter((p) => p.isActive);
+          if (slug) {
+            const product = active.find((p) => p.slug === slug);
+            if (!product) throw new HttpError(404, 'NOT_FOUND');
+            return send(response, 200, { ...productView(product), currency: store.currency });
+          }
+          const page = Math.max(1, Math.trunc(Number(url.searchParams.get('page'))) || 1);
+          const size = Math.min(100, Math.max(1, Math.trunc(Number(url.searchParams.get('limit'))) || 20));
+          return send(response, 200,
+            active.slice((page - 1) * size, page * size).map((p) => ({ ...productView(p), currency: store.currency })),
+            { page, limit: size, total: active.length, totalPages: Math.ceil(active.length / size) });
+        }
         const [, subdomain, rest] = /^\/v1\/storefront\/([^/]+)\/(.+)$/.exec(url.pathname) ?? [];
         if (subdomain && rest) {
           const store = team.bySubdomain(subdomain);
@@ -251,7 +285,11 @@ export async function createApp(options: AppOptions) {
             const [resource, ...rest] = url.pathname.split('/').slice(4);
             if (resource === 'shipping') {
               if (!permissions.includes('shipping:manage')) throw new HttpError(403, 'FORBIDDEN');
-              return shippingRoutes(request, response, storeId, rest);
+              return shippingRoutes.handle(request, response, storeId, rest);
+            }
+            if (resource === 'coupons') {
+              if (!permissions.includes('coupons:manage')) throw new HttpError(403, 'FORBIDDEN');
+              return couponRoutes.handle(request, response, storeId, rest);
             }
             if (resource === 'products') {
               return productRoutes.handle(request, response, url, storeId, rest, permissions);

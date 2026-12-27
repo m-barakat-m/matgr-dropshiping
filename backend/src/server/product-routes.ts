@@ -102,7 +102,7 @@ const blank = (): Product => {
 };
 
 /** السعر المحسوب يعود مع كل متغير */
-const view = (product: Product) => ({
+export const view = (product: Product) => ({
   ...product,
   variants: product.variants.map((v) => ({ ...v, finalPrice: resolvePrice(product.basePrice, product.options, v) })),
 });
@@ -168,5 +168,7 @@ export function createProductRoutes(defaultLocaleOf: (storeId: string) => string
     throw new HttpError(404, 'NOT_FOUND');
   }
 
-  return { open, handle };
+  const productsOf = (storeId: string) => stores.get(storeId) ?? [];
+
+  return { open, handle, productsOf };
 }

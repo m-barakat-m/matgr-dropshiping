@@ -9,6 +9,8 @@ import { normalizePhone, trackingSteps } from '../orders/tracking.ts';
 import { HttpError, invalid, readBody, send, text, type Body } from './http.ts';
 
 /** بيانات تطوير في الذاكرة */
+export type NewOrder = Pick<OrderRecord, 'customerName' | 'customerPhone' | 'customerId' | 'total' | 'currency'
+  | 'items' | 'shippingAddress' | 'restoreStock' | 'releaseCoupon'>;
 interface Role { id: string; key: string; name: string; isSystem: boolean; permissions: readonly Permission[] }
 interface StoreData { roles: Role[]; orders: OrderRecord[] }
 
@@ -39,7 +41,7 @@ function view(data: StoreData, order: OrderRecord) {
   const { id, number, status, isLocked, total, currency, createdAt } = order;
   const customer = isLocked ? null
     : { name: order.customerName, phone: order.customerPhone, history: customerHistory(data.orders, order) };
-  return { id, number, status, isLocked, total, currency, itemsCount: 1, createdAt, customer };
+  return { id, number, status, isLocked, total, currency, itemsCount: order.items?.length ?? 1, createdAt, customer };
 }
 
 function trackingView({ number, status, total, currency, createdAt, updatedAt, times }: OrderRecord) {
@@ -135,10 +137,10 @@ export function createStoreRoutes(isRoleInUse: (storeId: string, roleId: string)
       if (!order) throw new HttpError(404, 'NOT_FOUND');
       send(response, 200, {
         ...view(data, order),
-        items: [{ productId: 'sample-product', variantId: null, name: { ar: 'منتج تجريبي', en: 'Sample product' },
-          quantity: 1, unitPrice: order.total }],
+        items: order.items ?? [{ productId: 'sample-product', variantId: null,
+          name: { ar: 'منتج تجريبي', en: 'Sample product' }, quantity: 1, unitPrice: order.total }],
         shippingAddress: order.isLocked ? null
-          : { country: 'مصر', governorate: 'دمياط', city: 'دمياط', street: '1 شارع تجريبي' },
+          : order.shippingAddress ?? { country: 'مصر', governorate: 'دمياط', city: 'دمياط', street: '1 شارع تجريبي' },
       });
       return true;
     }
@@ -161,6 +163,14 @@ export function createStoreRoutes(isRoleInUse: (storeId: string, roleId: string)
         Object.assign(order, { cancelledBy: by, cancelReason: reason });
       }
       order.status = status;
+      if (status === 'cancelled' || status === 'returned') {
+        order.restoreStock?.();
+        order.restoreStock = undefined;
+      }
+      if (status === 'cancelled') {
+        order.releaseCoupon?.();
+        order.releaseCoupon = undefined;
+      }
       order.updatedAt = new Date().toISOString();
       order.times[status] = order.updatedAt;
       if (status === 'confirmed' || status === 'shipped' || status === 'delivered' || status === 'returned') {
@@ -182,9 +192,18 @@ export function createStoreRoutes(isRoleInUse: (storeId: string, roleId: string)
   }
 
   /** طلبات العميل المسجل، الأحدث أولاً */
-  const ordersOf = (storeId: string, phone: string | undefined) =>
-    (stores.get(storeId)?.orders ?? []).filter((o) => o.customerPhone === phone)
+  const ordersOf = (storeId: string, customerId: string, phone: string | undefined) =>
+    (stores.get(storeId)?.orders ?? []).filter((o) => o.customerId === customerId || o.customerPhone === phone)
       .sort((a, b) => b.number - a.number).map((o) => ({ id: o.id, ...trackingView(o) }));
 
-  return { open, rolesOf, handle, track, ordersOf };
+  function addOrder(storeId: string, order: NewOrder): number {
+    const { orders } = stores.get(storeId)!;
+    const number = orders.reduce((max, o) => Math.max(max, o.number), 0) + 1;
+    const createdAt = new Date().toISOString();
+    orders.push({ ...order, id: randomUUID(), number, status: 'pending', isLocked: false, confirmed: false,
+      shipped: false, delivered: false, returned: false, createdAt, updatedAt: createdAt, times: { pending: createdAt } });
+    return number;
+  }
+
+  return { open, rolesOf, handle, track, ordersOf, addOrder };
 }

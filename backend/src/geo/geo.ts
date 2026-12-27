@@ -20,6 +20,12 @@ export function loadGeo(file: URL = new URL('../../../data/geo/locations.csv', i
   const list = (match: (row: Row) => boolean): Place[] =>
     rows.filter(match).sort((a, b) => a.order - b.order).map(({ id, name }) => ({ id, name }));
   return {
+    /** دولة المحافظة واسماهما، أو null */
+    locate: (governorateId: string) => {
+      const governorate = rows.find((row) => row.id === governorateId && row.type === 'governorate');
+      const country = governorate && rows.find((row) => row.id === governorate.parentId);
+      return country ? { countryId: country.id, country: country.name, governorate: governorate.name } : null;
+    },
     countries: () => list((row) => row.type === 'country'),
     governorates: (countryId: string) => list((row) => row.type === 'governorate' && row.parentId === countryId),
     cities: (governorateId: string) => list((row) => row.type === 'city' && row.parentId === governorateId),

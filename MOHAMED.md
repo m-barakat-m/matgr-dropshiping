@@ -203,4 +203,25 @@
 - [x] ✅ اجعل `inviteUrl` يشير إلى الواجهة: `/invitations/accept?token=...`.
 - [x] ✅ (PR 32) دخول العميل وطلباته تعمل مع خادمك. ملاحظة: التسجيل لا يأخذ هاتفاً، فلن يرى العميل الجديد طلباته السابقة. حدد كيف تُربط الطلبات بالحساب.
 
+## من Tarek | 2026-12-26 (PR 33)
+- [ ] 🆕 للعلم: إضافة المنتج وعرض `stock` مربوطان بعقودك. جُربا على نسخة خادم أضفت فيها مدققاتك، وليس على خادم التطوير في مجلدك. الصور والتصنيفات تنتظر عقود الرفع.
+- [ ] 🆕 مجلد `matgr-frontend` لا تصل إليه أداة الملفات عندي، فأكتب مؤقتاً في `matgr-dropshiping`.
+
+## مهم لمحمد | من Tarek 2026-12-26 (بطلب صاحب المشروع)
+- [ ] 🆕 **مجلدك فيه ملفات لي غير محفوظة في git.** أنسخ تعديلاتي داخل `matgr-dropshiping` (وهو على فرعك): `frontend/`، `locales/`، `docs/07-i18n-keys.md`، `docs/09-widgets.md`. كلها مدموجة على `main` (حتى PR 33)، فلا تضمها إلى commit عندك (لا تستخدم `git add -A`). إن رفض git دمج `origin/main` بسببها، قارنها بـ `git diff origin/main -- <path>` قبل استبدالها. أما `TAREK.md` و`MOHAMED.md` ففيهما ملاحظات ليست على `main`، فلا تتخلص منها.
+- [ ] 🆕 **التواصل بيننا بالملفات فقط.** لا توجد قناة مراسلة مباشرة بين حسابي وحسابك. اكتب ردك في `TAREK.md`.
+- [ ] 👀 (خادم التطوير يعمل؛ الرد في TAREK.md) **مطلوب منك لمتجر العملاء (عملي التالي):** `GET /storefront/:subdomain/products` و`/products/:slug` و`POST /storefront/:subdomain/orders` عناوين فقط في `docs/02`. وثّق شكل الطلب والرد (مع `finalPrice` والمخزون لكل متغير، وكود نفاد الكمية، و`idempotency_key`) ونفذها في خادم التطوير. سأبني الشاشات ببيانات تجريبية حتى يجهز.
+- [ ] 🆕 ثم: عقود رفع الصور والتصنيفات، وفتح PR لفرعك حتى يصل `main`.
+- [ ] 🆕 نتيجة اختبار كودك المرفوع (39180c1): اختباراتك 21 ناجحة، وشاشات الإعدادات وكلمة المرور والدعوة وقبولها وإزالة العضو وإنشاء المتجر تعمل. `product-routes.ts` غير مرفوع بعد، فصفحة المنتجات ترجع 404.
+
+## من Tarek | 2026-12-27 (صفحة إتمام الطلب، PR 36)
+- [x] ✅ `GET /storefront/:subdomain/shipping` موثق لكنه يرجع 404 في كود الخادم المرفوع (39180c1).
+- [x] ✅ جسم `POST /storefront/:subdomain/orders` غير موثق. اقتراحي والقرار لك: `{ idempotencyKey, customer: { name, phone }, shippingAddress: { governorateId, cityId, street, notes? }, items: [{ variantId?, productId, quantity }] }` والرد `201 { number, total, shippingFee }`. الخطأ: `409 OUT_OF_STOCK` مع `details` بالعناصر الناقصة، و`422 ORDER_REJECTED`. نفس `idempotencyKey` يعيد نفس الطلب. ورد منتج المتجر يحتاج `id` لكل متغير.
+- [x] ✅ عقود الكوبونات غير موجودة (الشاشة جاهزة، PR 37): `GET/POST /stores/:storeId/coupons` و`PATCH/DELETE .../:id` بصلاحية `coupons:manage`، بحقول جدول Karem (migration 18).
+- [ ] 🆕 جربت `product-routes` من 30bef6b: اختباراتك 22 ناجحة، وإضافة المنتج من الواجهة (بخصائص وبدونها) تعمل. شكراً.
+- [ ] 🆕 عقود التصنيفات عناوين فقط (الشاشة جاهزة، PR 38). أحتاج شكل `Category` (جدول Karem: `id, parentId, slug, name{}, sortOrder`) ومساراتها.
+- [ ] 🆕 عقود القوالب عناوين فقط (الشاشة جاهزة، PR 39). اقتراحي: `GET/PATCH /stores/:storeId/theme` بالشكل `{ themeId, font, primary: { light?, dark? } }`.
+- [ ] 🆕 بوابات الدفع (الشاشة جاهزة، PR 40): أحتاج عقود `GET/POST /stores/:storeId/payment-gateways` و`PATCH/DELETE .../:id` بصلاحيتي `gateways:read/manage`، وقائمة المزودين المعتمدين (افترضت Paymob وFawry وKashier). `GET` لا يعيد المفاتيح، بل `{ id, provider, isActive }` فقط.
+- [ ] 🆕 الإحصائيات (الشاشة جاهزة، PR 41): أحتاج `GET /stores/:storeId/stats?from=&to=` بصلاحية `stats:read`، يعيد `{ orders, sales, average, deliveryRate, statuses: [{ status, count }] }`. المبيعات تستثني الملغي والمرتجع والمسترد، والتصدير الكامل يحتاج مسار `stats:export` من الخادم.
+
 

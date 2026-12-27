@@ -12,7 +12,7 @@ interface Options {
   webOrigin: string;
   secret: string;
   sendLink: (email: string, url: string) => void;
-  ordersOf: (storeId: string, phone: string | undefined) => { id: string }[];
+  ordersOf: (storeId: string, customerId: string, phone: string | undefined) => { id: string }[];
 }
 
 const publicUser = ({ id, name, email, locale }: Customer) => ({ id, name, email, locale });
@@ -129,7 +129,8 @@ export function createCustomerRoutes(options: Options) {
       default: {
         const [resource, id, extra] = path.split('/');
         if (request.method !== 'GET' || resource !== 'orders' || extra) return false;
-        const orders = options.ordersOf(store.id, authenticate(request, store.id).phone);
+        const customer = authenticate(request, store.id);
+        const orders = options.ordersOf(store.id, customer.id, customer.phone);
         const found = id ? orders.find((o) => o.id === id) : orders;
         if (!found) throw new HttpError(404, 'NOT_FOUND');
         send(response, 200, found);
@@ -138,5 +139,9 @@ export function createCustomerRoutes(options: Options) {
     }
   }
 
-  return { add, handle };
+  /** للطلب: undefined للضيف، ورمز غير صالح يُرفض */
+  const identify = (request: IncomingMessage, storeId: string) =>
+    request.headers.authorization ? authenticate(request, storeId).id : undefined;
+
+  return { add, handle, identify };
 }
