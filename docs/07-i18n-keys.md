@@ -2,6 +2,23 @@
 
 > المسؤول: Tarek. المصدر: `locales/{lang}/translation.json`
 
+- `admin.actions`
+- `admin.active`
+- `admin.creditLimit`
+- `admin.edit`
+- `admin.editLimit`
+- `admin.email`
+- `admin.invalidLimit`
+- `admin.merchant`
+- `admin.merchants`
+- `admin.notSaved`
+- `admin.reason`
+- `admin.status`
+- `admin.store`
+- `admin.stores`
+- `admin.subdomain`
+- `admin.suspended`
+- `admin.title`
 - `app.name`
 - `auth.checkEmail.message`
 - `auth.checkEmail.title`

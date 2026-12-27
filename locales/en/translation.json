@@ -643,5 +643,24 @@
     "byStatus": "Orders by status",
     "status": "Status",
     "empty": "No orders in this period"
+  },
+  "admin": {
+    "title": "Admin panel",
+    "merchants": "Merchants",
+    "stores": "Stores",
+    "merchant": "Merchant",
+    "store": "Store",
+    "email": "Email",
+    "subdomain": "Subdomain",
+    "status": "Status",
+    "active": "Active",
+    "suspended": "Suspended",
+    "creditLimit": "Credit limit",
+    "actions": "Actions",
+    "edit": "Edit limit",
+    "editLimit": "Edit credit limit: {{name}}",
+    "reason": "Reason",
+    "invalidLimit": "Enter a non-negative number with at most two decimals",
+    "notSaved": "Change not saved: saving is not available yet"
   }
 }

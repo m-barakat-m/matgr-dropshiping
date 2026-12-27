@@ -154,3 +154,6 @@
 - [x] ✅ عقود المنتجات ما زالت عناوين (فيما عدا التسعير)، وعقود الموجة 1 (الشحن، الباقة، الإحالة) غير موجودة.
 
 
+
+## من Tarek | 2026-12-27 (لوحة الإدارة)
+- [ ] 🆕 بدأت `/admin/merchants` و`/admin/stores` ببيانات تجريبية. أحتاج دخول هوية `admin`، وأشكال `GET /admin/merchants` و`GET /admin/stores`، وتأكيد أن `PATCH /admin/merchants/:id/credit-limit` يتحقق من `admin:wallet`.
