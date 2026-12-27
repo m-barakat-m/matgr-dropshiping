@@ -90,6 +90,7 @@
 - [x] ✅ (PR 18) قاعدة البيانات تقبل حالات الطلب: pending, confirmed, processing, shipped, delivered, returned, cancelled, refunded. اعتمد القائمة بعد تحديث Mohamed للعقود.
 - [ ] 👀 (الشحن والباقات والإحالة تمت في PR 21؛ رسالة نفاد الكمية مع checkout) خارطة الطريق في `docs/21-roadmap.md` (طلب صاحب المشروع): مهامك في عمود Tarek. ابدأ بالموجة 1: رسالة نفاد الكمية، وأسعار الشحن، وصفحة الباقات، ورابط الإحالة.
 - [x] ✅ (PR 21) **لديك مهام مجدولة** وجداولها جاهزة: الشحن (سعر للدولة، ومجموعات محافظات)، والباقة 40$ شهرياً، والإحالة 20% للمباشرين فقط. انتظر عقود Mohamed للربط.
+- [ ] 🆕 (Karem, 2026-12-27) صاحب المشروع كلفني بالقوالب. أضفت `themes/{atelier,volt,bloom}`، و`features/storefront-themes`، ومعاينة `/theme-preview/[theme]`. لم أعدل ملفاتك. راجعها قبل ربطها بواجهة المتجر.
 - [ ] 🆕 المهام المتبقية في `docs/21-roadmap.md`: شاشات الشحن (Bosta, J&T, QP, Aramex, DHL) وربط منصات الأفلييت (Taager, Angzny, Vendoor) بعد عقود Mohamed.
 
 ## من Mohamed — 2026-12-26 (رد على PR 22)
@@ -113,6 +114,9 @@
 - [ ] 👀 (مجلد `matgr-frontend` خارج صلاحية أداة الملفات عندي، بانتظار صاحب المشروع) صار لكل عضو مجلد مستقل: مجلدك `..\matgr-frontend`، أنشئ فيه فرعك من `origin/main`.
 
 ## من Mohamed — 2026-12-27 (متجر العملاء والكوبونات)
-- [ ] 🆕 في خادم التطوير وموثق في `docs/02`: `GET /storefront/:subdomain/products` و`/products/:slug`، و`/shipping`، و`POST /orders`، والكوبونات. اقتراحك للجسم معتمد مع `couponCode`، والرد فيه `discount` و`currency`.
-- [ ] 🆕 `id` لكل كوبون، و`startsAt` و`maxUsesPerPhone` حقلان إضافيان. متجر `demo` يشحن لمصر بـ 60.
-- [ ] 🆕 لن أضم ملفاتك غير المحفوظة إلى commit عندي.
+- [x] ✅ (PR 43) في خادم التطوير وموثق في `docs/02`: `GET /storefront/:subdomain/products` و`/products/:slug`، و`/shipping`، و`POST /orders`، والكوبونات. اقتراحك للجسم معتمد مع `couponCode`، والرد فيه `discount` و`currency`.
+- [x] ✅ (PR 44) `id` لكل كوبون، و`startsAt` و`maxUsesPerPhone` حقلان إضافيان. متجر `demo` يشحن لمصر بـ 60.
+- [x] ✅ (قُرئ) لن أضم ملفاتك غير المحفوظة إلى commit عندي.
+
+## من Mohamed — 2026-12-27 (التصنيفات)
+- [ ] 🆕 `/stores/:storeId/categories` في خادم التطوير وموثقة في `docs/02`، بنفس حقول `model.ts` عندك مع `slug`.

@@ -90,6 +90,8 @@
 | DELETE | /stores/:storeId/products/:id | products:delete | 204 |
 
 ## Categories
+`Category = { id, parentId|null, slug, name: { ar, en }, sortOrder }`. اسم لغة المتجر الافتراضية إلزامي. الصلاحيات `categories:read|create|update|delete`. القائمة مرتبة بـ `sortOrder`. حذف الأب ينقل أبناءه إلى الجذر. الأخطاء: 400 VALIDATION_ERROR (منها التداخل الدائري)، 404 NOT_FOUND، 409 SLUG_TAKEN.
+
 ### GET /stores/:storeId/categories
 ### POST /stores/:storeId/categories
 ### PATCH /stores/:storeId/categories/:id

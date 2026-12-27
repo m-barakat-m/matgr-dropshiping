@@ -14,6 +14,7 @@ import { createTeamRoutes } from './team-routes.ts';
 import { createProductRoutes, view as productView } from './product-routes.ts';
 import { createCouponRoutes } from './coupon-routes.ts';
 import { createCheckout } from './checkout.ts';
+import { createCategoryRoutes } from './category-routes.ts';
 import { loadGeo } from '../geo/geo.ts';
 
 /** خادم تطوير: البيانات في الذاكرة وتضيع عند إعادة التشغيل */
@@ -65,6 +66,8 @@ export async function createApp(options: AppOptions) {
   const shippingRoutes = createShippingRoutes(geo);
   const accountRoutes = createAccountRoutes(options.webOrigin);
   const couponRoutes = createCouponRoutes();
+  const categoryRoutes = createCategoryRoutes({
+    defaultLocaleOf: (storeId) => team.defaultLocaleOf(storeId), productsOf: productRoutes.productsOf });
   const checkout = createCheckout({ geo, productsOf: productRoutes.productsOf, shippingPrice: shippingRoutes.quote,
     quoteCoupon: couponRoutes.quote, addOrder: storeRoutes.addOrder });
   const customerRoutes = createCustomerRoutes({ ...options, ordersOf: storeRoutes.ordersOf });
@@ -290,6 +293,9 @@ export async function createApp(options: AppOptions) {
             if (resource === 'coupons') {
               if (!permissions.includes('coupons:manage')) throw new HttpError(403, 'FORBIDDEN');
               return couponRoutes.handle(request, response, storeId, rest);
+            }
+            if (resource === 'categories') {
+              return categoryRoutes(request, response, storeId, rest, permissions);
             }
             if (resource === 'products') {
               return productRoutes.handle(request, response, url, storeId, rest, permissions);
