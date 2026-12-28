@@ -40,6 +40,7 @@ export const storeGroups: { key: string; items: NavItem[] }[] = [
       { key: "gateways", href: "/dashboard/gateways", icon: "card", permission: "gateways:read" },
       { key: "team", href: "/dashboard/team", icon: "users", permission: "staff:read" },
       { key: "roles", href: "/dashboard/roles", icon: "shield", permission: "staff:read" },
+      { key: "audit", href: "/dashboard/audit", icon: "history", permission: "audit:read" },
       { key: "storeSettings", href: "/dashboard/settings", icon: "sliders", permission: "settings:read" },
     ],
   },
