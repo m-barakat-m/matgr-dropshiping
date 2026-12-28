@@ -468,7 +468,9 @@
     },
     "confirmed": "Confirmed {{done}} of {{total}}",
     "received": "Received {{done}} of {{total}}",
-    "help": "The customer record comes from their previous orders in your store only."
+    "help": "The customer record comes from their previous orders in your store only.",
+    "score": "Commitment score {{score}}%",
+    "helpLink": "About the customer indicator"
   },
   "shipping": {
     "help": "Set a shipping price for each country, and optionally a price for a group of governorates. A zone price overrides the country price. Prices are in the store currency.",
@@ -757,5 +759,43 @@
     "menu": "{{name}} | account menu",
     "navigation": "Account",
     "previewUser": "Preview account"
+  },
+  "help": {
+    "reliability": {
+      "title": "About the customer indicator",
+      "intro": "Each order shows five dots: the number of filled dots tells how often the customer ordered before, and their color tells how committed they were.",
+      "countTitle": "Number of filled dots",
+      "countText": "It depends on the number of previous orders in your store. A new customer has empty dots.",
+      "range": "{{from}} to {{to}} orders",
+      "rangeOpen": "{{from}} orders or more",
+      "filled": "Filled dots: {{number}}",
+      "colorTitle": "Dot color",
+      "formula": "The commitment score combines the receipt rate (weight {{received}}%) and the confirmation rate (weight {{confirmed}}%). If only one rate exists, it is used alone.",
+      "advice": {
+        "good": "Score of {{good}}% or more. Prepare the order as usual.",
+        "medium": "Score from {{medium}}% to under {{good}}%. Confirm the order by phone before shipping.",
+        "risk": "Score under {{medium}}%, shown with square dots. Confirm and ask for a deposit before shipping.",
+        "new": "No previous orders to judge from."
+      },
+      "termsTitle": "What is counted?",
+      "terms": {
+        "confirmed": {
+          "name": "Confirmed order",
+          "text": "The customer confirmed it."
+        },
+        "unconfirmed": {
+          "name": "Unconfirmed order",
+          "text": "The customer could not be reached or cancelled before shipping."
+        },
+        "received": {
+          "name": "Received order",
+          "text": "It reached the customer and was accepted."
+        },
+        "refused": {
+          "name": "Refused order",
+          "text": "The customer refused it or did not collect it after shipping."
+        }
+      }
+    }
   }
 }

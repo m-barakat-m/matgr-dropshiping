@@ -1,14 +1,16 @@
 "use client";
 
+import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import { Badge, type BadgeTone } from "@/widgets/Badge";
-import { reliability, type CustomerHistory, type ReliabilityLevel } from "./reliability";
+import { Icon } from "@/widgets/Icon";
+import { ReliabilityDots } from "./ReliabilityDots";
+import { reliability, type CustomerHistory } from "./reliability";
 import type { Order, OrderStatus } from "./model";
 
 const statusTones: Record<OrderStatus, BadgeTone> = {
   pending: "warning", confirmed: "neutral", processing: "neutral", shipped: "neutral", delivered: "success", returned: "danger", cancelled: "danger", refunded: "danger",
 };
-const levelTones: Record<ReliabilityLevel, BadgeTone> = { new: "neutral", good: "success", medium: "warning", risk: "danger" };
 
 export function StatusBadge({ status }: { status: OrderStatus }) {
   const { t } = useTranslation();
@@ -28,21 +30,21 @@ export function CustomerCell({ customer }: { customer: Order["customer"] }) {
 
 export function ReliabilityIndicator({ history }: { history: CustomerHistory }) {
   const { t } = useTranslation();
-  const { level } = reliability(history);
+  const { level, dots, score } = reliability(history);
   const { confirmed, unconfirmed, received, refused } = history;
+  const label = [
+    t(`reliability.level.${level}`),
+    score === undefined ? "" : t("reliability.score", { score }),
+    confirmed + unconfirmed > 0 ? t("reliability.confirmed", { done: confirmed, total: confirmed + unconfirmed }) : "",
+    received + refused > 0 ? t("reliability.received", { done: received, total: received + refused }) : "",
+  ].filter(Boolean).join(" | ");
   return (
-    <span className="flex flex-col items-start gap-1">
-      <Badge tone={levelTones[level]}>{t(`reliability.level.${level}`)}</Badge>
-      {confirmed + unconfirmed > 0 && (
-        <span className="whitespace-nowrap text-sm text-muted">
-          {t("reliability.confirmed", { done: confirmed, total: confirmed + unconfirmed })}
-        </span>
-      )}
-      {received + refused > 0 && (
-        <span className="whitespace-nowrap text-sm text-muted">
-          {t("reliability.received", { done: received, total: received + refused })}
-        </span>
-      )}
+    <span className="inline-flex items-center gap-1">
+      <ReliabilityDots level={level} filled={dots} label={label} />
+      <Link href="/dashboard/help/reliability" aria-label={t("reliability.helpLink")}
+        className="inline-flex size-11 items-center justify-center rounded-md text-primary hover:bg-surface print:hidden">
+        <Icon name="chevron" className="size-4 -rotate-90 rtl:rotate-90" />
+      </Link>
     </span>
   );
 }
