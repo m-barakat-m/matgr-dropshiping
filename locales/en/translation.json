@@ -145,14 +145,11 @@
     "sales": "Sales",
     "orders": "Orders",
     "products": "Products",
-    "wallet": "Wallet balance",
-    "trend": "{{value}} vs previous period"
+    "wallet": "Wallet balance"
   },
   "dashboard": {
     "sample": "Sample data",
     "usage": "Orders used this month: {{used}} of {{total}}",
-    "week": "Week",
-    "month": "Month",
     "recentOrders": "Recent orders"
   },
   "orders": {
@@ -797,5 +794,53 @@
         }
       }
     }
+  },
+  "charts": {
+    "table": "Show data as a table"
+  },
+  "analytics": {
+    "period": "Period",
+    "periods": {
+      "today": "Today",
+      "week": "Last 7 days",
+      "month": "Last 30 days",
+      "year": "Last 12 months"
+    },
+    "comparedTo": {
+      "today": "Compared to yesterday ({{range}}) up to the same hour",
+      "week": "Compared to the previous 7 days: {{range}}",
+      "month": "Compared to the previous 30 days: {{range}}",
+      "year": "Compared to the same span last year: {{range}}"
+    },
+    "axis": {
+      "today": "Hour",
+      "week": "Day",
+      "month": "Day",
+      "year": "Month"
+    },
+    "points": "{{value}} points",
+    "average": "Average order value",
+    "deliveryRate": "Delivery rate",
+    "performance": "Store performance",
+    "salesAndOrders": "Sales and orders",
+    "salesHint": "The line shows the number of orders, and the bars below show sales value over the same time.",
+    "ordersCount": "Number of orders",
+    "salesValue": "Sales value",
+    "deliveryAndReturns": "Deliveries and returns",
+    "byStatus": "Orders by status",
+    "topProducts": "Most ordered products",
+    "byGovernorate": "Orders by governorate",
+    "byPayment": "Orders by payment method",
+    "customers": "Orders from new and returning customers",
+    "payment": {
+      "cod": "Cash on delivery",
+      "card": "Bank card",
+      "wallet": "Mobile wallet"
+    },
+    "customer": {
+      "new": "New customers",
+      "returning": "Returning customers"
+    },
+    "range": "{{from}} to {{to}}"
   }
 }
