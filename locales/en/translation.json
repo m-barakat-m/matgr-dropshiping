@@ -107,6 +107,12 @@
       "newPassword": "New password",
       "submit": "Save",
       "success": "Password changed"
+    },
+    "or": "or",
+    "features": {
+      "box": "Manage your products and categories",
+      "bag": "Follow your orders and customers",
+      "chart": "Understand your store performance"
     }
   },
   "nav": {
@@ -118,7 +124,6 @@
     "team": "Team",
     "themes": "Themes",
     "wallet": "Wallet",
-    "settings": "Settings",
     "roles": "Roles & permissions",
     "shipping": "Shipping",
     "plans": "Plans",
@@ -126,7 +131,15 @@
     "coupons": "Coupons",
     "categories": "Categories",
     "gateways": "Payment gateways",
-    "stats": "Statistics"
+    "stats": "Statistics",
+    "account": "Settings",
+    "storeSettings": "Store settings",
+    "groups": {
+      "home": "Home",
+      "catalog": "Catalog",
+      "sales": "Sales",
+      "store": "Store"
+    }
   },
   "stats": {
     "sales": "Sales",
@@ -310,7 +323,10 @@
       "format": "3 to 63 characters: a-z, 0-9 and -, not starting or ending with -",
       "reserved": "This address is reserved",
       "taken": "This address is already taken"
-    }
+    },
+    "identity": "Store identity",
+    "regional": "Language and currency",
+    "namePlaceholder": "Your store name appears here"
   },
   "wallet": {
     "available": "Available credit",
@@ -736,5 +752,10 @@
       "usdEgpRate": "Exchange rate (EGP per USD)",
       "referralPercent": "Referral commission (%)"
     }
+  },
+  "account": {
+    "menu": "{{name}} | account menu",
+    "navigation": "Account",
+    "previewUser": "Preview account"
   }
 }
