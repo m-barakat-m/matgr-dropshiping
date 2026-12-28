@@ -19,11 +19,11 @@ export function EmptyState() {
   return <div className={`${box} text-muted`}>{t("state.emptyTitle")}</div>;
 }
 
-export function ErrorState({ onRetry }: { onRetry: () => void }) {
+export function ErrorState({ onRetry, messageKey = "state.errorTitle" }: { onRetry: () => void; messageKey?: string }) {
   const { t } = useTranslation();
   return (
     <div role="alert" className={box}>
-      <p className="text-danger">{t("state.errorTitle")}</p>
+      <p className="text-danger">{t(messageKey)}</p>
       <Button variant="secondary" onClick={onRetry}>
         {t("common.retry")}
       </Button>
