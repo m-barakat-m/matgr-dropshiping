@@ -16,6 +16,7 @@ import { createCouponRoutes } from './coupon-routes.ts';
 import { createCheckout } from './checkout.ts';
 import { createCategoryRoutes } from './category-routes.ts';
 import { createImageRoutes } from './image-routes.ts';
+import { createSettingsRoutes, THEMES } from './settings-routes.ts';
 import type { R2Config } from '../storage/r2.ts';
 import { loadGeo } from '../geo/geo.ts';
 
@@ -70,6 +71,7 @@ export async function createApp(options: AppOptions) {
   const accountRoutes = createAccountRoutes(options.webOrigin);
   const couponRoutes = createCouponRoutes();
   const imageRoutes = createImageRoutes(options.r2);
+  const settingsRoutes = createSettingsRoutes(options.secret);
   const categoryRoutes = createCategoryRoutes({
     defaultLocaleOf: (storeId) => team.defaultLocaleOf(storeId), productsOf: productRoutes.productsOf });
   const checkout = createCheckout({ geo, productsOf: productRoutes.productsOf, shippingPrice: shippingRoutes.quote,
@@ -227,6 +229,9 @@ export async function createApp(options: AppOptions) {
       case 'GET /v1/auth/google':
         response.writeHead(302, { Location: `${options.webOrigin}/login?error=OAUTH_FAILED` }).end();
         return;
+      case 'GET /v1/themes':
+        authenticate(request);
+        return send(response, 200, THEMES);
       case 'GET /v1/permissions':
         authenticate(request);
         return send(response, 200, PERMISSIONS);
@@ -311,6 +316,7 @@ export async function createApp(options: AppOptions) {
             if (resource === 'products') {
               return productRoutes.handle(request, response, url, storeId, rest, permissions);
             }
+            if (await settingsRoutes(request, response, storeId, resource, rest, permissions)) return;
             if (await storeRoutes.handle(request, response, url, storeId, permissions)) return;
           }
         }

@@ -6,6 +6,7 @@ import {
   CANCEL_ACTORS, CANCEL_REASONS, STATUSES, canTransition, customerHistory, type OrderRecord, type Status,
 } from '../orders/orders.ts';
 import { normalizePhone, trackingSteps } from '../orders/tracking.ts';
+import { summarize } from '../orders/stats.ts';
 import { HttpError, invalid, readBody, send, text, type Body } from './http.ts';
 
 /** بيانات تطوير في الذاكرة */
@@ -110,6 +111,27 @@ export function createStoreRoutes(isRoleInUse: (storeId: string, roleId: string)
         send(response, 200, role);
         return true;
       }
+    }
+
+    if (resource === 'stats' && method === 'GET' && !sub && (!id || id === 'export')) {
+      require(id ? 'stats:export' : 'stats:read');
+      const [from, to] = [url.searchParams.get('from'), url.searchParams.get('to')];
+      for (const [field, value] of [['from', from], ['to', to]] as const) {
+        if (value && !/^\d{4}-\d{2}-\d{2}$/.test(value)) throw invalid(field);
+      }
+      const found = data.orders.filter((o) => {
+        const day = cairoDay(o.createdAt);
+        return (!from || day >= from) && (!to || day <= to);
+      });
+      if (!id) {
+        send(response, 200, summarize(found));
+        return true;
+      }
+      const rows = found.map((o) => [o.number, cairoDay(o.createdAt), o.status, o.total, o.currency].join(','));
+      response.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8',
+        'Content-Disposition': 'attachment; filename="orders.csv"' })
+        .end(['number,date,status,total,currency', ...rows].join('\r\n'));
+      return true;
     }
 
     if (resource === 'orders' && method === 'GET' && !id) {

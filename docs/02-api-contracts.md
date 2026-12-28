@@ -136,6 +136,7 @@
 | cancelled, refunded | لا شيء |
 
 ## Themes
+`GET /themes` ← `[{ id }]`. `GET/PATCH /stores/:storeId/theme` (`themes:read` / `themes:customize`) ← `{ themeId, font: Tahoma|Noto Kufi Arabic, primary: { light?, dark? } }`، الألوان `#rrggbb`.
 ### GET /themes
 ### GET /stores/:storeId/theme
 ### PATCH /stores/:storeId/theme
@@ -183,7 +184,12 @@
 
 `Coupon = { id, code, type: percent|fixed, value, minSubtotal, maxUses|null, maxUsesPerPhone|null, startsAt|null, endsAt|null, isActive, usedCount }`. التواريخ `YYYY-MM-DD` بتوقيت القاهرة وشاملة. الرمز 3–30 من `A-Z 0-9 _ -`. خطأ: 409 COUPON_CODE_TAKEN.
 
+## Stats
+`GET /stores/:storeId/stats?from=&to=` (`stats:read`) ← `{ orders, sales, average, deliveryRate|null, statuses: [{ status, count }] }`. المبيعات تستثني الملغي والمرتجع والمسترد. التواريخ بتوقيت القاهرة.
+`GET /stores/:storeId/stats/export` (`stats:export`) ← CSV بلا بيانات عملاء.
+
 ## Payment Gateways
+`gateways:read` للقراءة و`gateways:manage` للتعديل. المزودون: `stripe, paymob, fawry`. POST: `{ provider, apiKey, apiSecret, isActive? }`؛ PATCH جزئي. الرد `{ id, provider, isActive }` ولا تُعاد المفاتيح. خطأ: 409 GATEWAY_EXISTS.
 ### GET /stores/:storeId/payment-gateways
 ### POST /stores/:storeId/payment-gateways
 ### PATCH /stores/:storeId/payment-gateways/:id

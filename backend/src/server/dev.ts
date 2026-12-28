@@ -3,6 +3,13 @@ import { createApp } from './app.ts';
 import { r2FromEnv } from '../storage/r2.ts';
 
 const PORT = 4000;
+
+// متغيرات backend/.env إن وُجد. متغيرات النظام لها الأولوية
+try {
+  process.loadEnvFile(new URL('../../.env', import.meta.url));
+} catch (error) {
+  if ((error as { code?: string }).code !== 'ENOENT') throw error;
+}
 const demo = { email: 'demo@matgr.test', password: 'demo-password' };
 
 const server = await createApp({
