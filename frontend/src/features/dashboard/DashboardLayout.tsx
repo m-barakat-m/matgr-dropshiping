@@ -49,7 +49,7 @@ export function DashboardLayout({ storeName, requires, ownerOnly, children }: Pr
   const { state, retry } = useSession();
 
   if (state.status === "loading") return <LoadingState />;
-  if (state.status === "error") return <ErrorState onRetry={retry} />;
+  if (state.status === "error") return <ErrorState onRetry={retry} messageKey={state.messageKey} />;
 
   // تبديل المتاجر يأتي مع المرحلة 2
   const membership = state.status === "ready" ? state.me.stores[0] : undefined;
