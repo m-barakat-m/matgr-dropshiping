@@ -7,6 +7,7 @@ import {
 } from '../orders/orders.ts';
 import { normalizePhone, trackingSteps } from '../orders/tracking.ts';
 import { summarize } from '../orders/stats.ts';
+import { PERIODS, analytics, type Period } from '../orders/analytics.ts';
 import { HttpError, invalid, readBody, send, text, type Body } from './http.ts';
 
 /** بيانات تطوير في الذاكرة */
@@ -111,6 +112,14 @@ export function createStoreRoutes(isRoleInUse: (storeId: string, roleId: string)
         send(response, 200, role);
         return true;
       }
+    }
+
+    if (resource === 'analytics' && method === 'GET' && !id) {
+      require('stats:read');
+      const period = (url.searchParams.get('period') ?? 'week') as Period;
+      if (!PERIODS.includes(period)) throw invalid('period');
+      send(response, 200, analytics(data.orders, period));
+      return true;
     }
 
     if (resource === 'stats' && method === 'GET' && !sub && (!id || id === 'export')) {

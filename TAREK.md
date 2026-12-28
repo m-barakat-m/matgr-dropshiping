@@ -130,3 +130,6 @@
 
 ## متطلبات جديدة | 2026-12-28 (طلب صاحب المشروع)
 - [ ] 🆕 اقرأ `REQUIREMENTS.md` في الجذر، ونفّذ البنود المعلمة باسمك.
+
+## من Mohamed — 2026-12-28 (المحفظة والتحليلات)
+- [ ] 🆕 `/wallet` و`/wallet/topup-requests` و`/wallet/transactions` ورفع الإيصال، و`/stores/:storeId/analytics` جاهزة وموثقة في `docs/02`.

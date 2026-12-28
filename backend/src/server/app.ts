@@ -16,6 +16,7 @@ import { createCouponRoutes } from './coupon-routes.ts';
 import { createCheckout } from './checkout.ts';
 import { createCategoryRoutes } from './category-routes.ts';
 import { createImageRoutes } from './image-routes.ts';
+import { createWalletRoutes } from './wallet-routes.ts';
 import { createSettingsRoutes, THEMES } from './settings-routes.ts';
 import type { R2Config } from '../storage/r2.ts';
 import { loadGeo } from '../geo/geo.ts';
@@ -71,6 +72,7 @@ export async function createApp(options: AppOptions) {
   const accountRoutes = createAccountRoutes(options.webOrigin);
   const couponRoutes = createCouponRoutes();
   const imageRoutes = createImageRoutes(options.r2);
+  const walletRoutes = createWalletRoutes(options.r2);
   const settingsRoutes = createSettingsRoutes(options.secret);
   const categoryRoutes = createCategoryRoutes({
     defaultLocaleOf: (storeId) => team.defaultLocaleOf(storeId), productsOf: productRoutes.productsOf });
@@ -240,6 +242,10 @@ export async function createApp(options: AppOptions) {
           const user = authenticate(request);
           // في التطوير: الحساب التجريبي وحده يملك رصيداً
           if (await accountRoutes(request, response, action, user.id, user.email === options.demo?.email)) return;
+        }
+        if (/^\/v1\/wallet(\/|$)/.test(url.pathname)) {
+          const user = authenticate(request);
+          if (await walletRoutes(request, response, action, user.id, user.email === options.demo?.email)) return;
         }
         const [, governoratesOf] = /^\/v1\/geo\/countries\/([^/]+)\/governorates$/.exec(url.pathname) ?? [];
         const [, citiesOf] = /^\/v1\/geo\/governorates\/([^/]+)\/cities$/.exec(url.pathname) ?? [];

@@ -144,6 +144,12 @@
 ## Wallet (محفظة واحدة لكل تاجر)
 ### GET /wallet
 `{ balance, creditLimit, availableCredit, lockedOrders }` — الـ `balance` قد يكون سالباً.
+
+رفع الإيصال: `POST /wallet/receipts/upload-url` بـ `{ contentType, size }` ← `{ key, uploadUrl, headers }`، ثم `PUT`. التخزين في bucket خاص (`R2_PRIVATE_BUCKET`)؛ دونه 503.
+POST topup-requests: `{ method: vodafone_cash|instapay, amount, senderName, senderPhone, receiptKey }`.
+
+## Analytics
+`GET /stores/:storeId/analytics?period=today|week|month|year` (`stats:read`) ← `{ period, current[], previous[], statuses, products, governorates, paymentMethods, customers: { new, returning } }`، وعنصر السلسلة `{ start, orders, sales, delivered, returned }` بتوقيت القاهرة.
 ### POST /wallet/topup-requests
 ### GET /wallet/topup-requests
 ### GET /wallet/transactions

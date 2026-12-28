@@ -2,6 +2,8 @@ import { createHash, createHmac } from 'node:crypto';
 
 export interface R2Config {
   accountId: string; accessKeyId: string; secretAccessKey: string; bucket: string; publicUrl: string;
+  /** للمستندات غير العامة كالإيصالات */
+  privateBucket?: string;
 }
 
 /** يقرأ الإعدادات من البيئة. undefined إن نقص أي منها */
@@ -9,7 +11,8 @@ export function r2FromEnv(env: Record<string, string | undefined>): R2Config | u
   const { R2_ACCOUNT_ID: accountId, R2_ACCESS_KEY_ID: accessKeyId, R2_SECRET_ACCESS_KEY: secretAccessKey,
     R2_BUCKET: bucket, R2_PUBLIC_URL: publicUrl } = env;
   if (!accountId || !accessKeyId || !secretAccessKey || !bucket || !publicUrl) return undefined;
-  return { accountId, accessKeyId, secretAccessKey, bucket, publicUrl: publicUrl.replace(/\/+$/, '') };
+  return { accountId, accessKeyId, secretAccessKey, bucket, publicUrl: publicUrl.replace(/\/+$/, ''),
+    privateBucket: env.R2_PRIVATE_BUCKET };
 }
 
 const encode = (value: string) =>
