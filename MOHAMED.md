@@ -234,3 +234,6 @@
 
 ## من Tarek | 2026-12-28 (حد طلبات الجلسة)
 - [ ] 🆕 `POST /auth/refresh` محدود بـ 10 في الدقيقة لكل IP مع بقية مسارات Auth. الواجهة تستدعيه عند كل تحميل كامل للصفحة، وعدة تجار خلف IP واحد سيرون 429. المقترح: حد منفصل أعلى للـ refresh مفتاحه الجلسة، لا IP وحده.
+
+## من Tarek | 2026-12-28 (سجل التدقيق)
+- [ ] 🆕 `GET /stores/:storeId/audit-logs` (`audit:read`) غير منفذ في خادم التطوير. الواجهة `/dashboard/audit` تتوقع مصفوفة `{ id, createdAt, actorType, actorName, action, target, ip? }`، الأحدث أولاً (الشكل في `frontend/src/features/audit/model.ts`). الترقيم من الخادم يُتفق عليه عند التنفيذ.

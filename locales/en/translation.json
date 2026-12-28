@@ -139,7 +139,8 @@
       "catalog": "Catalog",
       "sales": "Sales",
       "store": "Store"
-    }
+    },
+    "audit": "Audit log"
   },
   "stats": {
     "sales": "Sales",
@@ -755,7 +756,8 @@
       "unlimitedPriceUsd": "Unlimited plan price (USD)",
       "usdEgpRate": "Exchange rate (EGP per USD)",
       "referralPercent": "Referral commission (%)"
-    }
+    },
+    "audit": "Audit log"
   },
   "account": {
     "menu": "{{name}} | account menu",
@@ -1009,6 +1011,22 @@
         "name": "Bloom",
         "description": "Soft rounded style for beauty and care."
       }
+    }
+  },
+  "audit": {
+    "intro": "Who did what and when. The log is read only.",
+    "time": "Time",
+    "actor": "Actor",
+    "action": "Action",
+    "target": "Item",
+    "ip": "IP address",
+    "system": "System",
+    "unavailable": "The audit log is not available on the server yet.",
+    "actions": {
+      "order_status_changed": "Order status changed",
+      "product_updated": "Product updated",
+      "member_invited": "Member invited",
+      "credit_limit_updated": "Credit limit updated"
     }
   }
 }
