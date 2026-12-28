@@ -8,11 +8,13 @@ import { usePreferences } from "./preferences-context";
 
 export type { Language } from "./preferences-context";
 
-/** شريط اللغة والوضع للصفحات العامة. لوحة التاجر تعرضهما في قائمة الحساب */
+/** شريط اللغة والوضع للصفحات العامة */
 export function Preferences() {
   const { t } = useTranslation();
   const { mode, toggleMode } = usePreferences();
-  if (usePathname()?.startsWith("/dashboard")) return null;
+  // لوحة التاجر والمتجر يعرضانهما داخل شريطهما
+  const pathname = usePathname();
+  if (pathname?.startsWith("/dashboard") || pathname?.startsWith("/store/")) return null;
 
   return (
     <header className="flex flex-wrap items-center justify-end gap-2 border-b border-line p-4 print:hidden">

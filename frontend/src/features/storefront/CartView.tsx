@@ -33,7 +33,7 @@ export function CartView({ subdomain }: { subdomain: string }) {
             {rows.map(({ line, product, stock, price, quantity, total }) => {
               const name = [localized(product.name, i18n.language), ...line.values].join(" / ");
               return (
-                <li key={`${line.slug}:${line.values.join("/")}`} className="flex flex-col gap-3 rounded-lg border border-line p-4">
+                <li key={`${line.slug}:${line.values.join("/")}`} data-store="card" className="flex flex-col gap-3 rounded-lg border border-line p-4">
                   <h2 className="text-xl font-bold">{name}</h2>
                   <p className="text-muted">{money(price)}</p>
                   <div className="flex flex-wrap items-center gap-3">

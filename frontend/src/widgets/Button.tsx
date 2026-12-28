@@ -13,6 +13,7 @@ export function Button({ variant = "primary", type = "button", className = "", .
   return (
     <button
       type={type}
+      data-variant={variant}
       className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-md border px-5 font-bold transition disabled:pointer-events-none disabled:opacity-50 ${variants[variant]} ${className}`}
       {...props}
     />

@@ -588,7 +588,23 @@
     "remove": "Remove",
     "removeItem": "Remove {{name}}",
     "total": "Total before shipping: {{price}}",
-    "noProducts": "No products yet"
+    "noProducts": "No products yet",
+    "home": "Home",
+    "links": "Store links",
+    "whatsapp": "WhatsApp",
+    "previewing": "Preview: this is not what customers see",
+    "heroTitle": "Welcome to our store",
+    "heroText": "Browse our latest products and order easily.",
+    "shopNow": "Shop now",
+    "bannerTitle": "Season offers",
+    "bannerText": "Follow us for what is new.",
+    "topProducts": "Best sellers",
+    "latestProducts": "New arrivals",
+    "social": {
+      "facebook": "Facebook",
+      "instagram": "Instagram",
+      "tiktok": "TikTok"
+    }
   },
   "checkout": {
     "title": "Checkout",
@@ -666,23 +682,11 @@
     "cancelEdit": "Cancel editing"
   },
   "themes": {
-    "theme": "Theme",
-    "names": {
-      "theme-1": "Classic",
-      "theme-2": "Warm"
-    },
-    "mode": "Preview mode",
     "modes": {
       "light": "Light",
       "dark": "Dark"
     },
-    "primary": "Primary color",
-    "font": "Font",
-    "preview": "Store preview",
-    "sampleProduct": "Product name",
-    "sampleText": "A short product description appears here",
-    "lowContrast": "Low contrast. Customers may struggle to read the text",
-    "notSaved": "Theme not saved: saving is not available yet"
+    "lowContrast": "Low contrast. Customers may struggle to read the text"
   },
   "gateways": {
     "enabled": "Enabled",
@@ -843,5 +847,168 @@
       "returning": "Returning customers"
     },
     "range": "{{from}} to {{to}}"
+  },
+  "themeStudio": {
+    "localOnly": "Changes are saved in this browser only until server saving is ready, so customers on their own devices do not see them yet.",
+    "applied": "Theme applied",
+    "published": "Customization published",
+    "saveFailed": "Could not save: browser storage is full or blocked. Use smaller images.",
+    "active": "In use",
+    "preview": "Preview",
+    "previewItem": "Preview {{name}} theme",
+    "use": "Use",
+    "useItem": "Use {{name}} theme",
+    "customize": "Customize",
+    "customizeTitle": "Customize {{name}}",
+    "switchTitle": "Change theme",
+    "switchMessage": "The current colors, layout and fonts will be replaced. Logo, texts and footer details are kept.",
+    "unpublished": "Unpublished changes",
+    "reset": "Restore original theme",
+    "resetMessage": "The draft returns to the original theme, including logo and texts. The published store does not change until you publish.",
+    "discard": "Discard draft",
+    "publish": "Publish",
+    "livePreview": "Live preview",
+    "device": "Device",
+    "devices": {
+      "mobile": "Mobile",
+      "tablet": "Tablet",
+      "desktop": "Desktop"
+    },
+    "mode": "Mode",
+    "tabs": {
+      "colors": "Colors",
+      "layout": "Layout",
+      "cards": "Products",
+      "fonts": "Fonts",
+      "content": "Content"
+    },
+    "colorGroups": {
+      "page": "Page",
+      "navbar": "Top bar and cart",
+      "controls": "Buttons and tabs",
+      "cards": "Cards",
+      "footer": "Footer"
+    },
+    "colors": {
+      "background": "Background",
+      "text": "Text",
+      "mutedText": "Secondary text",
+      "primary": "Primary color",
+      "onPrimary": "Text on primary",
+      "border": "Borders",
+      "navbarBg": "Top bar background",
+      "navbarText": "Top bar text",
+      "buttonBg": "Button background",
+      "buttonText": "Button text",
+      "cartBg": "Cart button background",
+      "cartText": "Cart button text",
+      "cardBg": "Card background",
+      "productCardBg": "Product card background",
+      "tabsBg": "Tabs background",
+      "footerBg": "Footer background",
+      "footerText": "Footer text"
+    },
+    "sectionsOrder": "Order of sections between header and footer",
+    "sections": {
+      "hero": "Hero",
+      "banner": "Ad banner",
+      "topProducts": "Best sellers",
+      "latestProducts": "New arrivals"
+    },
+    "moveUp": "Move {{name}} up",
+    "moveDown": "Move {{name}} down",
+    "navbarStyle": "Top bar style",
+    "navbars": {
+      "classic": "Classic",
+      "centered": "Centered",
+      "pill": "Floating pill"
+    },
+    "sticky": "Stays visible on scroll",
+    "heroStyle": "Hero style",
+    "heroes": {
+      "center": "Centered",
+      "split": "Half text, half image",
+      "editorial": "Editorial"
+    },
+    "corners": "Corner rounding",
+    "cornerNames": {
+      "none": "Sharp",
+      "soft": "Soft",
+      "round": "Round"
+    },
+    "cardStyle": "Card style",
+    "cardStyles": {
+      "bordered": "Bordered",
+      "elevated": "Elevated",
+      "minimal": "Minimal"
+    },
+    "ratio": "Image shape",
+    "ratios": {
+      "square": "Square",
+      "portrait": "Portrait",
+      "landscape": "Landscape"
+    },
+    "columns": "Columns on large screens",
+    "count": "Number of products",
+    "roles": {
+      "heading": "Headings",
+      "description": "Descriptions",
+      "button": "Buttons",
+      "productText": "Product names and descriptions"
+    },
+    "fontSample": "متجرك الجديد | Your new store 123",
+    "arabicFont": "Arabic font",
+    "englishFont": "English font",
+    "size": "Size",
+    "sizes": {
+      "sm": "Small",
+      "md": "Medium",
+      "lg": "Large",
+      "xl": "Extra large"
+    },
+    "emptyText": "Empty text shows the default text.",
+    "identity": "Store identity",
+    "title": "Title",
+    "text": "Text",
+    "bannerImage": "Banner image",
+    "footer": "Footer",
+    "about": "About the store",
+    "address": "Address",
+    "languages": {
+      "ar": "Arabic",
+      "en": "English"
+    },
+    "contacts": {
+      "phone": "Phone",
+      "whatsapp": "WhatsApp number with country code",
+      "email": "Email",
+      "facebook": "Facebook link",
+      "instagram": "Instagram link",
+      "tiktok": "TikTok link"
+    },
+    "linkError": "A link starting with https://",
+    "imageTooBig": "Image is too large, choose a smaller one",
+    "themes": {
+      "theme-1": {
+        "name": "Classic",
+        "description": "Clean and direct, fits any product."
+      },
+      "theme-2": {
+        "name": "Warm",
+        "description": "Earthy colors and elegant type for handmade and home goods."
+      },
+      "atelier": {
+        "name": "Atelier",
+        "description": "Calm editorial look with portrait images for fashion."
+      },
+      "volt": {
+        "name": "Volt",
+        "description": "Bold high contrast for sports and electronics."
+      },
+      "bloom": {
+        "name": "Bloom",
+        "description": "Soft rounded style for beauty and care."
+      }
+    }
   }
 }

@@ -21,7 +21,7 @@ export function Tabs({ label, items }: { label: string; items: { key: string; ti
 
   return (
     <div>
-      <div role="tablist" aria-label={label} className="flex gap-2 border-b border-line" onKeyDown={onKeyDown}>
+      <div role="tablist" aria-label={label} className="flex flex-wrap gap-2 border-b border-line" onKeyDown={onKeyDown}>
         {items.map((item, index) => (
           <button
             key={item.key}
