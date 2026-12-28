@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { DashboardLayout, useStoreId } from "@/features/dashboard/DashboardLayout";
 import { store } from "@/features/dashboard/sample";
+import { ApiError } from "@/lib/api";
 import { useResource } from "@/lib/useResource";
 import { Badge, type BadgeTone } from "@/widgets/Badge";
 import { Breadcrumbs } from "@/widgets/Breadcrumbs";
@@ -29,6 +30,8 @@ function WalletContent() {
   const toast = useToast();
   const [amount, setAmount] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  // الخادم لا يقدم المحفظة بعد (REQUIREMENTS.md البند 5)
+  const unavailable = failure instanceof ApiError && failure.code === "NOT_FOUND";
   const invalid = !(Number(amount) > 0);
   const money = new Intl.NumberFormat(`${i18n.language}-u-nu-latn`, { style: "currency", currency: "EGP" });
   const columns: Column<Topup>[] = [
@@ -55,7 +58,9 @@ function WalletContent() {
         <h1 className="text-2xl font-bold">{t("nav.wallet")}</h1>
         {!storeId && <Badge tone="warning">{t("dashboard.sample")}</Badge>}
       </div>
-      {failure ? <ErrorState onRetry={reload} /> : !data ? <LoadingState /> : (
+      {unavailable ? (
+        <p role="status" className="rounded-lg border border-line bg-surface p-4">{t("wallet.unavailable")}</p>
+      ) : failure ? <ErrorState onRetry={reload} /> : !data ? <LoadingState /> : (
         <>
           <div className="grid gap-3 sm:grid-cols-3">
             <StatCard label={t("stats.wallet")} value={money.format(Number(data.balance))} />
@@ -72,16 +77,18 @@ function WalletContent() {
         </>
       )}
 
-      <form noValidate onSubmit={submit} className="flex max-w-xl flex-col gap-3 rounded-lg border border-line p-4">
-        <h2 className="text-xl font-bold">{t("wallet.topup")}</h2>
-        <FormField as="select" label={t("wallet.method")} options={(["vodafone_cash", "instapay"] as const).map((value) => ({ value, label: t(`wallet.methods.${value}`) }))} />
-        <FormField type="number" min="1" inputMode="decimal" required label={t("wallet.amount")} value={amount}
-          onChange={(event) => setAmount(event.target.value)} error={submitted && invalid ? t("wallet.invalidAmount") : undefined} />
-        <FormField label={t("wallet.senderName")} />
-        <FormField type="tel" dir="ltr" label={t("wallet.senderPhone")} />
-        <FileField label={t("wallet.receipt")} accept="image/*" />
-        <Button type="submit">{t("wallet.send")}</Button>
-      </form>
+      {!unavailable && (
+        <form noValidate onSubmit={submit} className="flex max-w-xl flex-col gap-3 rounded-lg border border-line p-4">
+          <h2 className="text-xl font-bold">{t("wallet.topup")}</h2>
+          <FormField as="select" label={t("wallet.method")} options={(["vodafone_cash", "instapay"] as const).map((value) => ({ value, label: t(`wallet.methods.${value}`) }))} />
+          <FormField type="number" min="1" inputMode="decimal" required label={t("wallet.amount")} value={amount}
+            onChange={(event) => setAmount(event.target.value)} error={submitted && invalid ? t("wallet.invalidAmount") : undefined} />
+          <FormField label={t("wallet.senderName")} />
+          <FormField type="tel" dir="ltr" label={t("wallet.senderPhone")} />
+          <FileField label={t("wallet.receipt")} accept="image/*" />
+          <Button type="submit">{t("wallet.send")}</Button>
+        </form>
+      )}
 
       {/* سجل الطلبات بلا عقد بعد، فيظهر في المعاينة فقط */}
       {!storeId && (

@@ -348,7 +348,8 @@
       "rejected": "Rejected"
     },
     "notConnected": "Sending is not connected to the server yet",
-    "locked": "Locked orders: {{number}}. Top up the wallet to unlock them."
+    "locked": "Locked orders: {{number}}. Top up the wallet to unlock them.",
+    "unavailable": "The wallet is not enabled on the server yet. Your balance and top-ups will appear here once it is."
   },
   "team": {
     "member": "Member",
