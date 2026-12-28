@@ -3,6 +3,8 @@ export interface StoreProduct {
   id: string;
   slug: string;
   currency: string;
+  /** روابط صور المنتج، الأولى هي الرئيسية */
+  images?: string[];
   name: Record<string, string>;
   description: Record<string, string>;
   basePrice: string;

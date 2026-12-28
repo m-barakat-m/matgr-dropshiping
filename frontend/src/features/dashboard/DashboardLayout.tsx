@@ -21,6 +21,10 @@ export const usePermissions = () => useContext(PermissionsContext);
 const StoreContext = createContext<string | undefined>(undefined);
 export const useStoreId = () => useContext(StoreContext);
 
+/** عنوان المتجر في الرابط، ومتجر demo في وضع المعاينة */
+const SubdomainContext = createContext("demo");
+export const useStoreSubdomain = () => useContext(SubdomainContext);
+
 /** اسم المتجر المعروض */
 const NameContext = createContext("");
 export const useStoreName = () => useContext(NameContext);
@@ -81,13 +85,15 @@ export function DashboardLayout({ storeName, requires, ownerOnly, children }: Pr
         <main className="min-w-0 flex-1 pt-4">
           <div className="mx-auto max-w-6xl">
             <NameContext.Provider value={name}>
-              <StoreContext.Provider value={membership?.id}>
+              <SubdomainContext.Provider value={membership?.subdomain ?? "demo"}>
+                <StoreContext.Provider value={membership?.id}>
                 <PermissionsContext.Provider value={permissions}>
                   <OwnerContext.Provider value={owner}>
                     {allowed ? children : <p role="alert" className="p-4">{t("errors.FORBIDDEN")}</p>}
                   </OwnerContext.Provider>
                 </PermissionsContext.Provider>
               </StoreContext.Provider>
+                </SubdomainContext.Provider>
             </NameContext.Provider>
           </div>
         </main>

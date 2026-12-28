@@ -33,7 +33,7 @@ export function ProductView({ subdomain, product }: { subdomain: string; product
     <StorefrontShell subdomain={subdomain}>
       <article className="flex max-w-xl flex-col gap-4">
         <h1 className="text-2xl font-bold">{localized(product.name, i18n.language)}</h1>
-        <p className="text-muted">{localized(product.description, i18n.language)}</p>
+        <p data-store="description" className="text-muted">{localized(product.description, i18n.language)}</p>
         {product.options.map((option, index) => (
           <fieldset key={index} className="flex flex-col gap-2">
             <legend className="mb-2 font-bold">{localized(option.name, i18n.language)}</legend>
