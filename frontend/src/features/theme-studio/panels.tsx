@@ -149,21 +149,23 @@ export function CardsPanel({ config, update }: PanelProps) {
 
 export function FontsPanel({ config, update }: PanelProps) {
   const { t } = useTranslation();
+  const { fonts } = config;
+  const set = (change: Partial<typeof fonts>) => update({ fonts: { ...fonts, ...change } });
   return (
     <div className="flex flex-col gap-3">
-      {typeRoles.map((role) => {
-        const style = config.typography[role];
-        const set = (change: Partial<typeof style>) => update({ typography: { ...config.typography, [role]: { ...style, ...change } } });
-        return (
-          <fieldset key={role} className={group}>
-            <legend className="px-1 font-bold">{t(`themeStudio.roles.${role}`)}</legend>
-            <p aria-hidden className="text-lg" style={{ fontFamily: `"${style.fontEn}", "${style.fontAr}"` }}>{t("themeStudio.fontSample")}</p>
-            <Choice label={t("themeStudio.arabicFont")} value={style.fontAr} choices={arabicFonts} onChange={(fontAr) => set({ fontAr })} />
-            <Choice label={t("themeStudio.englishFont")} value={style.fontEn} choices={englishFonts} onChange={(fontEn) => set({ fontEn })} />
-            <Choice label={t("themeStudio.size")} value={style.size} choices={sizes} prefix="themeStudio.sizes" onChange={(size) => set({ size })} />
-          </fieldset>
-        );
-      })}
+      <fieldset className={group}>
+        <legend className="px-1 font-bold">{t("themeStudio.storeFont")}</legend>
+        <p aria-hidden className="text-lg" style={{ fontFamily: `"${fonts.en}", "${fonts.ar}"` }}>{t("themeStudio.fontSample")}</p>
+        <Choice label={t("themeStudio.arabicFont")} value={fonts.ar} choices={arabicFonts} onChange={(ar) => set({ ar })} />
+        <Choice label={t("themeStudio.englishFont")} value={fonts.en} choices={englishFonts} onChange={(en) => set({ en })} />
+      </fieldset>
+      <fieldset className={group}>
+        <legend className="px-1 font-bold">{t("themeStudio.sizesTitle")}</legend>
+        {typeRoles.map((role) => (
+          <Choice key={role} label={t(`themeStudio.roles.${role}`)} value={config.sizes[role]} choices={sizes} prefix="themeStudio.sizes"
+            onChange={(size) => update({ sizes: { ...config.sizes, [role]: size } })} />
+        ))}
+      </fieldset>
     </div>
   );
 }

@@ -24,10 +24,10 @@ export type TypeRole = (typeof typeRoles)[number];
 export const sizes = ["sm", "md", "lg", "xl"] as const;
 export type Size = (typeof sizes)[number];
 export const sizeScale: Record<Size, number> = { sm: 0.875, md: 1, lg: 1.15, xl: 1.3 };
-export interface TextStyle {
-  fontAr: ArabicFont;
-  fontEn: EnglishFont;
-  size: Size;
+/** خط واحد للقالب كله، لكل لغة خطها. الأحجام وحدها تختلف بين العناصر */
+export interface Fonts {
+  ar: ArabicFont;
+  en: EnglishFont;
 }
 
 export const sectionTypes = ["hero", "banner", "topProducts", "latestProducts"] as const;
@@ -59,7 +59,8 @@ export interface ThemeConfig {
   version: 2;
   themeId: ThemeId;
   colors: Record<Mode, Palette>;
-  typography: Record<TypeRole, TextStyle>;
+  fonts: Fonts;
+  sizes: Record<TypeRole, Size>;
   corners: (typeof corners)[number];
   sections: Section[];
   navbar: { style: (typeof navbarStyles)[number]; sticky: boolean };
@@ -132,15 +133,9 @@ export function parseConfig(input: unknown, base: ThemeConfig): ThemeConfig {
     const values = record(record(source.colors)[mode]);
     return Object.fromEntries(colorKeys.map((key) => [key, color(values[key], base.colors[mode][key])])) as Palette;
   };
-  const type = (role: TypeRole): TextStyle => {
-    const value = record(record(source.typography)[role]);
-    const fallback = base.typography[role];
-    return {
-      fontAr: oneOf(arabicFonts, value.fontAr, fallback.fontAr),
-      fontEn: oneOf(englishFonts, value.fontEn, fallback.fontEn),
-      size: oneOf(sizes, value.size, fallback.size),
-    };
-  };
+  const fonts = record(source.fonts);
+  const chosen = record(source.sizes);
+  const size = (role: TypeRole) => oneOf(sizes, chosen[role], base.sizes[role]);
   const navbar = record(source.navbar);
   const hero = record(source.hero);
   const banner = record(source.banner);
@@ -149,7 +144,8 @@ export function parseConfig(input: unknown, base: ThemeConfig): ThemeConfig {
     version: 2,
     themeId: base.themeId,
     colors: { light: palette("light"), dark: palette("dark") },
-    typography: { heading: type("heading"), description: type("description"), button: type("button"), productText: type("productText") },
+    fonts: { ar: oneOf(arabicFonts, fonts.ar, base.fonts.ar), en: oneOf(englishFonts, fonts.en, base.fonts.en) },
+    sizes: { heading: size("heading"), description: size("description"), button: size("button"), productText: size("productText") },
     corners: oneOf(corners, source.corners, base.corners),
     sections: sections(source.sections, base.sections),
     navbar: {

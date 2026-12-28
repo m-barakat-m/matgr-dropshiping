@@ -1011,7 +1011,9 @@
         "name": "Bloom",
         "description": "Soft rounded style for beauty and care."
       }
-    }
+    },
+    "storeFont": "Store font",
+    "sizesTitle": "Text sizes"
   },
   "audit": {
     "intro": "Who did what and when. The log is read only.",

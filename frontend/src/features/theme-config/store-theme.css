@@ -1,10 +1,10 @@
 /* يطبق إعداد القالب داخل المتجر فقط. القيم متغيرات يضعها ThemedSurface */
 .store-theme {
-  font-family: var(--store-description-font);
+  font-family: var(--store-font);
 }
 
 .store-theme :is(h1, h2, h3) {
-  font-family: var(--store-heading-font);
+  font-family: var(--store-font);
   line-height: 1.35;
 }
 
@@ -17,17 +17,17 @@
 }
 
 .store-theme [data-store="description"] {
-  font-family: var(--store-description-font);
+  font-family: var(--store-font);
   font-size: calc(1rem * var(--store-description-scale));
 }
 
 .store-theme [data-store="product-text"] {
-  font-family: var(--store-productText-font);
+  font-family: var(--store-font);
   font-size: calc(1rem * var(--store-productText-scale));
 }
 
 .store-theme :is(button, [data-store="button"]) {
-  font-family: var(--store-button-font);
+  font-family: var(--store-font);
   font-size: calc(1rem * var(--store-button-scale));
   border-radius: var(--store-radius);
 }
