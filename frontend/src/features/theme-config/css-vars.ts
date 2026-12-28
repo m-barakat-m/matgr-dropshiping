@@ -16,11 +16,8 @@ export function themeVars(config: ThemeConfig, mode: Mode): Record<string, strin
     "--store-radius": radius[config.corners],
   };
   for (const key of colorKeys) vars[`--store-${key}`] = palette[key];
-  for (const role of typeRoles) {
-    const style = config.typography[role];
-    // الإنجليزي أولاً: حروفه منه، والحروف العربية من الخط العربي
-    vars[`--store-${role}-font`] = `"${style.fontEn}", "${style.fontAr}", sans-serif`;
-    vars[`--store-${role}-scale`] = String(sizeScale[style.size]);
-  }
+  // الإنجليزي أولاً: حروفه منه، والحروف العربية من الخط العربي
+  vars["--store-font"] = `"${config.fonts.en}", "${config.fonts.ar}", sans-serif`;
+  for (const role of typeRoles) vars[`--store-${role}-scale`] = String(sizeScale[config.sizes[role]]);
   return vars;
 }
