@@ -337,7 +337,6 @@
       "instapay": "InstaPay"
     },
     "amount": "Amount",
-    "invalidAmount": "Enter an amount above zero",
     "senderName": "Sender name",
     "senderPhone": "Sender phone",
     "receipt": "Receipt image",
@@ -350,7 +349,20 @@
     },
     "notConnected": "Sending is not connected to the server yet",
     "locked": "Locked orders: {{number}}. Top up the wallet to unlock them.",
-    "unavailable": "The wallet is not enabled on the server yet. Your balance and top-ups will appear here once it is."
+    "unavailable": "The wallet is not enabled on the server yet. Your balance and top-ups will appear here once it is.",
+    "sent": "Top-up request sent and awaiting review",
+    "history": "Balance history",
+    "type": "Type",
+    "types": {
+      "topup": "Top-up",
+      "order_fee": "Order fee"
+    },
+    "errors": {
+      "amount": "Enter an amount above zero with at most two decimals",
+      "senderName": "Enter the sender name",
+      "senderPhone": "Enter the full sender number",
+      "receipt": "Attach the receipt image"
+    }
   },
   "team": {
     "member": "Member",
@@ -848,7 +860,8 @@
       "new": "New customers",
       "returning": "Returning customers"
     },
-    "range": "{{from}} to {{to}}"
+    "range": "{{from}} to {{to}}",
+    "unavailable": "Store analytics are not available on the server yet."
   },
   "themeStudio": {
     "localOnly": "Changes are saved in this browser only until server saving is ready, so customers on their own devices do not see them yet.",

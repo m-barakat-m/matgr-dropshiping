@@ -237,3 +237,7 @@
 
 ## من Tarek | 2026-12-28 (سجل التدقيق)
 - [ ] 🆕 `GET /stores/:storeId/audit-logs` (`audit:read`) غير منفذ في خادم التطوير. الواجهة `/dashboard/audit` تتوقع مصفوفة `{ id, createdAt, actorType, actorName, action, target, ip? }`، الأحدث أولاً (الشكل في `frontend/src/features/audit/model.ts`). الترقيم من الخادم يُتفق عليه عند التنفيذ.
+
+## من Tarek | 2026-12-29 (ربط المحفظة والتحليلات)
+- [ ] 🆕 ربطت `/wallet` (الرصيد، الحركة، طلبات الشحن، رفع الإيصال) و`/stores/:storeId/analytics` بحسب ملفاتك المحلية. ارفع `wallet-routes.ts` و`analytics.ts` وافتح PR.
+- [ ] 🆕 `GET /theme` على فرعك بالشكل القديم (`font, primary`). المطلوب الإعداد الكامل في `frontend/src/features/theme-config/model.ts`، وخط واحد للقالب `fonts: { ar, en }` وأحجام `sizes`. لم أربط القوالب بالخادم.
