@@ -11,8 +11,8 @@ import { useResource } from "@/lib/useResource";
 import { Badge } from "@/widgets/Badge";
 import { Breadcrumbs } from "@/widgets/Breadcrumbs";
 import { Button } from "@/widgets/Button";
+import { ConfirmDialog } from "@/widgets/ConfirmDialog";
 import { FormField } from "@/widgets/FormField";
-import { Modal } from "@/widgets/Modal";
 import { ErrorState, LoadingState } from "@/widgets/StateViews";
 import { useToast } from "@/widgets/Toast";
 import { connectGateway, listGateways, removeGateway, setGatewayActive, type Gateway } from "./api";
@@ -126,19 +126,13 @@ function GatewaysContent() {
           )}
         </>
       )}
-      <Modal open={removing !== undefined} title={t("gateways.removeItem", { name: nameOf(removing?.provider ?? "") })}
-        onClose={() => setRemoving(undefined)}>
-        <div className="flex flex-col gap-3">
-          <p>{t("gateways.removeMessage")}</p>
-          <Button onClick={() => {
-            const id = removing?.id;
-            setRemoving(undefined);
-            if (id) void act((store) => removeGateway(store, id), "gateways.removed");
-          }}>
-            {t("gateways.remove")}
-          </Button>
-        </div>
-      </Modal>
+      <ConfirmDialog open={removing !== undefined} title={t("gateways.removeItem", { name: nameOf(removing?.provider ?? "") })}
+        message={t("gateways.removeMessage")} onClose={() => setRemoving(undefined)}
+        onConfirm={() => {
+          const id = removing?.id;
+          setRemoving(undefined);
+          if (id) void act((store) => removeGateway(store, id), "gateways.removed");
+        }} />
     </div>
   );
 }

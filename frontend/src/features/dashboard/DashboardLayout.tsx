@@ -8,6 +8,7 @@ import { errorKey } from "@/features/auth/errors";
 import { can } from "@/features/session/permissions";
 import { useSession } from "@/features/session/useSession";
 import { Drawer } from "@/widgets/Drawer";
+import { CONTENT_ID, SkipLink } from "@/widgets/SkipLink";
 import { ErrorState, LoadingState } from "@/widgets/StateViews";
 import { useToast } from "@/widgets/Toast";
 import { Sidebar, type Viewer } from "./Sidebar";
@@ -76,13 +77,14 @@ export function DashboardLayout({ storeName, requires, ownerOnly, children }: Pr
 
   return (
     <div className="flex min-h-dvh flex-col">
+      <SkipLink />
       <TopBar viewer={viewer} onOpenSidebar={() => setOpen(true)}
         onSignOut={state.status === "ready" ? () => void signOut() : undefined} />
       <div className="flex flex-1">
         <aside className="hidden w-64 shrink-0 border-e border-line bg-surface p-3 lg:block print:hidden">
           <Sidebar viewer={viewer} />
         </aside>
-        <main className="min-w-0 flex-1 pt-4">
+        <main id={CONTENT_ID} tabIndex={-1} className="min-w-0 flex-1 pt-4">
           <div className="mx-auto max-w-6xl">
             <NameContext.Provider value={name}>
               <SubdomainContext.Provider value={membership?.subdomain ?? "demo"}>

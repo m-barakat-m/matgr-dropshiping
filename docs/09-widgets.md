@@ -11,8 +11,8 @@
 | `DataTable` | `caption`, `columns[{key, header, value}]`, `rows`, `rowKey`، و `render?` لكل عمود, `pageSize?` | ترتيب وبحث وصفحات في المتصفح |
 | `ToastProvider` / `useToast` | `toast(message, "success" \| "danger")` | النجاح يختفي بعد 6 ثوان، والخطأ يُغلق يدوياً |
 | `EmptyState`, `LoadingState` | - | |
-| `ErrorState` | `onRetry` | |
-| `StatCard` | `label`, `value`, `trend?` | |
+| `ErrorState` | `onRetry`, `messageKey?` | |
+| `StatCard` | `label`, `value`, `change?{text, good}`, `comparedTo?` | التغير يذكر بم يقارن |
 | `Modal`, `Drawer` | `open`, `title`, `onClose`, `children` | مبنيان على `<dialog>` |
 | `ConfirmDialog` | `open`, `title`, `message`, `onConfirm`, `onClose` | |
 | `Tabs` | `label`, `items[{key, title, content}]` | أسهم لوحة المفاتيح تراعي RTL |
@@ -22,6 +22,14 @@
 | `Badge` | `tone`, `children` | |
 | `Tag` | `label`, `onRemove` | |
 | `Preferences` | `languages`, `initialMode` | مبدّل اللغة والوضع |
+| `PreferencesProvider` / `usePreferences` | `languages`, `initialMode` | حالة اللغة والوضع |
+| `LanguageSelect` | `className?` | |
+| `Menu` | `label`, `trigger`, `children` | لوحة منسدلة تغلق بـ Escape وبالضغط خارجها |
+| `SegmentedControl` | `label`, `options[{value,label}]`, `value`, `onChange` | |
+| `Icon` | `name`, `className?` | زخرفية ومخفية عن قارئ الشاشة |
+| `SkipLink` | - | يقفز إلى العنصر بمعرف `CONTENT_ID` |
+| `charts/AxisChart` | `title`, `kind`: bar \| line, `points`, `format`, `axis` | مع جدول بيانات بديل |
+| `charts/BarList` | `title`, `items[{label,value}]` | توزيع بأشرطة أفقية |
 
 ## مثال
 ```tsx
