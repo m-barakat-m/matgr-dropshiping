@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslation } from "react-i18next";
-import { arabicFonts, englishFonts } from "@/features/theme-config/fonts";
+import { arabicFonts, storeFonts } from "@/features/theme-config/fonts";
 import { toDataImage } from "@/features/theme-config/image";
 import {
   cardStyles, columnChoices, corners, countChoices, heroStyles, imageRatios, isLink, modes, navbarStyles, sizes,
@@ -149,15 +149,19 @@ export function CardsPanel({ config, update }: PanelProps) {
 
 export function FontsPanel({ config, update }: PanelProps) {
   const { t } = useTranslation();
-  const { fonts } = config;
-  const set = (change: Partial<typeof fonts>) => update({ fonts: { ...fonts, ...change } });
+  const arabic: readonly string[] = arabicFonts;
   return (
     <div className="flex flex-col gap-3">
       <fieldset className={group}>
         <legend className="px-1 font-bold">{t("themeStudio.storeFont")}</legend>
-        <p aria-hidden className="text-lg" style={{ fontFamily: `"${fonts.en}", "${fonts.ar}"` }}>{t("themeStudio.fontSample")}</p>
-        <Choice label={t("themeStudio.arabicFont")} value={fonts.ar} choices={arabicFonts} onChange={(ar) => set({ ar })} />
-        <Choice label={t("themeStudio.englishFont")} value={fonts.en} choices={englishFonts} onChange={(en) => set({ en })} />
+        <p aria-hidden className="text-lg" style={{ fontFamily: `"${config.font}"` }}>{t("themeStudio.fontSample")}</p>
+        <FormField as="select" label={t("themeStudio.fontName")} value={config.font}
+          options={storeFonts.map((font) => ({ value: font, label: t(arabic.includes(font) ? "themeStudio.fontBoth" : "themeStudio.fontLatin", { name: font }) }))}
+          onChange={(event) => {
+            const next = storeFonts.find((font) => font === event.target.value);
+            if (next) update({ font: next });
+          }} />
+        <p className="text-sm text-muted">{t("themeStudio.fontHint")}</p>
       </fieldset>
       <fieldset className={group}>
         <legend className="px-1 font-bold">{t("themeStudio.sizesTitle")}</legend>

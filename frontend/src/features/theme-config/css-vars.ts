@@ -16,8 +16,8 @@ export function themeVars(config: ThemeConfig, mode: Mode): Record<string, strin
     "--store-radius": radius[config.corners],
   };
   for (const key of colorKeys) vars[`--store-${key}`] = palette[key];
-  // الإنجليزي أولاً: حروفه منه، والحروف العربية من الخط العربي
-  vars["--store-font"] = `"${config.fonts.en}", "${config.fonts.ar}", sans-serif`;
+  // الخطوط الإنجليزية بلا حروف عربية، فتأتي من خط الواجهة
+  vars["--store-font"] = `"${config.font}", Tahoma, "Noto Kufi Arabic", sans-serif`;
   for (const role of typeRoles) vars[`--store-${role}-scale`] = String(sizeScale[config.sizes[role]]);
   return vars;
 }

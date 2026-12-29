@@ -24,14 +24,14 @@ describe("theme config", () => {
     const base = preset("bloom");
     const parsed = parseConfig({
       colors: { light: { primary: "red; background:url(x)" } },
-      fonts: { ar: "Comic Sans" },
+      font: "Comic Sans",
       sizes: { heading: "huge" },
       logo: "javascript:alert(1)",
       banner: { image: "data:text/html;base64,PHA+" },
       sections: [{ type: "banner", enabled: false }, { type: "script", enabled: true }],
     }, base);
     expect(parsed.colors.light.primary).toBe(base.colors.light.primary);
-    expect([parsed.fonts, parsed.sizes]).toEqual([base.fonts, base.sizes]);
+    expect([parsed.font, parsed.sizes]).toEqual([base.font, base.sizes]);
     expect([parsed.logo, parsed.banner.image]).toEqual(["", ""]);
     expect(parsed.sections.map((s) => s.type)).toEqual(["banner", "hero", "topProducts", "latestProducts"]);
     expect(toConfig("{broken")).toBeUndefined();

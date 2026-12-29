@@ -20,6 +20,13 @@ import { KEY_MAX, KEY_MIN, providers, sampleGateways } from "./sample";
 
 const empty = { provider: providers[0].id as string, apiKey: "", apiSecret: "" };
 
+/** الخادم قد يتأخر عن قبول مزود معتمد (مثل Kashier) */
+function problemKey(error: unknown) {
+  if (!(error instanceof ApiError)) return errorKey(error);
+  if (error.code === "GATEWAY_EXISTS") return "gateways.exists";
+  return error.details.some((detail) => detail.field === "provider") ? "gateways.unsupported" : errorKey(error);
+}
+
 function GatewaysContent() {
   const { t } = useTranslation();
   const toast = useToast();
@@ -44,7 +51,7 @@ function GatewaysContent() {
       toast(t(done), "success");
       reload();
     } catch (error) {
-      toast(t(error instanceof ApiError && error.code === "GATEWAY_EXISTS" ? "gateways.exists" : errorKey(error)), "danger");
+      toast(t(problemKey(error)), "danger");
     } finally {
       setBusy(false);
     }
@@ -86,7 +93,7 @@ function GatewaysContent() {
                   <span dir="ltr">{provider.name}</span>
                   <span className="flex flex-wrap items-center gap-2">
                     <Badge tone={gateway?.isActive ? "success" : "neutral"}>
-                      {t(!provider.available ? "gateways.soon" : !gateway ? "gateways.disabled" : gateway.isActive ? "gateways.enabled" : "gateways.paused")}
+                      {t(!gateway ? "gateways.disabled" : gateway.isActive ? "gateways.enabled" : "gateways.paused")}
                     </Badge>
                     {gateway && manageable && (
                       <>
@@ -110,7 +117,7 @@ function GatewaysContent() {
             <form noValidate onSubmit={submit} aria-labelledby="connect-gateway" className="flex flex-col gap-3 rounded-lg border border-line p-4">
               <h2 id="connect-gateway" className="text-xl font-bold">{t("gateways.connect")}</h2>
               <FormField as="select" label={t("gateways.provider")} value={draft.provider}
-                options={providers.filter((provider) => provider.available).map((provider) => ({ value: provider.id, label: provider.name }))}
+                options={providers.map((provider) => ({ value: provider.id, label: provider.name }))}
                 onChange={(event) => setDraft({ ...draft, provider: event.target.value })} />
               <FormField label={t("gateways.apiKey")} {...secret("apiKey")} />
               <FormField label={t("gateways.apiSecret")} {...secret("apiSecret")} />

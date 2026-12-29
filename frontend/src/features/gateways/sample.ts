@@ -1,10 +1,9 @@
 import type { Gateway } from "./api";
 
-/** available: يقبله الخادم حالياً. Kashier ينتظر قرار العقد (REQUIREMENTS.md البند 6) */
 export const providers = [
-  { id: "paymob", name: "Paymob", available: true },
-  { id: "fawry", name: "Fawry", available: true },
-  { id: "kashier", name: "Kashier", available: false },
+  { id: "paymob", name: "Paymob" },
+  { id: "fawry", name: "Fawry" },
+  { id: "kashier", name: "Kashier" },
 ] as const;
 
 /** حدود الخادم لطول المفتاح */
