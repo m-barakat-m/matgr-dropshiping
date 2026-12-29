@@ -1,3 +1,4 @@
+import { cairoNow, fromResponse } from "@/features/analytics/report";
 import { describe, expect, it } from "vitest";
 import { change, previousRange, series, split, sum, type HourSource } from "@/features/analytics/model";
 import { niceTicks } from "@/widgets/charts/scale";
@@ -31,5 +32,19 @@ describe("analytics periods", () => {
   it("picks clean axis ticks", () => {
     expect(niceTicks(9400)).toEqual([0, 2500, 5000, 7500, 10000]);
     expect(niceTicks(0)).toEqual([0, 1, 2, 3, 4]);
+  });
+});
+
+describe("server report", () => {
+  const bucket = (start: string, orders: number) => ({ start, orders, sales: orders * 10, delivered: 0, returned: 0 });
+  const hours = (day: string) => Array.from({ length: 24 }, (_, h) => bucket(`${day} ${String(h).padStart(2, "0")}`, 1));
+
+  it("compares today only with the same hours of yesterday", () => {
+    const report = fromResponse({
+      current: hours("2026-12-29"), previous: hours("2026-12-28"), statuses: [], products: [], governorates: [],
+      paymentMethods: [], customers: { new: 1, returning: 0 },
+    }, "today", cairoNow(new Date("2026-12-29T01:10:00Z")));
+    expect([report.buckets.length, report.now.orders, report.before.orders]).toEqual([4, 4, 4]);
+    expect(report.range.from.toISOString()).toBe("2026-12-28T00:00:00.000Z");
   });
 });

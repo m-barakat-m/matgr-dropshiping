@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { DashboardLayout, useStoreId } from "@/features/dashboard/DashboardLayout";
 import { store } from "@/features/dashboard/sample";
@@ -9,34 +8,39 @@ import { ApiError } from "@/lib/api";
 import { useResource } from "@/lib/useResource";
 import { Badge, type BadgeTone } from "@/widgets/Badge";
 import { Breadcrumbs } from "@/widgets/Breadcrumbs";
-import { Button } from "@/widgets/Button";
 import { DataTable, type Column } from "@/widgets/DataTable";
-import { FileField } from "@/widgets/FileField";
-import { FormField } from "@/widgets/FormField";
 import { StatCard } from "@/widgets/StatCard";
 import { ErrorState, LoadingState } from "@/widgets/StateViews";
-import { useToast } from "@/widgets/Toast";
-import { getBalance } from "./api";
-import { topups, wallet } from "./sample";
+import { getBalance, listTopups, listTransactions } from "./api";
+import type { Topup, Transaction } from "./model";
+import { topups, transactions, wallet } from "./sample";
+import { TopupForm } from "./TopupForm";
 
-type Topup = (typeof topups)[number];
 const tones: Record<Topup["status"], BadgeTone> = { pending: "warning", approved: "success", rejected: "danger" };
 
 /** المحفظة لحساب المالك، ومعرف المتجر يحدد فقط وضع الاتصال */
 function WalletContent() {
   const storeId = useStoreId();
   const { data, failure, reload } = useResource(storeId, getBalance, wallet);
+  const requests = useResource(storeId, listTopups, topups);
+  const history = useResource(storeId, listTransactions, transactions);
   const { t, i18n } = useTranslation();
-  const toast = useToast();
-  const [amount, setAmount] = useState("");
-  const [submitted, setSubmitted] = useState(false);
-  // الخادم لا يقدم المحفظة بعد (REQUIREMENTS.md البند 5)
+  // الخادم لا يقدم المحفظة (REQUIREMENTS.md البند 5)
   const unavailable = failure instanceof ApiError && failure.code === "NOT_FOUND";
-  const invalid = !(Number(amount) > 0);
-  const money = new Intl.NumberFormat(`${i18n.language}-u-nu-latn`, { style: "currency", currency: "EGP" });
-  const columns: Column<Topup>[] = [
+  const locale = `${i18n.language}-u-nu-latn`;
+  const money = new Intl.NumberFormat(locale, { style: "currency", currency: "EGP" });
+  const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
+  const when: Column<Topup | Transaction> = {
+    key: "createdAt", header: t("audit.time"), value: (row) => row.createdAt, render: (row) => date.format(new Date(row.createdAt)),
+  };
+  const amount: Column<Topup | Transaction> = {
+    key: "amount", header: t("wallet.amount"), value: (row) => Number(row.amount),
+    render: (row) => <bdi>{money.format(Number(row.amount))}</bdi>,
+  };
+  const requestColumns: Column<Topup>[] = [
+    when,
     { key: "method", header: t("wallet.method"), value: (row) => t(`wallet.methods.${row.method}`) },
-    { key: "amount", header: t("wallet.amount"), value: (row) => row.amount, render: (row) => money.format(row.amount) },
+    amount,
     {
       key: "status",
       header: t("orders.status.label"),
@@ -44,12 +48,11 @@ function WalletContent() {
       render: (row) => <Badge tone={tones[row.status]}>{t(`wallet.status.${row.status}`)}</Badge>,
     },
   ];
-
-  function submit(event: FormEvent) {
-    event.preventDefault();
-    setSubmitted(true);
-    if (!invalid) toast(t("wallet.notConnected"), "danger");
-  }
+  const historyColumns: Column<Transaction>[] = [
+    when,
+    { key: "type", header: t("wallet.type"), value: (row) => t(`wallet.types.${row.type}`, { defaultValue: row.type }) },
+    amount,
+  ];
 
   return (
     <div className="flex flex-col gap-6 p-4 pt-0">
@@ -74,28 +77,18 @@ function WalletContent() {
               <Link href="/dashboard/orders" className="underline">{t("nav.orders")}</Link>
             </p>
           )}
+          <TopupForm connected={Boolean(storeId)} onSent={requests.reload} />
+          <section className="flex flex-col gap-3">
+            <h2 className="text-xl font-bold">{t("wallet.requests")}</h2>
+            {requests.failure ? <ErrorState onRetry={requests.reload} /> : !requests.data ? <LoadingState />
+              : <DataTable caption={t("wallet.requests")} columns={requestColumns} rows={requests.data} rowKey={(row) => row.id} />}
+          </section>
+          <section className="flex flex-col gap-3">
+            <h2 className="text-xl font-bold">{t("wallet.history")}</h2>
+            {history.failure ? <ErrorState onRetry={history.reload} /> : !history.data ? <LoadingState />
+              : <DataTable caption={t("wallet.history")} columns={historyColumns} rows={history.data} rowKey={(row) => row.id} />}
+          </section>
         </>
-      )}
-
-      {!unavailable && (
-        <form noValidate onSubmit={submit} className="flex max-w-xl flex-col gap-3 rounded-lg border border-line p-4">
-          <h2 className="text-xl font-bold">{t("wallet.topup")}</h2>
-          <FormField as="select" label={t("wallet.method")} options={(["vodafone_cash", "instapay"] as const).map((value) => ({ value, label: t(`wallet.methods.${value}`) }))} />
-          <FormField type="number" min="1" inputMode="decimal" required label={t("wallet.amount")} value={amount}
-            onChange={(event) => setAmount(event.target.value)} error={submitted && invalid ? t("wallet.invalidAmount") : undefined} />
-          <FormField label={t("wallet.senderName")} />
-          <FormField type="tel" dir="ltr" label={t("wallet.senderPhone")} />
-          <FileField label={t("wallet.receipt")} accept="image/*" />
-          <Button type="submit">{t("wallet.send")}</Button>
-        </form>
-      )}
-
-      {/* سجل الطلبات بلا عقد بعد، فيظهر في المعاينة فقط */}
-      {!storeId && (
-        <section className="flex flex-col gap-3">
-          <h2 className="text-xl font-bold">{t("wallet.requests")}</h2>
-          <DataTable caption={t("wallet.requests")} columns={columns} rows={[...topups]} rowKey={(row) => row.id} />
-        </section>
       )}
     </div>
   );

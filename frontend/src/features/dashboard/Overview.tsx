@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Performance } from "@/features/analytics/Performance";
 import { orderColumns } from "@/features/orders/columns";
 import { orders } from "@/features/orders/sample";
+import { API_URL } from "@/lib/api";
 import { Badge } from "@/widgets/Badge";
 import { Breadcrumbs } from "@/widgets/Breadcrumbs";
 import { DataTable } from "@/widgets/DataTable";
@@ -24,9 +25,11 @@ export function Overview() {
         <Breadcrumbs items={[{ label: t("app.name") }, { label: t("nav.overview") }]} />
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-2xl font-bold">{t("nav.overview")}</h1>
-          <Badge tone="warning">{t("dashboard.sample")}</Badge>
+          {!API_URL && <Badge tone="warning">{t("dashboard.sample")}</Badge>}
         </div>
         <Performance currency={store.currency} />
+        {/* ما يلي لم يُربط بعد */}
+        {API_URL && <div><Badge tone="warning">{t("dashboard.sample")}</Badge></div>}
         <div className="grid gap-3 sm:grid-cols-2">
           <StatCard label={t("stats.products")} value={number.format(counts.products)} />
           <StatCard label={t("stats.wallet")} value={money.format(counts.wallet)} />
