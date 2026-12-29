@@ -161,6 +161,12 @@
 - `coupons.type`
 - `coupons.used`
 - `coupons.value`
+- `customers.help`
+- `customers.lastOrder`
+- `customers.ordersCount`
+- `customers.totalSpent`
+- `customers.truncated`
+- `customers.unavailable`
 - `dashboard.month`
 - `dashboard.recentOrders`
 - `dashboard.sample`
@@ -204,10 +210,15 @@
 - `gateways.apiKey`
 - `gateways.apiSecret`
 - `gateways.connect`
+- `gateways.copyWebhook`
+- `gateways.copyWebhookItem`
 - `gateways.disabled`
 - `gateways.enabled`
 - `gateways.notSaved`
 - `gateways.provider`
+- `gateways.webhook`
+- `gateways.webhookCopied`
+- `gateways.webhookCopyFailed`
 - `invitation.accept`
 - `invitation.accepted`
 - `invitation.login`
@@ -216,6 +227,7 @@
 - `invitation.title`
 - `nav.categories`
 - `nav.coupons`
+- `nav.customers`
 - `nav.gateways`
 - `nav.label`
 - `nav.menu`

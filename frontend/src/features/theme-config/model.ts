@@ -3,7 +3,7 @@
  * ألوان hex، وقيم من قوائم مغلقة، ونصوص محدودة الطول، بلا HTML أو CSS حر.
  */
 import { contrast } from "@/features/themes/model";
-import { storeFonts, type StoreFont } from "./fonts";
+import { arabicFonts, englishFonts, type ArabicFont, type EnglishFont } from "./fonts";
 
 export const themeIds = ["theme-1", "theme-2", "atelier", "volt", "bloom"] as const;
 export type ThemeId = (typeof themeIds)[number];
@@ -54,8 +54,8 @@ export interface ThemeConfig {
   version: 2;
   themeId: ThemeId;
   colors: Record<Mode, Palette>;
-  /** خط واحد للمتجر كله. الأحجام وحدها تختلف بين العناصر */
-  font: StoreFont;
+  /** خطان يختارهما المتجر من العشرين: عربي وإنجليزي. الأحجام وحدها تختلف بين العناصر */
+  fonts: { ar: ArabicFont; en: EnglishFont };
   sizes: Record<TypeRole, Size>;
   corners: (typeof corners)[number];
   sections: Section[];
@@ -140,7 +140,10 @@ export function parseConfig(input: unknown, base: ThemeConfig): ThemeConfig {
     version: 2,
     themeId: base.themeId,
     colors: { light: palette("light"), dark: palette("dark") },
-    font: oneOf(storeFonts, source.font, base.font),
+    fonts: {
+      ar: oneOf(arabicFonts, record(source.fonts).ar, base.fonts.ar),
+      en: oneOf(englishFonts, record(source.fonts).en, base.fonts.en),
+    },
     sizes: { heading: size("heading"), description: size("description"), button: size("button"), productText: size("productText") },
     corners: oneOf(corners, source.corners, base.corners),
     sections: sections(source.sections, base.sections),

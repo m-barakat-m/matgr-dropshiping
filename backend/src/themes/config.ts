@@ -55,7 +55,7 @@ const config = object({
   version: one([2]),
   themeId: one(THEME_IDS),
   colors: object({ light: palette, dark: palette }),
-  font: one([...FONTS_AR, ...FONTS_EN]),
+  fonts: object({ ar: one(FONTS_AR), en: one(FONTS_EN) }),
   sizes: object({ heading: size, description: size, button: size, productText: size }),
   corners: one(['none', 'soft', 'round']),
   sections,

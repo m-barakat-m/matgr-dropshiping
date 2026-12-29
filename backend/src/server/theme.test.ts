@@ -10,7 +10,7 @@ const words = { ar: '', en: '' };
 const cards = { style: 'minimal', ratio: 'square', columns: 3, count: 8 };
 const config = {
   version: 2, themeId: 'volt', colors: { light: colors, dark: colors },
-  font: 'Cairo', sizes: { heading: 'lg', description: 'md', button: 'md', productText: 'sm' }, corners: 'soft',
+  fonts: { ar: 'Cairo', en: 'Inter' }, sizes: { heading: 'lg', description: 'md', button: 'md', productText: 'sm' }, corners: 'soft',
   sections: ['hero', 'banner', 'topProducts', 'latestProducts'].map((type) => ({ type, enabled: true })),
   navbar: { style: 'pill', sticky: true }, hero: { style: 'split', title: words, text: words },
   topProducts: cards, latestProducts: cards, banner: { title: words, text: words, image: '' },
@@ -32,7 +32,7 @@ test('theme draft, publish and storefront', async () => {
     token = (await call('POST', '/auth/login', demo)).body.data.accessToken;
     const root = `/stores/${(await call('GET', '/auth/me')).body.data.stores[0].id}/theme`;
     assert.equal((await call('POST', `${root}/publish`)).body.error.code, 'NO_DRAFT');
-    for (const bad of [{ logo: 'javascript:alert(1)' }, { themeId: 'x' }, { hero: { ...config.hero, title: { ar: '<b>', en: '' } } }]) {
+    for (const bad of [{ logo: 'javascript:alert(1)' }, { themeId: 'x' }, { fonts: { ar: 'Comic Sans', en: 'Inter' } }, { hero: { ...config.hero, title: { ar: '<b>', en: '' } } }]) {
       assert.equal((await call('PATCH', root, { ...config, ...bad })).status, 400);
     }
     const saved = await call('PATCH', root, config);

@@ -5,7 +5,7 @@ import { useStoreId } from "@/features/dashboard/DashboardLayout";
 import { errorKey } from "@/features/auth/errors";
 import { uploadsToServer, uploadThemeImage } from "@/features/theme-config/api";
 import { ApiError } from "@/lib/api";
-import { arabicFonts, storeFonts } from "@/features/theme-config/fonts";
+import { arabicFonts, englishFonts } from "@/features/theme-config/fonts";
 import { toDataImage } from "@/features/theme-config/image";
 import {
   cardStyles, columnChoices, corners, countChoices, heroStyles, imageRatios, isLink, modes, navbarStyles, sizes,
@@ -153,17 +153,23 @@ export function CardsPanel({ config, update }: PanelProps) {
 
 export function FontsPanel({ config, update }: PanelProps) {
   const { t } = useTranslation();
-  const arabic: readonly string[] = arabicFonts;
   return (
     <div className="flex flex-col gap-3">
       <fieldset className={group}>
         <legend className="px-1 font-bold">{t("themeStudio.storeFont")}</legend>
-        <p aria-hidden className="text-lg" style={{ fontFamily: `"${config.font}"` }}>{t("themeStudio.fontSample")}</p>
-        <FormField as="select" label={t("themeStudio.fontName")} value={config.font}
-          options={storeFonts.map((font) => ({ value: font, label: t(arabic.includes(font) ? "themeStudio.fontBoth" : "themeStudio.fontLatin", { name: font }) }))}
+        <p aria-hidden className="text-lg" style={{ fontFamily: `"${config.fonts.ar}"` }}>{t("themeStudio.fontSample")}</p>
+        <FormField as="select" label={t("themeStudio.fontArabic")} value={config.fonts.ar}
+          options={arabicFonts.map((font) => ({ value: font, label: font }))}
           onChange={(event) => {
-            const next = storeFonts.find((font) => font === event.target.value);
-            if (next) update({ font: next });
+            const next = arabicFonts.find((font) => font === event.target.value);
+            if (next) update({ fonts: { ...config.fonts, ar: next } });
+          }} />
+        <p aria-hidden className="text-lg" dir="ltr" style={{ fontFamily: `"${config.fonts.en}"` }}>Aa Bb Cc 123</p>
+        <FormField as="select" label={t("themeStudio.fontEnglish")} value={config.fonts.en}
+          options={englishFonts.map((font) => ({ value: font, label: font }))}
+          onChange={(event) => {
+            const next = englishFonts.find((font) => font === event.target.value);
+            if (next) update({ fonts: { ...config.fonts, en: next } });
           }} />
         <p className="text-sm text-muted">{t("themeStudio.fontHint")}</p>
       </fieldset>

@@ -18,7 +18,12 @@ export const PROVIDERS = [
 interface Key { version: number; key: Buffer }
 interface Gateway { id: string; provider: string; mode: 'test' | 'live'; isActive: boolean; verifiedAt: string | null;
   values: Record<string, string> }
-interface AuditEntry { id: string; actorId: string; action: string; target: string; createdAt: string }
+interface AuditEntry { id: string; createdAt: string; actorType: 'user' | 'platform_admin' | 'system'; actorId: string; actorName?: string; action: string; target: string; ip?: string }
+
+interface AuditHooks {
+  record: (entry: { storeId: string; actorType: 'user' | 'platform_admin' | 'system'; actorId: string; actorName: string; action: string; target: string; ip?: string }) => void;
+  listForStore: (storeId: string) => AuditEntry[];
+}
 
 /** GATEWAY_KEYS بصيغة "1:<base64 32 بايت>,2:<...>" والأعلى إصداراً يُستخدم للتشفير */
 export function parseGatewayKeys(value: string | undefined): Key {
@@ -32,7 +37,7 @@ export function parseGatewayKeys(value: string | undefined): Key {
   return keys.reduce((latest, next) => (next.version > latest.version ? next : latest));
 }
 
-export function createSettingsRoutes(gatewayKeys: string | undefined) {
+export function createSettingsRoutes(gatewayKeys: string | undefined, auditHooks?: AuditHooks, baseUrl = 'http://localhost:4000/v1') {
   const gateways = new Map<string, Gateway[]>();
   const audit = new Map<string, AuditEntry[]>();
   const current = parseGatewayKeys(gatewayKeys);
@@ -61,10 +66,11 @@ export function createSettingsRoutes(gatewayKeys: string | undefined) {
     return next;
   }
 
-  const view = ({ id, provider, mode, isActive, verifiedAt, values }: Gateway) => {
+  const view = (storeId: string, { id, provider, mode, isActive, verifiedAt, values }: Gateway) => {
     const fields = PROVIDERS.find((p) => p.id === provider)!.fields;
     const configured = Object.fromEntries(fields.filter((f) => !f.secret && values[f.key]).map((f) => [f.key, values[f.key]]));
-    return { id, provider, mode, isActive, verifiedAt, configured };
+    const webhookUrl = `${baseUrl}/webhooks/payment/${storeId}/${provider}`;
+    return { id, provider, mode, isActive, verifiedAt, configured, webhookUrl };
   };
   const mode = (value: unknown): Gateway['mode'] => {
     if (value !== 'test' && value !== 'live') throw invalid('mode');
@@ -83,12 +89,17 @@ export function createSettingsRoutes(gatewayKeys: string | undefined) {
     };
     const log = audit.get(storeId) ?? [];
     audit.set(storeId, log);
-    const record = (change: string, target: string) =>
-      log.push({ id: randomUUID(), actorId, action: change, target, createdAt: new Date().toISOString() });
+    const record = (change: string, target: string) => {
+      if (auditHooks) {
+        auditHooks.record({ storeId, actorType: 'user', actorId, actorName: actorId, action: change, target });
+      } else {
+        log.push({ id: randomUUID(), actorType: 'user', actorId, action: change, target, createdAt: new Date().toISOString() });
+      }
+    };
 
     if (resource === 'audit-logs' && !id && method === 'GET') {
       require('audit:read');
-      send(response, 200, [...log].reverse());
+      send(response, 200, auditHooks ? [...auditHooks.listForStore(storeId)].reverse() : [...log].reverse());
       return true;
     }
     if (resource !== 'payment-gateways') return false;
@@ -98,7 +109,7 @@ export function createSettingsRoutes(gatewayKeys: string | undefined) {
 
     if (!id && method === 'GET') {
       require('gateways:read');
-      send(response, 200, list.map(view));
+      send(response, 200, list.map((g) => view(storeId, g)));
     } else if (!id && method === 'POST') {
       require('gateways:manage');
       const body = await readBody(request);
@@ -110,7 +121,7 @@ export function createSettingsRoutes(gatewayKeys: string | undefined) {
       if (list.some((g) => g.provider === provider)) throw new HttpError(409, 'GATEWAY_EXISTS');
       list.push(gateway);
       record('gateway.created', gateway.id);
-      send(response, 201, view(gateway));
+      send(response, 201, view(storeId, gateway));
     } else if (id && action === 'verify' && method === 'POST') {
       require('gateways:manage');
       find();
@@ -130,7 +141,7 @@ export function createSettingsRoutes(gatewayKeys: string | undefined) {
       const isActive = verifiedAt ? (body.isActive as boolean | undefined) ?? gateway.isActive : false;
       Object.assign(gateway, { values, mode: nextMode, verifiedAt, isActive });
       record('gateway.updated', gateway.id);
-      send(response, 200, view(gateway));
+      send(response, 200, view(storeId, gateway));
     } else if (id && !action && method === 'DELETE') {
       require('gateways:manage');
       list.splice(list.indexOf(find()), 1);

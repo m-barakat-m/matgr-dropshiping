@@ -11,7 +11,7 @@
 | الحقل | المحتوى |
 |---|---|
 | `colors.light`, `colors.dark` | 17 لوناً لكل وضع (`colorKeys`) |
-| `font` | خط واحد للمتجر كله، من 10 عربية (بها اللاتيني) و10 إنجليزية |
+| `fonts` | خطان يختارهما المتجر: `ar` من 10 عربية و`en` من 10 إنجليزية (قرار صاحب المشروع 2026-12-29، يلغي الخط الواحد) |
 | `sizes` | `heading, description, button, productText` بقيم `sm, md, lg, xl` |
 | `corners` | `none, soft, round` |
 | `sections` | ترتيب وإظهار `hero, banner, topProducts, latestProducts` |
@@ -31,5 +31,5 @@
 - المعاينة: iframe بعنوان `?preview=draft` أو `?preview=<themeId>`، ويقرأ الإعداد من التخزين.
 - مع الخادم: تُحفظ المسودة تلقائياً، و"نشر" ينشرها، وتُرفع الصور إلى التخزين، والزائر يقرأ المنشور من `GET /storefront/:subdomain`.
 - دون مساراته (أو في وضع المعاينة): الحفظ في `localStorage`، فلا يراه العملاء.
-- ينقص الخادم: قبول `font` و`sizes` بدل `typography`.
+- الخادم يقبل `fonts: { ar, en }` و`sizes` بدل `typography` (نُفذ 2026-12-29).
 - تحذير عند تباين أقل من 4.5.

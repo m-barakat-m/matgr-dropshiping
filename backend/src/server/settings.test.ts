@@ -22,6 +22,7 @@ test('payment gateways and stats', async () => {
   const created = await call('POST', `${root}/payment-gateways`, gateway);
   assert.equal(created.status, 201);
   assert.deepEqual(created.body.data.configured, { merchantId: 'MID-1' });
+  assert.match(created.body.data.webhookUrl, /\/webhooks\/payment\/[^/]+\/kashier$/);
   assert.equal((await call('POST', `${root}/payment-gateways`, gateway)).body.error.code, 'GATEWAY_EXISTS');
   assert.equal((await call('POST', `${root}/payment-gateways`, { provider: 'fawry', credentials: {} })).status, 400);
   assert.ok(!(await call('GET', `${root}/payment-gateways`)).raw.includes('12345678'));

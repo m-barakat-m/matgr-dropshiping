@@ -38,7 +38,8 @@
     "page": "Page {{page}} of {{total}}",
     "results_zero": "No results",
     "results_one": "1 result",
-    "results_other": "{{count}} results"
+    "results_other": "{{count}} results",
+    "pagination": "Pagination"
   },
   "showcase": {
     "title": "Component showcase",
@@ -122,6 +123,7 @@
     "overview": "Overview",
     "products": "Products",
     "orders": "Orders",
+    "customers": "Customers",
     "team": "Team",
     "themes": "Themes",
     "wallet": "Wallet",
@@ -311,7 +313,10 @@
     "SLUG_TAKEN": "This link is used by another item",
     "IMAGE_LIMIT": "Image limit reached",
     "STORAGE_ERROR": "Image storage could not be reached",
-    "UPLOADS_UNAVAILABLE": "Image upload is not available right now"
+    "UPLOADS_UNAVAILABLE": "Image upload is not available right now",
+    "TOPUP_ALREADY_REVIEWED": "This request has already been reviewed",
+    "THEME_NOT_FOR_SALE": "Theme is not for sale",
+    "THEME_ALREADY_OWNED": "You already own this theme"
   },
   "stores": {
     "create": "Create store",
@@ -733,6 +738,11 @@
     "verified": "Keys verified",
     "notVerified": "Verify the keys before enabling",
     "verifyUnavailable": "Provider verification is not available on the server yet. Your keys are saved",
+    "webhook": "Webhook URL",
+    "copyWebhook": "Copy link",
+    "copyWebhookItem": "Copy the webhook link of {{name}}",
+    "webhookCopied": "Webhook link copied",
+    "webhookCopyFailed": "Could not copy the link. Copy it manually",
     "fields": {
       "secretKey": "Secret key",
       "publicKey": "Public key",
@@ -759,10 +769,39 @@
     "empty": "No orders in this period",
     "unavailable": "Statistics are not available on the server yet."
   },
+  "customers": {
+    "help": "Customers are grouped from this store's orders only. Spending excludes cancelled, returned and refunded orders.",
+    "ordersCount": "Orders",
+    "totalSpent": "Total spent",
+    "lastOrder": "Last order",
+    "truncated": "Only the first {{count}} customers are shown. Use search to narrow the results.",
+    "unavailable": "The customer list is not available on the server yet."
+  },
   "admin": {
     "title": "Admin panel",
-    "merchants": "Merchants",
-    "stores": "Stores",
+    "merchants": {
+      "description": "Manage merchants, credit limits and account status.",
+      "businessName": "Business name",
+      "editMerchant": "Edit merchant: {{name}}",
+      "currentBalance": "Current balance",
+      "resetLimit": "Reset limit to the top-up tier",
+      "balance": "Balance",
+      "override": "Manual limit",
+      "availableCredit": "Available",
+      "plan": "Plan"
+    },
+    "stores": {
+      "description": "Monitor stores and suspend or activate any store.",
+      "currency": "Currency",
+      "locale": "Default locale",
+      "suspend": "Suspend",
+      "activate": "Activate",
+      "suspendHint": "Suspending blocks the store from access until reactivated.",
+      "activateHint": "The store will resume service after activation.",
+      "toggleItem": "Suspend or activate {{name}}",
+      "suspendTitle": "Suspend store: {{name}}",
+      "activateTitle": "Activate store: {{name}}"
+    },
     "merchant": "Merchant",
     "store": "Store",
     "email": "Email",
@@ -772,13 +811,18 @@
     "suspended": "Suspended",
     "creditLimit": "Credit limit",
     "actions": "Actions",
-    "edit": "Edit limit",
+    "edit": "Edit",
     "editLimit": "Edit limit: {{name}}",
     "reason": "Reason",
     "invalidLimit": "Enter a non-negative number with at most two decimals",
     "notSaved": "Change not saved: saving is not available yet",
-    "pricing": "Pricing",
-    "topups": "Top-up requests",
+    "pricing": {
+      "description": "Pricing rules, monthly free order limit, plan price and exchange rate.",
+      "updatedAt": "Last updated"
+    },
+    "topups": {
+      "description": "Review wallet top-up requests. Approving adds the amount to the merchant balance."
+    },
     "invalidValue": "Enter a valid number within limits",
     "planInEgp": "Unlimited plan: {{price}} per month",
     "amount": "Amount",
@@ -804,9 +848,215 @@
       "defaultCreditLimit": "Starting credit limit (EGP)",
       "unlimitedPriceUsd": "Unlimited plan price (USD)",
       "usdEgpRate": "Exchange rate (EGP per USD)",
-      "referralPercent": "Referral commission (%)"
+      "referralPercent": "Referral commission (%)",
+      "themeAuthorPercent": "Theme author share (%)"
     },
-    "audit": "Audit log"
+    "audit": {
+      "action": "Action",
+      "actorType": "Actor type",
+      "from": "From date",
+      "to": "To date",
+      "details": "Details",
+      "showDetails": "Show"
+    },
+    "apiMissing": "API is not configured. Set NEXT_PUBLIC_API_URL to run the admin panel.",
+    "loginHint": "Merchants sign in from the merchant login page.",
+    "all": "All",
+    "reset": "Reset",
+    "inactive": "Inactive",
+    "reasonInvalid": "Reason must be 2 to 500 characters",
+    "roles": {
+      "super_admin": "Platform super admin",
+      "admin": "Platform admin",
+      "support": "Support",
+      "billing_admin": "Billing admin",
+      "board": "Board"
+    },
+    "groups": {
+      "main": "Overview",
+      "network": "Network",
+      "finance": "Finance",
+      "content": "Content",
+      "operations": "Operations",
+      "system": "System"
+    },
+    "nav": {
+      "overview": "Overview",
+      "merchants": "Merchants",
+      "stores": "Stores",
+      "topups": "Wallets and top-ups",
+      "pricing": "Pricing",
+      "creditTiers": "Credit tiers",
+      "plans": "Plans",
+      "subscriptions": "Subscriptions",
+      "themes": "Themes",
+      "notifications": "Notifications",
+      "orders": "Sales",
+      "analytics": "Analytics",
+      "audit": "Audit log",
+      "integrations": "Integrations",
+      "staff": "Staff"
+    },
+    "login": {
+      "title": "Admin sign in",
+      "subtitle": "This panel is for platform staff only. Use your admin email.",
+      "submit": "Sign in"
+    },
+    "overview": {
+      "description": "Platform performance: merchants, stores, orders, wallets and subscriptions.",
+      "metrics": "Platform metrics",
+      "sales": "Sales",
+      "orders": "Orders",
+      "compared": "Compared with the equivalent previous period",
+      "merchants": "Merchants",
+      "stores": "Stores",
+      "activeStores": "Active",
+      "suspendedStores": "Suspended",
+      "deliveryRate": "Delivery rate",
+      "notAvailable": "Not available",
+      "lockedOrders": "Locked orders",
+      "pendingTopups": "Pending top-ups",
+      "activeSubscriptions": "Active subscriptions",
+      "topStores": "Top stores by sales"
+    },
+    "analytics": {
+      "description": "Sales and order trends for the period compared with the previous period.",
+      "bucket": "Period",
+      "sales": "Sales",
+      "orders": "Orders",
+      "delivered": "Delivered",
+      "returned": "Returned",
+      "previousSales": "Previous period sales",
+      "previousOrders": "Previous period orders",
+      "statuses": "Order status distribution",
+      "topStores": "Top stores by sales",
+      "serviceLevel": "Service level"
+    },
+    "sort": {
+      "label": "Sort",
+      "newest": "Newest",
+      "oldest": "Oldest",
+      "nameAsc": "Name (A-Z)",
+      "mostStores": "Most stores",
+      "highestLimit": "Highest limit"
+    },
+    "themes": {
+      "description": "Review theme marketplace submissions and manage prices and activation.",
+      "slug": "Slug",
+      "owner": "Owner",
+      "platform": "Platform",
+      "price": "Price",
+      "active": "Enabled",
+      "inactive": "Disabled",
+      "purchases": "Purchases",
+      "statuses": {
+        "pending": "Pending review",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      },
+      "review": "Review",
+      "reviewItem": "Review {{slug}}",
+      "editItem": "Edit {{slug}}",
+      "reviewTitle": "Review theme: {{slug}}",
+      "editTitle": "Edit theme: {{slug}}",
+      "reviewHint": "Theme {{slug}} by {{owner}}. Choose the decision and price.",
+      "decision": "Decision",
+      "note": "Note",
+      "rejectReason": "Rejection reason"
+    },
+    "topupStatus": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "creditTiers": {
+      "description": "Credit limit tiers based on total top-ups in the previous month.",
+      "add": "Add tier",
+      "minTopup": "Minimum total top-ups",
+      "limit": "Credit limit",
+      "default": "Default limit",
+      "emptyLimitHint": "Leave the credit limit empty to use the default limit for this tier.",
+      "updatedAt": "Last updated",
+      "addTitle": "Add tier",
+      "editTitle": "Edit tier: {{amount}}",
+      "editItem": "Edit tier {{amount}}"
+    },
+    "plans": {
+      "description": "Plans available to merchants, their prices and activation state.",
+      "active": "Enabled",
+      "inactive": "Disabled",
+      "price": "Price in USD and EGP"
+    },
+    "subscriptions": {
+      "description": "Merchant subscriptions to the unlimited plan and their state.",
+      "plan": "Plan",
+      "priceUsd": "Price (USD)",
+      "amountEgp": "Amount (EGP)",
+      "startsAt": "Start date",
+      "endsAt": "End date",
+      "activeNow": "Active now",
+      "notActive": "Not active"
+    },
+    "notifications": {
+      "description": "Store notifications sent by the platform, and sending a new notification.",
+      "send": "Send notification",
+      "type": "Type",
+      "notificationTitle": "Notification title",
+      "message": "Notification message",
+      "content": "Content",
+      "readState": "Read state",
+      "read": "Read",
+      "unread": "Unread",
+      "sendTitle": "Send a new notification"
+    },
+    "notificationTypes": {
+      "wallet_credit_limit": "Credit limit updated",
+      "store_status": "Store status changed",
+      "wallet_topup_approved": "Wallet top-up approved",
+      "wallet_topup_rejected": "Wallet top-up rejected",
+      "theme_sold": "Theme sale",
+      "theme_reviewed": "Theme review",
+      "admin_message": "Message from admin"
+    },
+    "orders": {
+      "description": "All platform orders with search and filters by store and status.",
+      "locked": "Locked orders",
+      "lockedOnly": "Locked",
+      "unlockedOnly": "Unlocked",
+      "number": "Order number",
+      "customer": "Customer",
+      "hiddenCustomer": "Hidden details",
+      "total": "Total",
+      "items": "Items"
+    },
+    "integrations": {
+      "description": "Shipping carriers and affiliate and dropshipping platforms available to stores.",
+      "carriers": "Shipping carriers",
+      "platforms": "Integration platforms",
+      "name": "Name",
+      "key": "Key",
+      "kind": "Kind",
+      "kinds": {
+        "affiliate": "Affiliate",
+        "dropshipping": "Dropshipping"
+      },
+      "editItem": "Edit {{name}}",
+      "editTitle": "Edit: {{name}}"
+    },
+    "staff": {
+      "description": "Manage platform staff and their roles.",
+      "pendingTitle": "This section is being prepared",
+      "pendingBody": "The platform staff screen is waiting for backend APIs from the backend team.",
+      "pendingItem1": "List platform staff, their roles and account status.",
+      "pendingItem2": "Add a staff member, change their role and deactivate their account.",
+      "pendingItem3": "Protect sensitive operations with admin:merchants and link them to the audit log."
+    },
+    "actorTypes": {
+      "platform_admin": "Platform admin",
+      "user": "Merchant or store member",
+      "customer": "Customer",
+      "system": "System"
+    }
   },
   "account": {
     "menu": "{{name}} | account menu",
@@ -1063,9 +1313,11 @@
     "storeFont": "Store font",
     "sizesTitle": "Text sizes",
     "fontName": "Font",
+    "fontArabic": "Arabic font",
+    "fontEnglish": "English font",
     "fontBoth": "{{name}} (Arabic and English)",
     "fontLatin": "{{name}} (English)",
-    "fontHint": "One font for all store text. English fonts have no Arabic letters, so Arabic then uses Tahoma or the closest fallback.",
+    "fontHint": "Two fonts for the store: Arabic for Arabic content and English for English content. The display language font comes first, the other covers missing glyphs.",
     "notSavedDraft": "The draft was not saved on the server.",
     "invalidField": "Field not accepted: {{field}}"
   },
@@ -1085,7 +1337,24 @@
       "credit_limit_updated": "Credit limit updated",
       "gateway_created": "Payment gateway connected",
       "gateway_updated": "Payment gateway updated",
-      "gateway_deleted": "Payment gateway removed"
+      "gateway_deleted": "Payment gateway removed",
+      "merchant_updated": "Merchant updated",
+      "wallet_credit_limit": "Merchant credit limit updated",
+      "store_status": "Store status changed",
+      "topup_approved": "Top-up approved",
+      "topup_rejected": "Top-up rejected",
+      "pricing_updated": "Pricing updated",
+      "wallet_credit_tier": "Credit tier updated",
+      "notification_sent": "Notification sent",
+      "theme_review": "Theme reviewed",
+      "theme_updated": "Theme updated",
+      "plan_updated": "Plan updated",
+      "carrier_updated": "Carrier updated",
+      "platform_updated": "Platform updated",
+      "integration_ad_updated": "Ad integration updated",
+      "integration_ad_deleted": "Ad integration deleted",
+      "api_key_created": "API key created",
+      "api_key_revoked": "API key revoked"
     }
   }
 }

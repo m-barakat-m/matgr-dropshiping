@@ -46,7 +46,7 @@ export function createShippingRoutes(geo: ReturnType<typeof loadGeo>) {
   async function handle(
     request: IncomingMessage, response: ServerResponse, storeId: string, path: string[],
   ): Promise<void> {
-    const shipping = stores.get(storeId) ?? { countries: new Map(), zones: [] };
+    const shipping: Shipping = stores.get(storeId) ?? { countries: new Map(), zones: [] };
     stores.set(storeId, shipping);
     const [group, id] = path;
     const method = request.method;

@@ -246,5 +246,38 @@ export function createStoreRoutes(isRoleInUse: (storeId: string, roleId: string)
     return sold;
   }
 
-  return { soldOf, open, rolesOf, handle, track, ordersOf, addOrder };
+  function allOrders() {
+    return [...stores.entries()].flatMap(([storeId, data]) => data.orders.map((order) => ({ storeId, order })));
+  }
+
+  function lockedCountOf(storeIds: ReadonlySet<string>): number {
+    let count = 0;
+    for (const [storeId, data] of stores.entries()) {
+      if (!storeIds.has(storeId)) continue;
+      for (const order of data.orders) {
+        if (order.isLocked) count += 1;
+      }
+    }
+    return count;
+  }
+
+  function unlockForMerchant(storeIds: ReadonlySet<string>, tryDebit: (amountMillis: number, orderId: string) => boolean): number {
+    const candidates: OrderRecord[] = [];
+    for (const [storeId, data] of stores.entries()) {
+      if (!storeIds.has(storeId)) continue;
+      for (const order of data.orders) {
+        if (order.isLocked) candidates.push(order);
+      }
+    }
+    candidates.sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.number - b.number);
+    let unlocked = 0;
+    for (const order of candidates) {
+      if (!tryDebit(order.id)) break;
+      order.isLocked = false;
+      unlocked += 1;
+    }
+    return unlocked;
+  }
+
+  return { soldOf, open, rolesOf, handle, track, ordersOf, addOrder, allOrders, lockedCountOf, unlockForMerchant };
 }

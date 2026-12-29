@@ -28,7 +28,7 @@ interface Props {
 }
 
 function Themed({ subdomain, children }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { config, mode, preview, query } = useStoreTheme(subdomain);
   const ready = usePublicTheme(subdomain, Boolean(API_URL) && !preview);
   const href = (path = "") => `${storePath(subdomain)}${path}${query}`;
@@ -36,7 +36,7 @@ function Themed({ subdomain, children }: Props) {
   if (!ready) return <LoadingState />;
 
   return (
-    <div style={themeVars(config, mode) as CSSProperties} className="store-theme flex min-h-dvh flex-col bg-bg text-text">
+    <div style={themeVars(config, mode, i18n.language) as CSSProperties} className="store-theme flex min-h-dvh flex-col bg-bg text-text">
       {preview && <p role="status" className="bg-surface px-4 py-1 text-center text-sm">{t("storefront.previewing")}</p>}
       <SkipLink />
       <StoreNavbar subdomain={subdomain} config={config} href={href} />

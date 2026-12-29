@@ -58,7 +58,12 @@ export function createImageRoutes(config: R2Config | undefined, request_: typeof
       const url = text(await readBody(request), 'url', 1, 2000);
       if (!product.images.includes(url)) throw new HttpError(404, 'NOT_FOUND');
       const key = decodeURIComponent(url.slice(config.publicUrl.length + 1));
-      const deleted = await request_(r2Url(config, 'DELETE', key), { method: 'DELETE' });
+      let deleted: Response;
+      try {
+        deleted = await request_(r2Url(config, 'DELETE', key), { method: 'DELETE' });
+      } catch {
+        throw new HttpError(502, 'STORAGE_ERROR');
+      }
       if (!deleted.ok) throw new HttpError(502, 'STORAGE_ERROR');
       product.images = product.images.filter((image) => image !== url);
       return send(response, 200, { images: product.images });

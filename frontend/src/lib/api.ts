@@ -15,6 +15,19 @@ export class ApiError extends Error {
   }
 }
 
+/** بيانات الترقيم التي يعيدها الخادم مع القوائم */
+export interface PageMeta {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+
+interface Envelope<T> {
+  data: T;
+  meta?: PageMeta;
+}
+
 export interface User {
   id: string;
   name: string;
@@ -70,13 +83,23 @@ export function createClient(refreshPath: string) {
     return new ApiError(payload?.error?.code ?? "UNKNOWN", payload?.error?.details);
   }
 
+  async function read<T>(response: Response): Promise<Envelope<T>> {
+    const payload = await response.json().catch(() => null);
+    if (!payload?.success) {
+      throw new ApiError(payload?.error?.code ?? "UNKNOWN", payload?.error?.details);
+    }
+    return { data: payload.data as T, meta: payload.meta as PageMeta | undefined };
+  }
+
   async function send<T>(path: string, options: Options): Promise<T> {
     const response = await call(path, options);
     if (response.status === 204 || response.status === 202) return undefined as T;
+    return (await read<T>(response)).data;
+  }
 
-    const payload = await response.clone().json().catch(() => null);
-    if (!payload?.success) throw await failure(response);
-    return payload.data as T;
+  async function sendPage<T>(path: string, options: Options): Promise<Envelope<T>> {
+    const response = await call(path, options);
+    return read<T>(response);
   }
 
   /** للملفات النصية مثل CSV، والأخطاء تبقى JSON */
@@ -112,9 +135,13 @@ export function createClient(refreshPath: string) {
 
   const request = <T>(path: string, options: Options = {}) => renewing(() => send<T>(path, options));
   const requestText = (path: string) => renewing(() => sendText(path));
+  const requestPage = <T>(path: string, options: Options = {}) => renewing(() => sendPage<T>(path, options));
 
-  return { setSession, hasAccessToken: () => accessToken !== null, refreshSession, request, requestText };
+  return { setSession, hasAccessToken: () => accessToken !== null, refreshSession, request, requestText, requestPage };
 }
 
 /** جلسة التاجر */
 export const { setSession, hasAccessToken, refreshSession, request, requestText } = createClient("/auth/refresh");
+
+/** جلسة أدمن المنصة، مستقلة تماماً عن جلسة التاجر */
+export const adminClient = createClient("/admin/auth/refresh");

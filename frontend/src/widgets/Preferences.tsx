@@ -12,9 +12,13 @@ export type { Language } from "./preferences-context";
 export function Preferences() {
   const { t } = useTranslation();
   const { mode, toggleMode } = usePreferences();
-  // لوحة التاجر والمتجر يعرضانهما داخل شريطهما
+  // لوحة التاجر والمتجر والأدمن يعرضونها داخل شريطهم، عدا شاشة دخول الأدمن
   const pathname = usePathname();
-  if (pathname?.startsWith("/dashboard") || pathname?.startsWith("/store/")) return null;
+  if (
+    pathname?.startsWith("/dashboard") ||
+    pathname?.startsWith("/store/") ||
+    (pathname?.startsWith("/admin") && pathname !== "/admin/login")
+  ) return null;
 
   return (
     <header className="flex flex-wrap items-center justify-end gap-2 border-b border-line p-4 print:hidden">

@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dir *)",
+      "Bash(npm run *)",
+      "Bash(npm test)",
+      "Bash(npx *)"
+    ]
+  },
+  "$version": 4
+}

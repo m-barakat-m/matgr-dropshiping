@@ -6,7 +6,7 @@ import { quantityOf, stockOf } from "@/features/storefront/cart";
 import { findVariant, initialSelection, localized, type StoreProduct } from "@/features/storefront/model";
 import { useStoreMoney } from "@/features/storefront/StorefrontShell";
 import { useCart } from "@/features/storefront/useCart";
-import { useStoreProducts } from "@/features/storefront/useStoreProducts";
+import { useCartProducts } from "@/features/storefront/useStoreProducts";
 import { Button } from "@/widgets/Button";
 import { ErrorState, LoadingState } from "@/widgets/StateViews";
 import { useToast } from "@/widgets/Toast";
@@ -87,7 +87,7 @@ function Details({ subdomain, product, card }: { subdomain: string; product: Sto
 
 export function ThemedProduct({ slug, productBase, ...frame }: ThemedProps & { slug: string }) {
   const { t } = useTranslation();
-  const { data, failure, reload } = useStoreProducts(frame.subdomain);
+  const { data, failure, reload } = useCartProducts(frame.subdomain, [slug]);
   const product = data?.find((item) => item.slug === slug);
 
   return (

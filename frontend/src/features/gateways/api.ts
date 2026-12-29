@@ -21,6 +21,8 @@ export interface Gateway {
   mode: GatewayMode;
   isActive: boolean;
   verifiedAt: string | null;
+  /** رابط استقبال مدفوعات هذا المزود، يعيده الخادم مع كل عرض */
+  webhookUrl: string;
 }
 
 const base = (storeId: string) => `/stores/${storeId}/payment-gateways`;
