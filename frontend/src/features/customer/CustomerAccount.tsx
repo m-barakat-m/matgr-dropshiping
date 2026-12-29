@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { errorKey } from "@/features/auth/errors";
+import { StorefrontShell } from "@/features/storefront/StorefrontShell";
 import { API_URL, ApiError, type User } from "@/lib/api";
 import { Badge } from "@/widgets/Badge";
 import { Button } from "@/widgets/Button";
@@ -52,33 +53,35 @@ export function CustomerAccount({ subdomain }: { subdomain: string }) {
   }
 
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-6 p-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-bold">{t("customer.title")}</h1>
-        {!API_URL && <Badge tone="warning">{t("dashboard.sample")}</Badge>}
+    <StorefrontShell subdomain={subdomain}>
+      <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="text-2xl font-bold">{t("customer.title")}</h1>
+          {!API_URL && <Badge tone="warning">{t("dashboard.sample")}</Badge>}
+        </div>
+        <Link href={`/store/${encodeURIComponent(subdomain)}/track`} className="underline">{t("tracking.title")}</Link>
+        {state.status === "loading" && <LoadingState />}
+        {state.status === "error" && <ErrorState onRetry={() => { setState({ status: "loading" }); void load(); }} />}
+        {state.status === "noStore" && <p role="alert" className="text-danger">{t("errors.STORE_NOT_FOUND")}</p>}
+        {state.status === "signedOut" && <CustomerForm subdomain={subdomain} onSignedIn={() => { setState({ status: "loading" }); void load(); }} />}
+        {state.status === "ready" && (
+          <>
+            {state.user && (
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p>
+                  <span className="font-bold">{state.user.name}</span>{" "}
+                  <span dir="ltr" className="text-muted">{state.user.email}</span>
+                </p>
+                <Button variant="secondary" onClick={() => void logout()}>{t("auth.logout")}</Button>
+              </div>
+            )}
+            <section className="flex flex-col gap-3">
+              <h2 className="text-xl font-bold">{t("customer.orders")}</h2>
+              <OrderList orders={state.orders} />
+            </section>
+          </>
+        )}
       </div>
-      <Link href={`/store/${encodeURIComponent(subdomain)}/track`} className="underline">{t("tracking.title")}</Link>
-      {state.status === "loading" && <LoadingState />}
-      {state.status === "error" && <ErrorState onRetry={() => { setState({ status: "loading" }); void load(); }} />}
-      {state.status === "noStore" && <p role="alert" className="text-danger">{t("errors.STORE_NOT_FOUND")}</p>}
-      {state.status === "signedOut" && <CustomerForm subdomain={subdomain} onSignedIn={() => { setState({ status: "loading" }); void load(); }} />}
-      {state.status === "ready" && (
-        <>
-          {state.user && (
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <p>
-                <span className="font-bold">{state.user.name}</span>{" "}
-                <span dir="ltr" className="text-muted">{state.user.email}</span>
-              </p>
-              <Button variant="secondary" onClick={() => void logout()}>{t("auth.logout")}</Button>
-            </div>
-          )}
-          <section className="flex flex-col gap-3">
-            <h2 className="text-xl font-bold">{t("customer.orders")}</h2>
-            <OrderList orders={state.orders} />
-          </section>
-        </>
-      )}
-    </main>
+    </StorefrontShell>
   );
 }
