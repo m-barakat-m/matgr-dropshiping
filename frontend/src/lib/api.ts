@@ -47,15 +47,14 @@ export function createClient(refreshPath: string) {
     accessToken = session?.accessToken ?? null;
   };
 
-  async function send<T>(path: string, { method = "GET", body, csrf }: Options): Promise<T> {
+  async function call(path: string, { method = "GET", body, csrf }: Options): Promise<Response> {
     const headers: Record<string, string> = {};
     if (body !== undefined) headers["Content-Type"] = "application/json";
     if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
     if (csrf) headers["X-CSRF"] = "1";
 
-    let response: Response;
     try {
-      response = await fetch(`${API_URL}${path}`, {
+      return await fetch(`${API_URL}${path}`, {
         method,
         headers,
         credentials: "include",
@@ -64,11 +63,27 @@ export function createClient(refreshPath: string) {
     } catch {
       throw new ApiError("NETWORK");
     }
+  }
+
+  async function failure(response: Response): Promise<ApiError> {
+    const payload = await response.json().catch(() => null);
+    return new ApiError(payload?.error?.code ?? "UNKNOWN", payload?.error?.details);
+  }
+
+  async function send<T>(path: string, options: Options): Promise<T> {
+    const response = await call(path, options);
     if (response.status === 204 || response.status === 202) return undefined as T;
 
-    const payload = await response.json().catch(() => null);
-    if (!payload?.success) throw new ApiError(payload?.error?.code ?? "UNKNOWN", payload?.error?.details);
+    const payload = await response.clone().json().catch(() => null);
+    if (!payload?.success) throw await failure(response);
     return payload.data as T;
+  }
+
+  /** للملفات النصية مثل CSV، والأخطاء تبقى JSON */
+  async function sendText(path: string): Promise<string> {
+    const response = await call(path, {});
+    if (!response.ok) throw await failure(response);
+    return response.text();
   }
 
   /**
@@ -85,18 +100,21 @@ export function createClient(refreshPath: string) {
     return refreshing;
   }
 
-  async function request<T>(path: string, options: Options = {}): Promise<T> {
+  async function renewing<T>(run: () => Promise<T>): Promise<T> {
     try {
-      return await send<T>(path, options);
+      return await run();
     } catch (error) {
       if (!(error instanceof ApiError) || error.code !== "TOKEN_EXPIRED") throw error;
       await refreshSession();
-      return send<T>(path, options);
+      return run();
     }
   }
 
-  return { setSession, hasAccessToken: () => accessToken !== null, refreshSession, request };
+  const request = <T>(path: string, options: Options = {}) => renewing(() => send<T>(path, options));
+  const requestText = (path: string) => renewing(() => sendText(path));
+
+  return { setSession, hasAccessToken: () => accessToken !== null, refreshSession, request, requestText };
 }
 
 /** جلسة التاجر */
-export const { setSession, hasAccessToken, refreshSession, request } = createClient("/auth/refresh");
+export const { setSession, hasAccessToken, refreshSession, request, requestText } = createClient("/auth/refresh");
