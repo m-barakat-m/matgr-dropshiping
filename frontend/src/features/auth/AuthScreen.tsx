@@ -75,7 +75,7 @@ export function AuthScreen({ mode, oauthError, referralCode }: Props) {
           {t(failure)}
         </p>
       )}
-      <form noValidate onSubmit={form.submit} className="flex flex-col gap-3">
+      <form noValidate onSubmit={form.submit} className="flex flex-col gap-4">
         {fields.map((field) => {
           const error = form.errors[field];
           return (
@@ -90,22 +90,26 @@ export function AuthScreen({ mode, oauthError, referralCode }: Props) {
             />
           );
         })}
-        <Button type="submit" disabled={busy}>
+        {mode === "login" && (
+          <Link href="/forgot-password" className="-mt-2 self-end text-sm text-primary underline">
+            {t("auth.forgot.link")}
+          </Link>
+        )}
+        <Button type="submit" disabled={busy} className="w-full">
           {t(`auth.${mode}.submit`)}
         </Button>
       </form>
-      {mode === "login" && (
-        <Link href="/forgot-password" className="underline">
-          {t("auth.forgot.link")}
-        </Link>
-      )}
+      <p className="flex items-center gap-3 text-sm text-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
+        {t("auth.or")}
+      </p>
       <Button
         variant="secondary"
+        className="w-full"
         onClick={() => (API_URL ? window.location.assign(googleUrl) : toast(t("auth.notConnected"), "danger"))}
       >
         {t("auth.google")}
       </Button>
-      <Link href={`/${other}`} className="text-center underline">
+      <Link href={`/${other}`} className="text-center text-primary underline">
         {t(`auth.${mode}.switch`)}
       </Link>
     </AuthCard>

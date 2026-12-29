@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import type { AddressInfo } from 'node:net';
 import { createApp } from './app.ts';
 
-test('theme, payment gateways and stats', async () => {
+test('payment gateways and stats', async () => {
   const demo = { email: 'd@x.co', password: 'password1' };
   const server = await createApp({ webOrigin: 'http://localhost:3000', secret: 's', sendLink: () => {}, demo });
   await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
@@ -18,17 +18,17 @@ test('theme, payment gateways and stats', async () => {
   token = (await call('POST', '/auth/login', demo)).body.data.accessToken;
   const root = `/stores/${(await call('GET', '/auth/me')).body.data.stores[0].id}`;
 
-  assert.equal((await call('GET', `${root}/theme`)).body.data.themeId, 'theme-1');
-  const theme = { themeId: 'theme-2', primary: { dark: '#AABBCC' } };
-  assert.equal((await call('PATCH', `${root}/theme`, theme)).body.data.primary.dark, '#aabbcc');
-  assert.equal((await call('PATCH', `${root}/theme`, { primary: { light: 'red' } })).status, 400);
-
-  const gateway = { provider: 'paymob', apiKey: 'key-12345678', apiSecret: 'secret-12345678' };
+  const gateway = { provider: 'kashier', credentials: { merchantId: 'MID-1', paymentApiKey: 'key-12345678', secretKey: 'secret-12345678' } };
   const created = await call('POST', `${root}/payment-gateways`, gateway);
   assert.equal(created.status, 201);
+  assert.deepEqual(created.body.data.configured, { merchantId: 'MID-1' });
   assert.equal((await call('POST', `${root}/payment-gateways`, gateway)).body.error.code, 'GATEWAY_EXISTS');
+  assert.equal((await call('POST', `${root}/payment-gateways`, { provider: 'fawry', credentials: {} })).status, 400);
   assert.ok(!(await call('GET', `${root}/payment-gateways`)).raw.includes('12345678'));
-  assert.equal((await call('PATCH', `${root}/payment-gateways/${created.body.data.id}`, { isActive: true })).body.data.isActive, true);
+  const path = `${root}/payment-gateways/${created.body.data.id}`;
+  assert.equal((await call('PATCH', path, { isActive: true })).body.error.code, 'NOT_VERIFIED');
+  assert.equal((await call('POST', `${path}/verify`)).status, 501);
+  assert.equal((await call('GET', `${root}/audit-logs`)).body.data.length, 1);
 
   const stats = (await call('GET', `${root}/stats`)).body.data;
   assert.equal(stats.orders, 5);

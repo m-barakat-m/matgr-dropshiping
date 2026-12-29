@@ -136,7 +136,13 @@
 | cancelled, refunded | لا شيء |
 
 ## Themes
-`GET /themes` ← `[{ id }]`. `GET/PATCH /stores/:storeId/theme` (`themes:read` / `themes:customize`) ← `{ themeId, font: Tahoma|Noto Kufi Arabic, primary: { light?, dark? } }`، الألوان `#rrggbb`.
+- `GET /themes` ← `[{ id }]`: `theme-1, theme-2, atelier, volt, bloom`.
+- `GET /stores/:storeId/theme` (`themes:read`) ← `{ draft, published, publishedAt }` (كل منها قد يكون null).
+- `PATCH` نفس المسار (`themes:customize`): `ThemeConfig` كاملاً بالإصدار 2، يحفظ المسودة. الحقل الخاطئ يُرفض 400 ولا يُصحح؛ الصور والروابط `https` أو فارغة.
+- `POST .../theme/publish` ينشر المسودة؛ 409 NO_DRAFT.
+- `POST .../theme/media/upload-url`: `{ kind: logo|banner, contentType, size ≤ 2MB }` ← `{ uploadUrl, headers, publicUrl }`.
+- `GET /storefront/:subdomain` عام ← `{ name, currency, defaultLocale, logoUrl, countryId, theme }`.
+- `GET /storefront/:subdomain/products?sort=top|latest`.
 ### GET /themes
 ### GET /stores/:storeId/theme
 ### PATCH /stores/:storeId/theme

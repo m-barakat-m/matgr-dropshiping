@@ -1,0 +1,75 @@
+/* يطبق إعداد القالب داخل المتجر فقط. القيم متغيرات يضعها ThemedSurface */
+.store-theme {
+  font-family: var(--store-font);
+}
+
+.store-theme :is(h1, h2, h3) {
+  font-family: var(--store-font);
+  line-height: 1.35;
+}
+
+.store-theme h1 {
+  font-size: calc(1.875rem * var(--store-heading-scale));
+}
+
+.store-theme h2 {
+  font-size: calc(1.25rem * var(--store-heading-scale));
+}
+
+.store-theme [data-store="description"] {
+  font-family: var(--store-font);
+  font-size: calc(1rem * var(--store-description-scale));
+}
+
+.store-theme [data-store="product-text"] {
+  font-family: var(--store-font);
+  font-size: calc(1rem * var(--store-productText-scale));
+}
+
+.store-theme :is(button, [data-store="button"]) {
+  font-family: var(--store-font);
+  font-size: calc(1rem * var(--store-button-scale));
+  border-radius: var(--store-radius);
+}
+
+.store-theme :is(button[data-variant="primary"], [data-store="button"]) {
+  background: var(--store-buttonBg);
+  color: var(--store-buttonText);
+  border-color: var(--store-buttonBg);
+}
+
+.store-theme [data-store="card"] {
+  background: var(--store-cardBg);
+  border-radius: var(--store-radius);
+}
+
+.store-theme [data-store="product-card"] {
+  background: var(--store-productCardBg);
+  border-radius: var(--store-radius);
+}
+
+.store-theme [role="tablist"] {
+  background: var(--store-tabsBg);
+}
+
+.store-theme [data-store="navbar"] {
+  background: var(--store-navbarBg);
+  color: var(--store-navbarText);
+}
+
+.store-theme [data-store="navbar"] :is(select, button:not([data-store="cart"])) {
+  background: var(--store-navbarBg);
+  color: var(--store-navbarText);
+  border-color: currentColor;
+}
+
+.store-theme [data-store="cart"] {
+  background: var(--store-cartBg);
+  color: var(--store-cartText);
+  border-radius: var(--store-radius);
+}
+
+.store-theme [data-store="footer"] {
+  background: var(--store-footerBg);
+  color: var(--store-footerText);
+}

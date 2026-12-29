@@ -1,21 +1,35 @@
 # Theme System
 
-> المسؤولان: Tarek + Mohamed | مسودة
+> المسؤولان: Tarek + Mohamed | الإصدار 2
 
 ## البنية
-`themes/theme-1/` و `themes/theme-2/`، ولكل قالب:
-- `tokens.json`: قيم light و dark بأسماء `docs/08-design-system.md`.
-- `config_schema.json`: الخصائص المسموح للتاجر تعديلها وأنواعها.
-- مكونات الـ layout.
+- القوالب: `theme-1, theme-2, atelier, volt, bloom`. قيمها الأساسية في `frontend/src/features/theme-config/presets.ts`.
+- المصدر المعتمد لشكل الإعداد والتحقق: `theme-config/model.ts` (`ThemeConfig` و`parseConfig`).
+- المتجر: `features/storefront/`. المعرض والتخصيص: `features/theme-studio/`.
+
+## ما يخصصه التاجر
+| الحقل | المحتوى |
+|---|---|
+| `colors.light`, `colors.dark` | 17 لوناً لكل وضع (`colorKeys`) |
+| `font` | خط واحد للمتجر كله، من 10 عربية (بها اللاتيني) و10 إنجليزية |
+| `sizes` | `heading, description, button, productText` بقيم `sm, md, lg, xl` |
+| `corners` | `none, soft, round` |
+| `sections` | ترتيب وإظهار `hero, banner, topProducts, latestProducts` |
+| `navbar`, `hero` | النمط، وتثبيت النافبار، ونصوص الواجهة الرئيسية |
+| `topProducts`, `latestProducts` | نمط البطاقة ونسبة الصورة والأعمدة والعدد |
+| `banner`, `logo`, `footer` | النصوص والصور وبيانات التواصل |
 
 ## التطبيق
-1. API يعيد القالب المختار وتعديلات التاجر.
-2. تُدمج فوق `tokens.json` وتتحول إلى CSS Variables على الخادم (لتجنب وميض الألوان).
-3. العميل يبدّل light/dark فقط.
+`themeVars` تحول الإعداد إلى CSS Variables حسب الوضع، و`store-theme.css` يطبقها. العميل يبدّل light/dark فقط.
 
 ## الأمان
-- القيم تُتحقق مقابل `config_schema` في الواجهة والخادم.
-- لا CSS أو HTML حر من التاجر. الخطوط من قائمة معتمدة.
+- الخادم يطبق تحقق `parseConfig` نفسه: ألوان `#rrggbb`، قيم من قوائم مغلقة، نصوص حتى 300 حرف.
+- الصور `https` أو `data:image` (png, jpeg, webp). الأخيرة مؤقتة إلى أن يجهز الرفع.
+- لا CSS أو HTML حر. الخطوط مستضافة مع المشروع.
 
-## المعاينة الحية
-iframe لواجهة المتجر يستقبل التعديلات عبر `postMessage` مع التحقق من origin، ولا يُحفظ شيء قبل ضغط "حفظ". تحذير عند ضعف التباين.
+## المسودة والنشر والمعاينة
+- المعاينة: iframe بعنوان `?preview=draft` أو `?preview=<themeId>`، ويقرأ الإعداد من التخزين.
+- مع الخادم: تُحفظ المسودة تلقائياً، و"نشر" ينشرها، وتُرفع الصور إلى التخزين، والزائر يقرأ المنشور من `GET /storefront/:subdomain`.
+- دون مساراته (أو في وضع المعاينة): الحفظ في `localStorage`، فلا يراه العملاء.
+- ينقص الخادم: قبول `font` و`sizes` بدل `typography`.
+- تحذير عند تباين أقل من 4.5.

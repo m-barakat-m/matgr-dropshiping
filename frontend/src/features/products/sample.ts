@@ -6,5 +6,4 @@ export const products = [
   { id: "4", name: "Canvas Bag", category: "accessories", price: 410, stock: 18 },
 ] as const;
 
-export const categories = ["clothes", "shoes", "accessories"] as const;
 export const LOW_STOCK = 5;

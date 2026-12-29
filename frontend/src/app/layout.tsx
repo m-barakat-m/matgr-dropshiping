@@ -1,5 +1,5 @@
-import "@fontsource/noto-kufi-arabic/400.css";
-import "@fontsource/noto-kufi-arabic/700.css";
+import "@fontsource/noto-sans-arabic/400.css";
+import "@fontsource/noto-sans-arabic/700.css";
 import "./globals.css";
 import type { ReactNode } from "react";
 import { cookies } from "next/headers";

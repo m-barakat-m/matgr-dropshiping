@@ -11,7 +11,7 @@ SELECT unnest(string_to_array(
   'orders:read orders:create orders:update orders:update_status orders:cancel orders:refund '
   'customers:read customers:export invoices:print '
   'wallet:read wallet:topup_request gateways:read gateways:manage '
-  'stats:read stats:export marketing:manage themes:read themes:customize '
+  'stats:read stats:export marketing:manage themes:read themes:customize shipping:manage coupons:manage '
   'admin:merchants admin:stores admin:wallet admin:themes admin:pricing admin:audit '
   'admin:merchants:read admin:stores:read admin:orders:read', ' '))
 ON CONFLICT (key) DO NOTHING;
@@ -22,6 +22,7 @@ INSERT INTO seed_roles VALUES
   ('admin', 'platform', 'admin:merchants admin:stores admin:wallet admin:themes admin:pricing admin:audit'),
   ('support', 'platform', 'admin:merchants:read admin:stores:read admin:orders:read'),
   ('billing_admin', 'platform', 'admin:wallet admin:pricing admin:audit'),
+  ('board', 'platform', 'admin:pricing admin:wallet admin:audit'),
   ('owner', 'store', '*'),
   ('general_manager', 'store', '*'),
   ('general_supervisor', 'store', 'settings:read products:read categories:read products:create products:update categories:create categories:update orders:read orders:update orders:update_status customers:read invoices:print inventory:read inventory:adjust orders:create orders:cancel staff:read stats:read'),

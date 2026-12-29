@@ -60,6 +60,26 @@ try {
     foreach ($t in Get-ChildItem 'db\tests\*.sql' | Sort-Object Name) {
         Invoke-Psql @('-d', $db, '-f', "db/tests/$($t.Name)") $t.Name
     }
+    # backup and restore check: dump the tested database, restore it, compare the seeded data
+    $bin = Split-Path $psql
+    $dump = Join-Path $env:TEMP "$db.dump"
+    $restored = "${db}_restore"
+    & (Join-Path $bin 'pg_dump.exe') -Fc -d $db -f $dump
+    if ($LASTEXITCODE -ne 0) { throw 'FAILED: pg_dump' }
+    Invoke-Psql @('-d', 'postgres', '-c', "CREATE DATABASE $restored ENCODING 'UTF8' TEMPLATE template0") 'create restore database'
+    try {
+        & (Join-Path $bin 'pg_restore.exe') --exit-on-error -d $restored $dump
+        if ($LASTEXITCODE -ne 0) { throw 'FAILED: pg_restore' }
+        $query = 'SELECT (SELECT count(*) FROM cities) || ''/'' || (SELECT count(*) FROM role_permissions) || ''/'' || (SELECT count(*) FROM pg_policies)'
+        $before = & $psql -d $db -tAc $query
+        $after = & $psql -d $restored -tAc $query
+        if ($before -ne $after) { throw "FAILED: restored data differs ($before vs $after)" }
+        Write-Host 'backup and restore check passed'
+    }
+    finally {
+        & $psql -q -d postgres -c "DROP DATABASE $restored"
+        Remove-Item $dump -ErrorAction SilentlyContinue
+    }
     Write-Host 'ALL DATABASE TESTS PASSED' -ForegroundColor Green
 }
 finally {

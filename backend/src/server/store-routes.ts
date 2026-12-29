@@ -236,5 +236,15 @@ export function createStoreRoutes(isRoleInUse: (storeId: string, roleId: string)
     return number;
   }
 
-  return { open, rolesOf, handle, track, ordersOf, addOrder };
+  /** الكمية المطلوبة لكل منتج من الطلبات غير الملغاة */
+  function soldOf(storeId: string): Map<string, number> {
+    const sold = new Map<string, number>();
+    for (const order of stores.get(storeId)?.orders ?? []) {
+      if (order.status === 'cancelled' || order.status === 'returned') continue;
+      for (const item of order.items ?? []) sold.set(item.productId, (sold.get(item.productId) ?? 0) + item.quantity);
+    }
+    return sold;
+  }
+
+  return { soldOf, open, rolesOf, handle, track, ordersOf, addOrder };
 }

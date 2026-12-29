@@ -1,78 +1,101 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { createCipheriv, createHash, randomBytes, randomUUID } from 'node:crypto';
+import { createCipheriv, randomBytes, randomUUID } from 'node:crypto';
 import type { Permission } from '../rbac/permissions.ts';
 import { HttpError, invalid, readBody, send, text, type Body } from './http.ts';
 
-export const THEMES = [{ id: 'theme-1' }, { id: 'theme-2' }];
-const FONTS = ['Tahoma', 'Noto Kufi Arabic'];
-const PROVIDERS = ['stripe', 'paymob', 'fawry'];
+interface Field { key: string; secret: boolean; required: boolean }
+const field = (key: string, secret: boolean, required = true): Field => ({ key, secret, required });
 
-interface Theme { themeId: string; font: string; primary: { light?: string; dark?: string } }
-interface Gateway { id: string; provider: string; isActive: boolean; apiKey: string; apiSecret: string }
+/** الحقول تُراجع من توثيق كل مزود قبل تنفيذ verify. Stripe لا يُعرض لمتجر مصري */
+export const PROVIDERS = [
+  { id: 'paymob', countries: ['EG'], fields: [field('secretKey', true), field('publicKey', false), field('apiKey', true),
+    field('hmacSecret', true), field('integrationIdCard', false), field('integrationIdWallet', false, false)] },
+  { id: 'kashier', countries: ['EG'], fields: [field('merchantId', false), field('paymentApiKey', true), field('secretKey', true)] },
+  { id: 'fawry', countries: ['EG'], fields: [field('merchantCode', false), field('securityKey', true)] },
+  { id: 'stripe', countries: ['AE'], fields: [field('secretKey', true), field('publicKey', false)] },
+];
 
-function primaryColors(value: unknown): Theme['primary'] {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) throw invalid('primary');
-  return Object.fromEntries(Object.entries(value).map(([mode, color]) => {
-    if ((mode !== 'light' && mode !== 'dark') || typeof color !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(color)) {
-      throw invalid('primary');
-    }
-    return [mode, color.toLowerCase()];
-  }));
+interface Key { version: number; key: Buffer }
+interface Gateway { id: string; provider: string; mode: 'test' | 'live'; isActive: boolean; verifiedAt: string | null;
+  values: Record<string, string> }
+interface AuditEntry { id: string; actorId: string; action: string; target: string; createdAt: string }
+
+/** GATEWAY_KEYS بصيغة "1:<base64 32 بايت>,2:<...>" والأعلى إصداراً يُستخدم للتشفير */
+export function parseGatewayKeys(value: string | undefined): Key {
+  if (!value) return { version: 0, key: randomBytes(32) };
+  const keys = value.split(',').map((entry) => {
+    const [version = '', encoded = ''] = entry.trim().split(':');
+    const key = Buffer.from(encoded, 'base64');
+    if (!/^[1-9]\d*$/.test(version) || key.length !== 32) throw new Error('GATEWAY_KEYS غير صالح');
+    return { version: Number(version), key };
+  });
+  return keys.reduce((latest, next) => (next.version > latest.version ? next : latest));
 }
 
-export function createSettingsRoutes(secret: string) {
-  const themes = new Map<string, Theme>();
+export function createSettingsRoutes(gatewayKeys: string | undefined) {
   const gateways = new Map<string, Gateway[]>();
-  const key = createHash('sha256').update(`gateways:${secret}`).digest();
-  /** AES-256-GCM: المفاتيح لا تُخزَّن نصاً ولا تُعاد */
+  const audit = new Map<string, AuditEntry[]>();
+  const current = parseGatewayKeys(gatewayKeys);
+
   const seal = (value: string) => {
     const iv = randomBytes(12);
-    const cipher = createCipheriv('aes-256-gcm', key, iv);
+    const cipher = createCipheriv('aes-256-gcm', current.key, iv);
     const data = Buffer.concat([cipher.update(value, 'utf8'), cipher.final()]);
-    return Buffer.concat([iv, cipher.getAuthTag(), data]).toString('base64');
+    return `${current.version}.${Buffer.concat([iv, cipher.getAuthTag(), data]).toString('base64')}`;
   };
-  const view = ({ id, provider, isActive }: Gateway) => ({ id, provider, isActive });
-  const active = (body: Body, fallback: boolean) => {
-    if (body.isActive === undefined) return fallback;
-    if (typeof body.isActive !== 'boolean') throw invalid('isActive');
-    return body.isActive;
+
+  function credentials(provider: string, body: Body, existing: Record<string, string>): Record<string, string> {
+    const spec = PROVIDERS.find((p) => p.id === provider)!;
+    const input = body.credentials ?? {};
+    if (typeof input !== 'object' || input === null || Array.isArray(input)) throw invalid('credentials');
+    const source = input as Body;
+    if (Object.keys(source).some((k) => !spec.fields.some((f) => f.key === k))) throw invalid('credentials');
+    const next = { ...existing };
+    for (const { key, secret, required } of spec.fields) {
+      if (source[key] !== undefined) {
+        const value = text(source, key, 1, 500).trim();
+        next[key] = secret ? seal(value) : value;
+      }
+      if (required && !next[key]) throw invalid(`credentials.${key}`);
+    }
+    return next;
+  }
+
+  const view = ({ id, provider, mode, isActive, verifiedAt, values }: Gateway) => {
+    const fields = PROVIDERS.find((p) => p.id === provider)!.fields;
+    const configured = Object.fromEntries(fields.filter((f) => !f.secret && values[f.key]).map((f) => [f.key, values[f.key]]));
+    return { id, provider, mode, isActive, verifiedAt, configured };
+  };
+  const mode = (value: unknown): Gateway['mode'] => {
+    if (value !== 'test' && value !== 'live') throw invalid('mode');
+    return value;
   };
 
   /** المستدعي تحقق من العضوية. ترجع false إن لم يطابق المسار */
   return async function handle(
     request: IncomingMessage, response: ServerResponse, storeId: string,
-    resource: string | undefined, path: string[], permissions: readonly Permission[],
+    resource: string | undefined, path: string[], permissions: readonly Permission[], actorId: string,
   ): Promise<boolean> {
-    const [id, extra] = path;
+    const [id, action] = path;
     const method = request.method;
     const require = (permission: Permission) => {
       if (!permissions.includes(permission)) throw new HttpError(403, 'FORBIDDEN');
     };
+    const log = audit.get(storeId) ?? [];
+    audit.set(storeId, log);
+    const record = (change: string, target: string) =>
+      log.push({ id: randomUUID(), actorId, action: change, target, createdAt: new Date().toISOString() });
 
-    if (resource === 'theme' && !id && (method === 'GET' || method === 'PATCH')) {
-      require(method === 'GET' ? 'themes:read' : 'themes:customize');
-      const current = themes.get(storeId) ?? { themeId: 'theme-1', font: 'Tahoma', primary: {} };
-      if (method === 'PATCH') {
-        const body = await readBody(request);
-        const next = { ...current };
-        if (body.themeId !== undefined) {
-          if (!THEMES.some((t) => t.id === body.themeId)) throw invalid('themeId');
-          next.themeId = body.themeId as string;
-        }
-        if (body.font !== undefined) {
-          if (!FONTS.includes(body.font as string)) throw invalid('font');
-          next.font = body.font as string;
-        }
-        if (body.primary !== undefined) next.primary = primaryColors(body.primary);
-        themes.set(storeId, next);
-        send(response, 200, next);
-      } else send(response, 200, current);
+    if (resource === 'audit-logs' && !id && method === 'GET') {
+      require('audit:read');
+      send(response, 200, [...log].reverse());
       return true;
     }
-
-    if (resource !== 'payment-gateways' || extra) return false;
+    if (resource !== 'payment-gateways') return false;
     const list = gateways.get(storeId) ?? [];
     gateways.set(storeId, list);
+    const find = () => list.find((g) => g.id === id) ?? (() => { throw new HttpError(404, 'NOT_FOUND'); })();
+
     if (!id && method === 'GET') {
       require('gateways:read');
       send(response, 200, list.map(view));
@@ -80,27 +103,39 @@ export function createSettingsRoutes(secret: string) {
       require('gateways:manage');
       const body = await readBody(request);
       const provider = text(body, 'provider');
-      if (!PROVIDERS.includes(provider)) throw invalid('provider');
-      const gateway = { id: randomUUID(), provider, isActive: active(body, false),
-        apiKey: seal(text(body, 'apiKey', 8, 500)), apiSecret: seal(text(body, 'apiSecret', 8, 500)) };
+      if (!PROVIDERS.some((p) => p.id === provider)) throw invalid('provider');
+      const gateway: Gateway = { id: randomUUID(), provider, mode: mode(body.mode ?? 'test'), isActive: false,
+        verifiedAt: null, values: credentials(provider, body, {}) };
       // الفحص بعد قراءة الجسم حتى لا يمر طلبان متزامنان
       if (list.some((g) => g.provider === provider)) throw new HttpError(409, 'GATEWAY_EXISTS');
       list.push(gateway);
+      record('gateway.created', gateway.id);
       send(response, 201, view(gateway));
-    } else if (id && (method === 'PATCH' || method === 'DELETE')) {
+    } else if (id && action === 'verify' && method === 'POST') {
       require('gateways:manage');
-      const body = method === 'PATCH' ? await readBody(request) : {};
-      const gateway = list.find((g) => g.id === id);
-      if (!gateway) throw new HttpError(404, 'NOT_FOUND');
-      if (method === 'DELETE') {
-        list.splice(list.indexOf(gateway), 1);
-        send(response, 204);
-      } else {
-        const apiKey = body.apiKey === undefined ? gateway.apiKey : seal(text(body, 'apiKey', 8, 500));
-        const apiSecret = body.apiSecret === undefined ? gateway.apiSecret : seal(text(body, 'apiSecret', 8, 500));
-        Object.assign(gateway, { isActive: active(body, gateway.isActive), apiKey, apiSecret });
-        send(response, 200, view(gateway));
-      }
+      find();
+      // لم يُنفَّذ الاتصال بالمزودين بعد
+      throw new HttpError(501, 'VERIFY_UNAVAILABLE');
+    } else if (id && !action && method === 'PATCH') {
+      require('gateways:manage');
+      const body = await readBody(request);
+      const gateway = find();
+      const values = credentials(gateway.provider, body, gateway.values);
+      const nextMode = body.mode === undefined ? gateway.mode : mode(body.mode);
+      // تغيير المفاتيح أو الوضع يلغي التحقق والتفعيل
+      const changed = body.credentials !== undefined || nextMode !== gateway.mode;
+      const verifiedAt = changed ? null : gateway.verifiedAt;
+      if (body.isActive !== undefined && typeof body.isActive !== 'boolean') throw invalid('isActive');
+      if (body.isActive === true && !verifiedAt) throw new HttpError(409, 'NOT_VERIFIED');
+      const isActive = verifiedAt ? (body.isActive as boolean | undefined) ?? gateway.isActive : false;
+      Object.assign(gateway, { values, mode: nextMode, verifiedAt, isActive });
+      record('gateway.updated', gateway.id);
+      send(response, 200, view(gateway));
+    } else if (id && !action && method === 'DELETE') {
+      require('gateways:manage');
+      list.splice(list.indexOf(find()), 1);
+      record('gateway.deleted', id);
+      send(response, 204);
     } else return false;
     return true;
   };

@@ -1,26 +1,22 @@
 "use client";
 
-import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { Performance } from "@/features/analytics/Performance";
 import { orderColumns } from "@/features/orders/columns";
 import { orders } from "@/features/orders/sample";
+import { API_URL } from "@/lib/api";
 import { Badge } from "@/widgets/Badge";
 import { Breadcrumbs } from "@/widgets/Breadcrumbs";
 import { DataTable } from "@/widgets/DataTable";
 import { StatCard } from "@/widgets/StatCard";
-import { Tabs } from "@/widgets/Tabs";
 import { DashboardLayout } from "./DashboardLayout";
-import { SalesChart } from "./SalesChart";
-import { sales, stats, store } from "./sample";
+import { counts, store } from "./sample";
 
 export function Overview() {
   const { t, i18n } = useTranslation();
   const locale = `${i18n.language}-u-nu-latn`;
   const number = new Intl.NumberFormat(locale);
-  const money = useMemo(
-    () => new Intl.NumberFormat(locale, { style: "currency", currency: store.currency, maximumFractionDigits: 0 }),
-    [locale],
-  );
+  const money = new Intl.NumberFormat(locale, { style: "currency", currency: store.currency, maximumFractionDigits: 0 });
   const columns = orderColumns(t, locale);
 
   return (
@@ -29,17 +25,14 @@ export function Overview() {
         <Breadcrumbs items={[{ label: t("app.name") }, { label: t("nav.overview") }]} />
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-2xl font-bold">{t("nav.overview")}</h1>
-          <Badge tone="warning">{t("dashboard.sample")}</Badge>
+          {!API_URL && <Badge tone="warning">{t("dashboard.sample")}</Badge>}
         </div>
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {stats.map((stat) => (
-            <StatCard
-              key={stat.key}
-              label={t(`stats.${stat.key}`)}
-              value={(stat.money ? money : number).format(stat.value)}
-              trend={"trend" in stat ? stat.trend : undefined}
-            />
-          ))}
+        <Performance currency={store.currency} />
+        {/* ما يلي لم يُربط بعد */}
+        {API_URL && <div><Badge tone="warning">{t("dashboard.sample")}</Badge></div>}
+        <div className="grid gap-3 sm:grid-cols-2">
+          <StatCard label={t("stats.products")} value={number.format(counts.products)} />
+          <StatCard label={t("stats.wallet")} value={money.format(counts.wallet)} />
         </div>
         <section className="rounded-lg border border-line p-4">
           <p id="usage">{t("dashboard.usage", { used: store.ordersUsed, total: store.ordersFree })}</p>
@@ -53,17 +46,6 @@ export function Overview() {
           >
             <div className="h-full bg-primary" style={{ width: `${(store.ordersUsed / store.ordersFree) * 100}%` }} />
           </div>
-        </section>
-        <section className="rounded-lg border border-line p-4">
-          <h2 className="mb-2 text-xl font-bold">{t("stats.sales")}</h2>
-          <Tabs
-            label={t("stats.sales")}
-            items={(["week", "month"] as const).map((period) => ({
-              key: period,
-              title: t(`dashboard.${period}`),
-              content: <SalesChart values={sales[period]} format={(value) => money.format(value)} />,
-            }))}
-          />
         </section>
         <section className="flex flex-col gap-3">
           <h2 className="text-xl font-bold">{t("dashboard.recentOrders")}</h2>

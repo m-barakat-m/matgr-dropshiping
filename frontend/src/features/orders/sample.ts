@@ -25,6 +25,6 @@ export function sampleDetails(id: string): OrderDetails | undefined {
   return {
     ...found,
     items: [{ productId: "p1", variantId: "v1", name: { ar: "قميص قطن | أزرق، L", en: "Cotton shirt | Blue, L" }, quantity: 2, unitPrice: unit }],
-    shippingAddress: found.isLocked ? null : { governorate: "الجيزة", city: "الدقي", street: "12 شارع التحرير" },
+    shippingAddress: found.isLocked ? null : { country: "مصر", governorate: "الجيزة", city: "الدقي", street: "12 شارع التحرير" },
   };
 }

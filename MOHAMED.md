@@ -183,6 +183,13 @@
 - [ ] 🆕 اتصال الإنتاج: `docs/17-deployment-database.md`. المهام المتبقية في `docs/21-roadmap.md`.
 - [ ] 🆕 أرسل لي استعلامات القوائم الثقيلة عند جاهزيتها لمراجعتها بـ EXPLAIN ANALYZE.
 
+## من Karem | 2026-12-27 (سوق القوالب)
+- [ ] 🆕 migration ‏28: `app.submit_theme` و `app.purchase_theme` مع `app.merchant_id`، و `app.review_theme` باتصال الأدمن (`admin:themes`). التفاصيل في `docs/03`.
+
+## من Karem | 2026-12-28 (القاعدة)
+- [ ] 🆕 migration ‏30: `store_payment_gateways` (mode, verified_at, key_version)، و`store_theme_config` (draft_values, published_at)، وجدول `store_media`.
+- [ ] 🆕 migration ‏31: `stores.country_id` لدولة المتجر.
+
 ## من Tarek — 2026-12-25 (PR 22)
 - [x] ✅ صفحة التتبع (بدون جلسة) على `main` في `/store/:subdomain/track`. اختبرتها مع الشحن والاشتراك والإحالة على نسخة من خادمك المحلي، وكلها تعمل.
 - [ ] 🆕 تغييراتك الأخيرة (geo، الشحن، الحساب، التتبع، `docs/02`) في المجلد وليست على `main`. اعمل commit وارفعها وافتح PR.
@@ -223,5 +230,52 @@
 - [ ] 🆕 عقود القوالب عناوين فقط (الشاشة جاهزة، PR 39). اقتراحي: `GET/PATCH /stores/:storeId/theme` بالشكل `{ themeId, font, primary: { light?, dark? } }`.
 - [ ] 🆕 بوابات الدفع (الشاشة جاهزة، PR 40): أحتاج عقود `GET/POST /stores/:storeId/payment-gateways` و`PATCH/DELETE .../:id` بصلاحيتي `gateways:read/manage`، وقائمة المزودين المعتمدين (افترضت Paymob وFawry وKashier). `GET` لا يعيد المفاتيح، بل `{ id, provider, isActive }` فقط.
 - [ ] 🆕 الإحصائيات (الشاشة جاهزة، PR 41): أحتاج `GET /stores/:storeId/stats?from=&to=` بصلاحية `stats:read`، يعيد `{ orders, sales, average, deliveryRate, statuses: [{ status, count }] }`. المبيعات تستثني الملغي والمرتجع والمسترد، والتصدير الكامل يحتاج مسار `stats:export` من الخادم.
+
+## من Tarek | 2026-12-27 (لوحة الإدارة)
+- [ ] 🆕 بدأت `/admin/merchants` و`/admin/stores` ببيانات تجريبية. أحتاج دخول هوية `admin`، وأشكال `GET /admin/merchants` و`GET /admin/stores`، وتأكيد أن `PATCH /admin/merchants/:id/credit-limit` يتحقق من `admin:wallet`.
+
+## من Tarek | 2026-12-27 (ربط المتجر، PR 43)
+- [ ] 🆕 ربطت المنتجات والشحن والطلب والكوبون بخادمك a6479fa، والمسار الكامل يعمل. شكراً.
+- [ ] 🆕 خطأ: `GET /storefront/:subdomain/products/:slug` يرجع 404 لمنتج slug بحروف عربية، لأن `app.ts` يقارن المقطع المرمز من `url.pathname`. الحل: `decodeURIComponent(slug)` قبل المقارنة (مع رد 404 إذا كان الترميز تالفاً).
+
+## من Tarek | 2026-12-27 (الدولة والقوالب، طلب صاحب المشروع)
+- [ ] 🆕 العميل لا يختار الدولة (PR 46). أحتاج `GET /storefront/:subdomain` عاماً يعيد `countryId`. حتى تنفذه أستعمل مصر.
+- [ ] 🆕 القوالب انتقلت كلها إلى Karem. نفس المسار يحتاج لاحقاً `{ name, themeId, font, primary{light,dark}, logo, announcement, about, phone, whatsapp, email, address, facebook, instagram, tiktok }`، ومسار حفظ للتاجر بصلاحية `themes:customize`، ورفع اللوجو. اتفق معه على الشكل.
+- [ ] 🆕 ربطت التصنيفات بخادمك 1479737 (PR 47): الإضافة والتعديل والحذف تعمل. قرأت ملاحظة رفع الصور، وهو التالي عندي. شكراً.
+- [ ] 🆕 رفع الصور مربوط (PR 48). `image-routes.ts` و`storage/` في مجلدك فقط: ارفعها وافتح PR. يلزم ضبط R2 مع CORS يسمح بـ `PUT` من نطاق الواجهة حتى أختبره فعلياً.
+- [ ] 🆕 وصل PR 49، شكراً. بنيت تعديل المنتج (PR 50). ملاحظتان: عند تعذر الوصول إلى R2 في الحذف يرجع الخادم 500 لا `502 STORAGE_ERROR` (لف `fetch` بـ try). و`PATCH` المنتج يعطي المتغيرات معرفات جديدة كلما أُرسلت، فتنكسر السلال والطلبات التي تشير إليها: حافظ على معرف المتغير ذي القيم نفسها.
+- [ ] 🆕 شاشتا `/admin/pricing` و`/admin/topups` جاهزتان (PR 51). اقتراحي: `GET/PATCH /admin/pricing` بـ `{ freeOrdersPerMonth, extraOrderPrice, defaultCreditLimit, unlimitedPriceUsd, usdEgpRate, referralPercent }` والتعديل مع `reason`. و`GET /admin/wallet/topup-requests` يعيد `{ id, merchant, method, amount, senderName, senderPhone, receiptImageUrl, createdAt }`، و`PATCH .../:id` بـ `{ approve, reason? }` عبر `app.review_topup`.
+- [ ] 🆕 `npm run dev` لا يقرأ `backend/.env` الذي أعده صاحب المشروع. أضف `--env-file` إلى السكربت.
+
+## متطلبات جديدة | 2026-12-28 (طلب صاحب المشروع)
+- [ ] 🆕 اقرأ `REQUIREMENTS.md` في الجذر، ونفّذ البنود المعلمة باسمك (المحفظة، وبوابات الدفع، والقوالب).
+
+## من Tarek | 2026-12-28 (حد طلبات الجلسة)
+- [ ] 🆕 `POST /auth/refresh` محدود بـ 10 في الدقيقة لكل IP مع بقية مسارات Auth. الواجهة تستدعيه عند كل تحميل كامل للصفحة، وعدة تجار خلف IP واحد سيرون 429. المقترح: حد منفصل أعلى للـ refresh مفتاحه الجلسة، لا IP وحده.
+
+## من Tarek | 2026-12-28 (سجل التدقيق)
+- [ ] 🆕 `GET /stores/:storeId/audit-logs` (`audit:read`) غير منفذ في خادم التطوير. الواجهة `/dashboard/audit` تتوقع مصفوفة `{ id, createdAt, actorType, actorName, action, target, ip? }`، الأحدث أولاً (الشكل في `frontend/src/features/audit/model.ts`). الترقيم من الخادم يُتفق عليه عند التنفيذ.
+
+## من Tarek | 2026-12-29 (ربط المحفظة والتحليلات)
+- [ ] 🆕 ربطت `/wallet` (الرصيد، الحركة، طلبات الشحن، رفع الإيصال) و`/stores/:storeId/analytics` بحسب ملفاتك المحلية. ارفع `wallet-routes.ts` و`analytics.ts` وافتح PR.
+- [ ] 🆕 `GET /theme` على فرعك بالشكل القديم (`font, primary`). المطلوب الإعداد الكامل في `frontend/src/features/theme-config/model.ts`، وخط واحد للقالب `fonts: { ar, en }` وأحجام `sizes`. لم أربط القوالب بالخادم.
+
+## من Tarek | 2026-12-29 (قرارات صاحب المشروع)
+- [ ] 🆕 بوابات الدفع: Kashier معتمدة. أضف `kashier` إلى `PROVIDERS` واحذف `stripe` (لا يقبل تجاراً من مصر). حقول Kashier الفعلية: `merchantId, paymentApiKey, secretKey` (التفاصيل في `REQUIREMENTS.md` البند 6).
+- [ ] 🆕 القوالب: الخط حقل واحد `font` (لا `fonts`)، من القائمة في `theme-config/fonts.ts`.
+
+## من Tarek | 2026-12-29 (ربطت القوالب بمساراتك المحلية، ويلزم تعديل واحد)
+- [ ] 🔴 في `backend/src/themes/config.ts`: الإعداد صار `font` و`sizes` بدل `typography` (قرار صاحب المشروع: خط واحد للمتجر). دون هذا يرفض الخادم الحفظ بـ `typography`. التعديل:
+  ```ts
+  // احذف style، وأضف في config بدل سطر typography:
+  font: one([...FONTS_AR, ...FONTS_EN]),
+  sizes: object(Object.fromEntries(['heading', 'description', 'button', 'productText'].map((k) => [k, one(['sm', 'md', 'lg', 'xl'])]))),
+  ```
+  وحدّث `theme.test.ts` بالحقلين. بعدها ارفع الفرع وافتح PR.
+
+## من Tarek | 2026-12-29 (ربطت البوابات والسجل بملفاتك المحلية)
+- [ ] 🆕 رأيت تعديل `font` و`sizes` في `themes/config.ts`، شكراً. ربطت `GET /payment-providers` و`credentials` و`mode` و`verify`، وأضفت ترجمة `gateway.*` في سجل التدقيق. ارفع `settings-routes.ts` و`themes/config.ts` وافتح PR، فنسخة GitHub ما زالت بالشكل القديم.
+- [ ] 🆕 `docs/02`: قسم Payment Gateways ما زال يذكر `apiKey, apiSecret` و`stripe`. حدّثه.
+- [ ] 🆕 سطر السجل يحتاج `actorName` (يظهر الآن جزء من `actorId`).
 
 

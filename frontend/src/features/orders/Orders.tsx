@@ -15,7 +15,9 @@ import { Modal } from "@/widgets/Modal";
 import { ErrorState, LoadingState } from "@/widgets/StateViews";
 import { useToast } from "@/widgets/Toast";
 import { PAGE_LIMIT, updateOrderStatus } from "./api";
+import { downloadCsv } from "@/lib/download";
 import { orderColumns } from "./columns";
+import { ordersCsv } from "./csv";
 import { cairoDay, nextStatuses, statuses, type Order, type StatusChange } from "./model";
 import { StatusForm } from "./StatusForm";
 import { useOrders } from "./useOrders";
@@ -81,6 +83,12 @@ function OrdersContent() {
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-bold">{t("nav.orders")}</h1>
         {!storeId && <Badge tone="warning">{t("dashboard.sample")}</Badge>}
+        {/* الملف يحوي أسماء العملاء وهواتفهم */}
+        {can(permissions, "customers:export") && (
+          <Button variant="secondary" disabled={!orders?.length} onClick={() => downloadCsv("orders.csv", ordersCsv(orders ?? []))}>
+            {t("orders.export")}
+          </Button>
+        )}
       </div>
       {locked > 0 && <p className="text-warning">{t("orders.lockedHelp", { count: locked })}</p>}
       <p className="text-sm text-muted">{t("reliability.help")}</p>

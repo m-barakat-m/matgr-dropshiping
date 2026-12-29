@@ -24,6 +24,17 @@ const known = [
   "ORDER_NOT_FOUND",
   "STORE_NOT_FOUND",
   "ORDER_REJECTED",
+  "ALREADY_MEMBER",
+  "LAST_OWNER",
+  "OUT_OF_STOCK",
+  "COUPON_INVALID",
+  "COUPON_CODE_TAKEN",
+  "SHIPPING_UNAVAILABLE",
+  "IDEMPOTENCY_CONFLICT",
+  "SLUG_TAKEN",
+  "IMAGE_LIMIT",
+  "STORAGE_ERROR",
+  "UPLOADS_UNAVAILABLE",
 ];
 
 /** مفتاح الترجمة لكود الخطأ القادم من الخادم */

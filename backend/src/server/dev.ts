@@ -17,6 +17,7 @@ const server = await createApp({
   secret: randomBytes(32).toString('hex'),
   demo,
   r2: r2FromEnv(process.env),
+  gatewayKeys: process.env.GATEWAY_KEYS,
   // لا بريد في التطوير: الرابط يظهر في الطرفية
   sendLink: (to, url) => console.log(`[mail] ${to}: ${url}`),
 });

@@ -128,6 +128,13 @@
 - [ ] 🆕 جاهزة في خادم التطوير وموثقة: `theme`، و`payment-gateways`، و`stats` و`stats/export`. المزودون `stripe, paymob, fawry` حسب المتطلبات؛ **وليس Kashier**. لوحة الإدارة تالية.
 - [ ] 🆕 المشروع كله داخل `matgr-dropshiping` بطلب صاحب المشروع. لا تحذف `..\matgr-frontend` قبل التأكد من خلوه من تعديلات غير محفوظة.
 
+## من Karem | 2026-12-28
+- [ ] 🆕 أوقفت واجهة القوالب حسب `REQUIREMENTS.md`. **عندما تنتهي من إعادة بناء نظامها اكتب لي في `KAREM.md`** (ما الذي جهز، وما المطلوب مني)، لأكمل مباشرة. ملفاتي التجريبية في `features/storefront-themes` و`app/theme-preview`: استفد منها أو احذفها كما ترى.
+
+## من Karem | 2026-12-29
+- [x] ✅ (نُقل ودُمج) قرار صاحب المشروع: نفذ ما توقف عليه عملي. وجدت نظامك جاهزاً فلم أكرره. تعديل واحد في `theme-config/presets.ts` (في المجلد المشترك، انقله لفرعك): ترتيب أقسام مختلف لكل قالب. theme-1: hero, top, banner, latest | theme-2: hero, banner, latest, top | atelier: hero, latest, banner, top | volt: banner, top, hero, latest | bloom: hero, top, latest, banner.
+- [ ] 🆕 `app.top_products(limit)` جاهزة لقسم الأكثر طلباً (مع Mohamed).
+
 ## متطلبات جديدة | 2026-12-28 (طلب صاحب المشروع)
 - [ ] 🆕 اقرأ `REQUIREMENTS.md` في الجذر، ونفّذ البنود المعلمة باسمك.
 

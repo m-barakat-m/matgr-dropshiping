@@ -17,7 +17,9 @@ import { createCheckout } from './checkout.ts';
 import { createCategoryRoutes } from './category-routes.ts';
 import { createImageRoutes } from './image-routes.ts';
 import { createWalletRoutes } from './wallet-routes.ts';
-import { createSettingsRoutes, THEMES } from './settings-routes.ts';
+import { PROVIDERS, createSettingsRoutes } from './settings-routes.ts';
+import { createThemeRoutes } from './theme-routes.ts';
+import { THEME_IDS } from '../themes/config.ts';
 import type { R2Config } from '../storage/r2.ts';
 import { loadGeo } from '../geo/geo.ts';
 
@@ -28,6 +30,7 @@ export interface AppOptions {
   sendLink: (email: string, url: string) => void;
   demo?: { email: string; password: string };
   r2?: R2Config;
+  gatewayKeys?: string;
 }
 
 interface User { id: string; name: string; email: string; locale: string; passwordHash: string; verified: boolean }
@@ -73,7 +76,8 @@ export async function createApp(options: AppOptions) {
   const couponRoutes = createCouponRoutes();
   const imageRoutes = createImageRoutes(options.r2);
   const walletRoutes = createWalletRoutes(options.r2);
-  const settingsRoutes = createSettingsRoutes(options.secret);
+  const settingsRoutes = createSettingsRoutes(options.gatewayKeys);
+  const themeRoutes = createThemeRoutes(options.r2);
   const categoryRoutes = createCategoryRoutes({
     defaultLocaleOf: (storeId) => team.defaultLocaleOf(storeId), productsOf: productRoutes.productsOf });
   const checkout = createCheckout({ geo, productsOf: productRoutes.productsOf, shippingPrice: shippingRoutes.quote,
@@ -233,7 +237,10 @@ export async function createApp(options: AppOptions) {
         return;
       case 'GET /v1/themes':
         authenticate(request);
-        return send(response, 200, THEMES);
+        return send(response, 200, THEME_IDS.map((id) => ({ id })));
+      case 'GET /v1/payment-providers':
+        authenticate(request);
+        return send(response, 200, PROVIDERS);
       case 'GET /v1/permissions':
         authenticate(request);
         return send(response, 200, PERMISSIONS);
@@ -260,6 +267,16 @@ export async function createApp(options: AppOptions) {
           if (!store) throw new HttpError(404, 'STORE_NOT_FOUND');
           return send(response, 200, storeRoutes.track(store.id, await readBody(request)));
         }
+        const home = /^\/v1\/storefront\/([^/]+)$/.exec(url.pathname)?.[1];
+        if (home && request.method === 'GET') {
+          const store = team.bySubdomain(home);
+          if (!store) throw new HttpError(404, 'STORE_NOT_FOUND');
+          const theme = themeRoutes.published(store.id);
+          // في التطوير: مصر دولة المتجر
+          const countryId = geo.countries().find((c) => c.name.en === 'Egypt')?.id ?? null;
+          return send(response, 200, { name: store.name, currency: store.currency,
+            defaultLocale: store.defaultLocale, logoUrl: theme?.logo || null, countryId, theme });
+        }
         const [, shopName, section, slug] =
           /^\/v1\/storefront\/([^/]+)\/(products|shipping|orders)(?:\/([^/]+))?$/.exec(url.pathname) ?? [];
         const isPublic = (request.method === 'GET' && (section === 'products' || (section === 'shipping' && !slug)))
@@ -276,6 +293,12 @@ export async function createApp(options: AppOptions) {
             return send(response, 200, price === null ? null : { price });
           }
           const active = productRoutes.productsOf(store.id).filter((p) => p.isActive);
+          const sort = url.searchParams.get('sort');
+          if (sort === 'latest') active.reverse();
+          else if (sort === 'top') {
+            const sold = storeRoutes.soldOf(store.id);
+            active.sort((a, b) => (sold.get(b.id) ?? 0) - (sold.get(a.id) ?? 0));
+          } else if (sort !== null) throw new HttpError(400, 'VALIDATION_ERROR', [{ field: 'sort', code: 'INVALID' }]);
           if (slug) {
             const product = active.find((p) => p.slug === slug);
             if (!product) throw new HttpError(404, 'NOT_FOUND');
@@ -322,7 +345,11 @@ export async function createApp(options: AppOptions) {
             if (resource === 'products') {
               return productRoutes.handle(request, response, url, storeId, rest, permissions);
             }
-            if (await settingsRoutes(request, response, storeId, resource, rest, permissions)) return;
+            if (resource === 'theme') {
+              const owned = team.storesOf(user.id).find((s) => s.id === storeId)!;
+              if (await themeRoutes.handle(request, response, storeId, owned.subdomain, rest, permissions)) return;
+            }
+            if (await settingsRoutes(request, response, storeId, resource, rest, permissions, user.id)) return;
             if (await storeRoutes.handle(request, response, url, storeId, permissions)) return;
           }
         }

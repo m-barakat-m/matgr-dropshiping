@@ -57,22 +57,29 @@ export const cairoDay = (iso: string) =>
 export interface OrderItem {
   productId: string;
   variantId: string | null;
-  /** العقد لا يحدد النوع: نص، أو كائن بمفتاح اللغة كأسماء المنتجات */
-  name: string | Record<string, string>;
+  /** بمفتاح اللغة */
+  name: Record<string, string>;
   quantity: number;
   unitPrice: string;
 }
 
-export interface OrderDetails extends Order {
-  items: OrderItem[];
-  /** null للمحجوب. حقوله غير محددة في العقد بعد */
-  shippingAddress: Record<string, unknown> | string | null;
+export interface ShippingAddress {
+  country: string;
+  governorate: string;
+  city: string;
+  street: string;
+  notes?: string;
 }
 
-export const itemName = (name: OrderItem["name"], locale: string) =>
-  typeof name === "string" ? name : (name[locale] ?? Object.values(name)[0] ?? "");
+export interface OrderDetails extends Order {
+  items: OrderItem[];
+  /** null للمحجوب */
+  shippingAddress: ShippingAddress | null;
+}
 
-/** أسطر العنوان: القيم النصية بترتيبها */
-export const addressLines = (address: OrderDetails["shippingAddress"]) =>
-  address === null ? [] : (typeof address === "string" ? [address] : Object.values(address))
-    .filter((value): value is string => typeof value === "string" && value.trim() !== "");
+export const itemName = (name: OrderItem["name"], locale: string) => name[locale] ?? Object.values(name)[0] ?? "";
+
+/** أسطر العنوان من الأعم إلى الأخص */
+export const addressLines = (address: ShippingAddress | null) =>
+  address === null ? [] : [address.country, address.governorate, address.city, address.street, address.notes]
+    .filter((value): value is string => Boolean(value?.trim()));
