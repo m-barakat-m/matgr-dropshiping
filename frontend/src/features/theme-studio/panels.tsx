@@ -1,6 +1,10 @@
 "use client";
 
 import { useTranslation } from "react-i18next";
+import { useStoreId } from "@/features/dashboard/DashboardLayout";
+import { errorKey } from "@/features/auth/errors";
+import { uploadsToServer, uploadThemeImage } from "@/features/theme-config/api";
+import { ApiError } from "@/lib/api";
 import { arabicFonts, storeFonts } from "@/features/theme-config/fonts";
 import { toDataImage } from "@/features/theme-config/image";
 import {
@@ -174,16 +178,27 @@ export function FontsPanel({ config, update }: PanelProps) {
   );
 }
 
-function ImageField({ label, value, maxWidth, onChange }: { label: string; value: string; maxWidth: number; onChange: (value: string) => void }) {
+interface ImageProps {
+  label: string;
+  kind: "logo" | "banner";
+  value: string;
+  maxWidth: number;
+  onChange: (value: string) => void;
+}
+
+function ImageField({ label, kind, value, maxWidth, onChange }: ImageProps) {
+  const storeId = useStoreId();
   const { t } = useTranslation();
   const toast = useToast();
 
   async function pick(file: File | undefined) {
     if (!file) return;
     try {
-      onChange(await toDataImage(file, maxWidth));
+      const image = await toDataImage(file, maxWidth);
+      onChange(uploadsToServer && storeId ? await uploadThemeImage(storeId, kind, image) : image);
     } catch (error) {
-      toast(t(error instanceof Error && error.message === "imageSize" ? "themeStudio.imageTooBig" : "products.errors.imageType"), "danger");
+      toast(t(error instanceof ApiError ? errorKey(error)
+        : error instanceof Error && error.message === "imageSize" ? "themeStudio.imageTooBig" : "products.errors.imageType"), "danger");
     }
   }
 
@@ -221,7 +236,7 @@ export function ContentPanel({ config, update }: PanelProps) {
       <p className="text-sm text-muted">{t("themeStudio.emptyText")}</p>
       <fieldset className={group}>
         <legend className="px-1 font-bold">{t("themeStudio.identity")}</legend>
-        <ImageField label={t("showcase.logo")} value={config.logo} maxWidth={400} onChange={(logo) => update({ logo })} />
+        <ImageField kind="logo" label={t("showcase.logo")} value={config.logo} maxWidth={400} onChange={(logo) => update({ logo })} />
       </fieldset>
       <fieldset className={group}>
         <legend className="px-1 font-bold">{t("themeStudio.sections.hero")}</legend>
@@ -230,7 +245,7 @@ export function ContentPanel({ config, update }: PanelProps) {
       </fieldset>
       <fieldset className={group}>
         <legend className="px-1 font-bold">{t("themeStudio.sections.banner")}</legend>
-        <ImageField label={t("themeStudio.bannerImage")} value={banner.image} maxWidth={1600} onChange={(image) => update({ banner: { ...banner, image } })} />
+        <ImageField kind="banner" label={t("themeStudio.bannerImage")} value={banner.image} maxWidth={1600} onChange={(image) => update({ banner: { ...banner, image } })} />
         <Bilingual label={t("themeStudio.title")} value={banner.title} onChange={(title) => update({ banner: { ...banner, title } })} />
         <Bilingual label={t("themeStudio.text")} value={banner.text} onChange={(text) => update({ banner: { ...banner, text } })} />
       </fieldset>

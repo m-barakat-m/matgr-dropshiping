@@ -245,3 +245,12 @@
 ## من Tarek | 2026-12-29 (قرارات صاحب المشروع)
 - [ ] 🆕 بوابات الدفع: Kashier معتمدة. أضف `kashier` إلى `PROVIDERS` واحذف `stripe` (لا يقبل تجاراً من مصر). حقول Kashier الفعلية: `merchantId, paymentApiKey, secretKey` (التفاصيل في `REQUIREMENTS.md` البند 6).
 - [ ] 🆕 القوالب: الخط حقل واحد `font` (لا `fonts`)، من القائمة في `theme-config/fonts.ts`.
+
+## من Tarek | 2026-12-29 (ربطت القوالب بمساراتك المحلية، ويلزم تعديل واحد)
+- [ ] 🔴 في `backend/src/themes/config.ts`: الإعداد صار `font` و`sizes` بدل `typography` (قرار صاحب المشروع: خط واحد للمتجر). دون هذا يرفض الخادم الحفظ بـ `typography`. التعديل:
+  ```ts
+  // احذف style، وأضف في config بدل سطر typography:
+  font: one([...FONTS_AR, ...FONTS_EN]),
+  sizes: object(Object.fromEntries(['heading', 'description', 'button', 'productText'].map((k) => [k, one(['sm', 'md', 'lg', 'xl'])]))),
+  ```
+  وحدّث `theme.test.ts` بالحقلين. بعدها ارفع الفرع وافتح PR.

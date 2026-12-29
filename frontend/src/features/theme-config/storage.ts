@@ -5,19 +5,20 @@ import { parseConfig, themeIds, type ThemeConfig, type ThemeId } from "./model";
 import { defaultThemeId, preset } from "./presets";
 
 /**
- * حفظ مؤقت في المتصفح إلى أن يوفر الخادم مساري المسودة والنشر (REQUIREMENTS.md البند 10).
- * لا يراه عملاء المتجر على أجهزتهم.
+ * نسخة القالب في المتصفح: مصدر المعاينة، وتُملأ من الخادم حين تتوفر مساراته.
  */
 export type Slot = "draft" | "published";
 
 const EVENT = "matgr-theme";
 const keyOf = (subdomain: string, slot: Slot) => `matgr.theme.${slot}.${subdomain}`;
+/** بديل حين يمنع المتصفح التخزين، فيبقى قالب الخادم ظاهراً */
+const memory = new Map<string, string>();
 
 function read(key: string): string {
   try {
     return window.localStorage.getItem(key) ?? "";
   } catch {
-    return "";
+    return memory.get(key) ?? "";
   }
 }
 
@@ -34,14 +35,18 @@ export function toConfig(raw: string): ThemeConfig | undefined {
 
 /** ترجع false إن رفض المتصفح الحفظ (امتلاء أو منع التخزين) */
 export function saveConfig(subdomain: string, slot: Slot, config: ThemeConfig | undefined): boolean {
+  const key = keyOf(subdomain, slot);
+  const raw = config ? JSON.stringify(config) : "";
+  memory.set(key, raw);
+  let stored = true;
   try {
-    if (config) window.localStorage.setItem(keyOf(subdomain, slot), JSON.stringify(config));
-    else window.localStorage.removeItem(keyOf(subdomain, slot));
-    window.dispatchEvent(new Event(EVENT));
-    return true;
+    if (raw) window.localStorage.setItem(key, raw);
+    else window.localStorage.removeItem(key);
   } catch {
-    return false;
+    stored = false;
   }
+  window.dispatchEvent(new Event(EVENT));
+  return stored;
 }
 
 /** حدث storage يصل من الإطارات والألسنة الأخرى، والحدث الخاص من الصفحة نفسها */
