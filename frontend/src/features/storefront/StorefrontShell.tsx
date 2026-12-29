@@ -3,6 +3,7 @@
 import { Suspense, type CSSProperties, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import "@/features/theme-config/font-faces";
+import { CONTENT_ID, SkipLink } from "@/widgets/SkipLink";
 import "@/features/theme-config/store-theme.css";
 import { themeVars } from "@/features/theme-config/css-vars";
 import { StoreFooter } from "./StoreFooter";
@@ -31,8 +32,9 @@ function Themed({ subdomain, children }: Props) {
   return (
     <div style={themeVars(config, mode) as CSSProperties} className="store-theme flex min-h-dvh flex-col bg-bg text-text">
       {preview && <p role="status" className="bg-surface px-4 py-1 text-center text-sm">{t("storefront.previewing")}</p>}
+      <SkipLink />
       <StoreNavbar subdomain={subdomain} config={config} href={href} />
-      <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 pb-28">{children}</main>
+      <main id={CONTENT_ID} tabIndex={-1} className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 pb-28">{children}</main>
       <StoreFooter subdomain={subdomain} config={config} href={href} />
     </div>
   );

@@ -25,7 +25,8 @@
     "save": "Save",
     "saved": "Saved",
     "notConnected": "Preview mode: no server connected",
-    "home": "Home page"
+    "home": "Home page",
+    "skipToContent": "Skip to content"
   },
   "state": {
     "errorTitle": "Something went wrong",

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/widgets/Badge";
+import { CONTENT_ID, SkipLink } from "@/widgets/SkipLink";
 
 const sections = ["merchants", "stores", "topups", "pricing", "audit"] as const;
 
@@ -15,6 +16,7 @@ export function AdminLayout({ title, children }: { title: (typeof sections)[numb
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-4 p-4">
+      <SkipLink />
       <nav aria-label={t("admin.title")}>
         <ul className="flex flex-wrap gap-2">
           {sections.map((section) => {
@@ -31,7 +33,7 @@ export function AdminLayout({ title, children }: { title: (typeof sections)[numb
           })}
         </ul>
       </nav>
-      <main className="flex flex-col gap-4">
+      <main id={CONTENT_ID} tabIndex={-1} className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-2xl font-bold">{t(`admin.${title}`)}</h1>
           <Badge tone="warning">{t("dashboard.sample")}</Badge>
