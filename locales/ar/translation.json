@@ -726,10 +726,8 @@
     "disabled": "غير مربوطة",
     "connect": "ربط بوابة",
     "provider": "المزود",
-    "apiKey": "مفتاح API",
-    "apiSecret": "المفتاح السري",
     "notSaved": "لم تُربط البوابة: الحفظ غير متاح بعد",
-    "saved": "حُفظت البوابة. فعّلها حين تصبح جاهزاً",
+    "saved": "حُفظت البوابة. تحقق من المفاتيح ثم فعّلها",
     "paused": "متوقفة",
     "enable": "تفعيل",
     "pause": "إيقاف",
@@ -741,9 +739,31 @@
     "updated": "تم التحديث",
     "removed": "حُذف الربط",
     "exists": "هذه البوابة مربوطة بالفعل. احذفها أولاً لتغيير مفاتيحها",
-    "keyTooShort": "أدخل المفتاح كاملاً، {{min}} أحرف على الأقل",
     "unavailable": "بوابات الدفع غير متاحة على الخادم بعد.",
-    "unsupported": "الخادم لا يقبل هذا المزود بعد"
+    "mode": "وضع التشغيل",
+    "modes": {
+      "test": "تجريبي",
+      "live": "حقيقي"
+    },
+    "fieldRequired": "هذا الحقل مطلوب",
+    "unverified": "بانتظار التحقق",
+    "verify": "تحقق",
+    "verifyItem": "التحقق من {{name}}",
+    "verified": "تم التحقق من المفاتيح",
+    "notVerified": "تحقق من المفاتيح قبل التفعيل",
+    "verifyUnavailable": "التحقق من المزود غير متاح على الخادم بعد. المفاتيح محفوظة",
+    "fields": {
+      "secretKey": "المفتاح السري",
+      "publicKey": "المفتاح العام",
+      "apiKey": "مفتاح API",
+      "hmacSecret": "مفتاح HMAC",
+      "integrationIdCard": "معرف تكامل البطاقات",
+      "integrationIdWallet": "معرف تكامل المحافظ (اختياري)",
+      "merchantId": "معرف التاجر",
+      "paymentApiKey": "مفتاح API للدفع",
+      "merchantCode": "كود التاجر",
+      "securityKey": "مفتاح الأمان"
+    }
   },
   "statsPage": {
     "from": "من تاريخ",
@@ -1081,7 +1101,10 @@
       "order_status_changed": "تغيير حالة طلب",
       "product_updated": "تعديل منتج",
       "member_invited": "دعوة عضو",
-      "credit_limit_updated": "تعديل حد الرصيد"
+      "credit_limit_updated": "تعديل حد الرصيد",
+      "gateway_created": "ربط بوابة دفع",
+      "gateway_updated": "تعديل بوابة دفع",
+      "gateway_deleted": "حذف بوابة دفع"
     }
   }
 }

@@ -707,10 +707,8 @@
     "disabled": "Not connected",
     "connect": "Connect a gateway",
     "provider": "Provider",
-    "apiKey": "API key",
-    "apiSecret": "Secret key",
     "notSaved": "Gateway not connected: saving is not available yet",
-    "saved": "Gateway saved. Enable it when you are ready",
+    "saved": "Gateway saved. Verify the keys, then enable it",
     "paused": "Paused",
     "enable": "Enable",
     "pause": "Pause",
@@ -722,9 +720,31 @@
     "updated": "Updated",
     "removed": "Connection removed",
     "exists": "This gateway is already connected. Remove it first to change its keys",
-    "keyTooShort": "Enter the full key, at least {{min}} characters",
     "unavailable": "Payment gateways are not available on the server yet.",
-    "unsupported": "The server does not accept this provider yet"
+    "mode": "Mode",
+    "modes": {
+      "test": "Test",
+      "live": "Live"
+    },
+    "fieldRequired": "This field is required",
+    "unverified": "Not verified",
+    "verify": "Verify",
+    "verifyItem": "Verify {{name}}",
+    "verified": "Keys verified",
+    "notVerified": "Verify the keys before enabling",
+    "verifyUnavailable": "Provider verification is not available on the server yet. Your keys are saved",
+    "fields": {
+      "secretKey": "Secret key",
+      "publicKey": "Public key",
+      "apiKey": "API key",
+      "hmacSecret": "HMAC secret",
+      "integrationIdCard": "Card integration ID",
+      "integrationIdWallet": "Wallet integration ID (optional)",
+      "merchantId": "Merchant ID",
+      "paymentApiKey": "Payment API key",
+      "merchantCode": "Merchant code",
+      "securityKey": "Security key"
+    }
   },
   "statsPage": {
     "from": "From",
@@ -1062,7 +1082,10 @@
       "order_status_changed": "Order status changed",
       "product_updated": "Product updated",
       "member_invited": "Member invited",
-      "credit_limit_updated": "Credit limit updated"
+      "credit_limit_updated": "Credit limit updated",
+      "gateway_created": "Payment gateway connected",
+      "gateway_updated": "Payment gateway updated",
+      "gateway_deleted": "Payment gateway removed"
     }
   }
 }

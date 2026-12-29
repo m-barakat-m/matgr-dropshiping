@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { arabicFonts, englishFonts } from "@/features/theme-config/fonts";
-import { modes, parseConfig, themeIds, weakPairs } from "@/features/theme-config/model";
+import { modes, parseConfig, sectionTypes, themeIds, weakPairs } from "@/features/theme-config/model";
 import { preset } from "@/features/theme-config/presets";
 import { toConfig } from "@/features/theme-config/storage";
 
@@ -35,5 +35,13 @@ describe("theme config", () => {
     expect([parsed.logo, parsed.banner.image]).toEqual(["", ""]);
     expect(parsed.sections.map((s) => s.type)).toEqual(["banner", "hero", "topProducts", "latestProducts"]);
     expect(toConfig("{broken")).toBeUndefined();
+  });
+});
+
+describe("theme section order", () => {
+  it("gives every theme all sections once, in its own order", () => {
+    const orders = themeIds.map((id) => preset(id).sections.map((section) => section.type));
+    for (const order of orders) expect([...order].sort()).toEqual([...sectionTypes].sort());
+    expect(new Set(orders.map((order) => order.join())).size).toBe(themeIds.length);
   });
 });
