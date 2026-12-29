@@ -3,19 +3,24 @@ import { ApiError, request } from "@/lib/api";
 import { fromServer, type ServerProduct, type StoreProduct } from "./model";
 
 const base = (subdomain: string) => `/storefront/${encodeURIComponent(subdomain)}`;
-const PAGE = 100;
 
 /** docs/02 | Shipping: price بقيمة null يعني أن المتجر لا يشحن إلى المحافظة */
 export const getShippingPrice = (subdomain: string, governorateId: string) =>
   request<{ price: string } | null>(`${base(subdomain)}/shipping?governorateId=${encodeURIComponent(governorateId)}`);
 
-export async function listProducts(subdomain: string): Promise<StoreProduct[]> {
-  const all: ServerProduct[] = [];
-  for (let page = 1; ; page += 1) {
-    const batch = await request<ServerProduct[]>(`${base(subdomain)}/products?page=${page}&limit=${PAGE}`);
-    all.push(...batch);
-    if (batch.length < PAGE) return all.map(fromServer);
-  }
+export interface HomeProducts {
+  top: StoreProduct[];
+  latest: StoreProduct[];
+}
+
+/** أكبر عدد يعرضه قسم في الصفحة الرئيسية */
+const HOME_LIMIT = 12;
+
+export async function listHomeProducts(subdomain: string): Promise<HomeProducts> {
+  const sorted = async (sort: "top" | "latest") =>
+    (await request<ServerProduct[]>(`${base(subdomain)}/products?sort=${sort}&limit=${HOME_LIMIT}`)).map(fromServer);
+  const [top, latest] = await Promise.all([sorted("top"), sorted("latest")]);
+  return { top, latest };
 }
 
 /** null لمنتج لم يعد متاحاً */

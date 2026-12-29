@@ -64,3 +64,20 @@ export function useStoredConfig(subdomain: string, slot: Slot): ThemeConfig | un
   const raw = useSyncExternalStore(subscribe, () => read(keyOf(subdomain, slot)), () => "");
   return useMemo(() => toConfig(raw), [raw]);
 }
+
+const nameKey = (subdomain: string) => `matgr.store.name.${subdomain}`;
+
+export function saveStoreName(subdomain: string, name: string) {
+  memory.set(nameKey(subdomain), name);
+  try {
+    window.localStorage.setItem(nameKey(subdomain), name);
+  } catch {
+    // تكفي نسخة الذاكرة
+  }
+  window.dispatchEvent(new Event(EVENT));
+}
+
+/** اسم المتجر كما يعلنه الخادم، وإلا عنوانه */
+export function usePublicName(subdomain: string) {
+  return useSyncExternalStore(subscribe, () => read(nameKey(subdomain)), () => "") || subdomain;
+}

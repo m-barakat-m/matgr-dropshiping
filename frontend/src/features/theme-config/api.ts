@@ -17,7 +17,7 @@ export const publishDraft = (storeId: string) => request<ServerTheme>(`${base(st
 
 /** الإعداد العام للمتجر، بلا دخول */
 export const getPublicTheme = (subdomain: string) =>
-  request<{ theme: unknown }>(`/storefront/${encodeURIComponent(subdomain)}`);
+  request<{ name?: string; theme: unknown }>(`/storefront/${encodeURIComponent(subdomain)}`);
 
 interface UploadTicket {
   uploadUrl: string;

@@ -1,11 +1,13 @@
 import { API_URL } from "@/lib/api";
 import { useResource } from "@/lib/useResource";
-import { findProduct, listProducts } from "./api";
+import { findProduct, listHomeProducts, type HomeProducts } from "./api";
 import type { StoreProduct } from "./model";
 import { sampleProducts } from "./sample";
 
-export const useStoreProducts = (subdomain: string) =>
-  useResource(API_URL ? subdomain : undefined, listProducts, sampleProducts);
+const sampleHome: HomeProducts = { top: sampleProducts, latest: [...sampleProducts].reverse() };
+
+export const useHomeProducts = (subdomain: string) =>
+  useResource(API_URL ? subdomain : undefined, listHomeProducts, sampleHome);
 
 async function loadCart(key: string): Promise<StoreProduct[]> {
   const [subdomain = "", ...slugs] = key.split("|");

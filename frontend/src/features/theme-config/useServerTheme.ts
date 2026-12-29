@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { ApiError } from "@/lib/api";
 import { getPublicTheme, getTheme } from "./api";
-import { saveConfig, toConfig } from "./storage";
+import { saveConfig, saveStoreName, toConfig } from "./storage";
 
 const fromServer = (value: unknown) => (value ? toConfig(JSON.stringify(value)) : undefined);
 
@@ -45,7 +45,10 @@ export function usePublicTheme(subdomain: string, enabled: boolean) {
     if (!enabled) return;
     let active = true;
     getPublicTheme(subdomain)
-      .then(({ theme }) => void saveConfig(subdomain, "published", fromServer(theme)))
+      .then(({ name, theme }) => {
+        saveConfig(subdomain, "published", fromServer(theme));
+        if (name) saveStoreName(subdomain, name);
+      })
       // تعذر القراءة لا يوقف المتجر
       .catch(() => {})
       .finally(() => active && setLoaded(subdomain));
