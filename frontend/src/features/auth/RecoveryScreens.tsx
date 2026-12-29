@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/widgets/Button";
 import { FormField } from "@/widgets/FormField";
@@ -36,7 +36,11 @@ interface SingleFieldProps {
   onSubmit: (value: string) => Promise<void>;
   /** صفحة الدخول، والافتراضي دخول التاجر */
   backHref?: string;
+  /** إطار بديل، مثل إطار المتجر. الافتراضي بطاقة المنصة */
+  frame?: (title: string, content: ReactNode) => ReactNode;
 }
+
+const platformFrame = (title: string, content: ReactNode) => <AuthCard title={title}>{content}</AuthCard>;
 
 export function SingleFieldScreen(props: SingleFieldProps) {
   const { t } = useTranslation();
@@ -50,8 +54,8 @@ export function SingleFieldScreen(props: SingleFieldProps) {
     if (props.isValid(value)) void action.run(() => props.onSubmit(value));
   }
 
-  return (
-    <AuthCard title={props.title}>
+  return (props.frame ?? platformFrame)(props.title, (
+    <>
       {action.done ? (
         <p role="status">{props.success}</p>
       ) : (
@@ -77,8 +81,8 @@ export function SingleFieldScreen(props: SingleFieldProps) {
       <Link href={props.backHref ?? "/login"} className="underline">
         {t("auth.login.title")}
       </Link>
-    </AuthCard>
-  );
+    </>
+  ));
 }
 
 export function ForgotPasswordScreen() {
