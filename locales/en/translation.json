@@ -711,7 +711,6 @@
     "notSaved": "Gateway not connected: saving is not available yet",
     "saved": "Gateway saved. Enable it when you are ready",
     "paused": "Paused",
-    "soon": "Not available yet",
     "enable": "Enable",
     "pause": "Pause",
     "remove": "Remove",
@@ -723,7 +722,8 @@
     "removed": "Connection removed",
     "exists": "This gateway is already connected. Remove it first to change its keys",
     "keyTooShort": "Enter the full key, at least {{min}} characters",
-    "unavailable": "Payment gateways are not available on the server yet."
+    "unavailable": "Payment gateways are not available on the server yet.",
+    "unsupported": "The server does not accept this provider yet"
   },
   "statsPage": {
     "from": "From",
@@ -988,8 +988,6 @@
       "productText": "Product names and descriptions"
     },
     "fontSample": "متجرك الجديد | Your new store 123",
-    "arabicFont": "Arabic font",
-    "englishFont": "English font",
     "size": "Size",
     "sizes": {
       "sm": "Small",
@@ -1042,7 +1040,11 @@
       }
     },
     "storeFont": "Store font",
-    "sizesTitle": "Text sizes"
+    "sizesTitle": "Text sizes",
+    "fontName": "Font",
+    "fontBoth": "{{name}} (Arabic and English)",
+    "fontLatin": "{{name}} (English)",
+    "fontHint": "One font for all store text. English fonts have no Arabic letters, so Arabic then uses Tahoma or the closest fallback."
   },
   "audit": {
     "intro": "Who did what and when. The log is read only.",

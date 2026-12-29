@@ -11,3 +11,7 @@ export const englishFonts = [
 
 export type ArabicFont = (typeof arabicFonts)[number];
 export type EnglishFont = (typeof englishFonts)[number];
+
+/** المتجر يختار خطاً واحداً من العشرين */
+export const storeFonts = [...arabicFonts, ...englishFonts] as const;
+export type StoreFont = (typeof storeFonts)[number];

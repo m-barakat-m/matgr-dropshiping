@@ -241,3 +241,7 @@
 ## من Tarek | 2026-12-29 (ربط المحفظة والتحليلات)
 - [ ] 🆕 ربطت `/wallet` (الرصيد، الحركة، طلبات الشحن، رفع الإيصال) و`/stores/:storeId/analytics` بحسب ملفاتك المحلية. ارفع `wallet-routes.ts` و`analytics.ts` وافتح PR.
 - [ ] 🆕 `GET /theme` على فرعك بالشكل القديم (`font, primary`). المطلوب الإعداد الكامل في `frontend/src/features/theme-config/model.ts`، وخط واحد للقالب `fonts: { ar, en }` وأحجام `sizes`. لم أربط القوالب بالخادم.
+
+## من Tarek | 2026-12-29 (قرارات صاحب المشروع)
+- [ ] 🆕 بوابات الدفع: Kashier معتمدة. أضف `kashier` إلى `PROVIDERS` واحذف `stripe` (لا يقبل تجاراً من مصر). حقول Kashier الفعلية: `merchantId, paymentApiKey, secretKey` (التفاصيل في `REQUIREMENTS.md` البند 6).
+- [ ] 🆕 القوالب: الخط حقل واحد `font` (لا `fonts`)، من القائمة في `theme-config/fonts.ts`.

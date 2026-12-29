@@ -3,7 +3,7 @@
  * ألوان hex، وقيم من قوائم مغلقة، ونصوص محدودة الطول، بلا HTML أو CSS حر.
  */
 import { contrast } from "@/features/themes/model";
-import { arabicFonts, englishFonts, type ArabicFont, type EnglishFont } from "./fonts";
+import { storeFonts, type StoreFont } from "./fonts";
 
 export const themeIds = ["theme-1", "theme-2", "atelier", "volt", "bloom"] as const;
 export type ThemeId = (typeof themeIds)[number];
@@ -24,11 +24,6 @@ export type TypeRole = (typeof typeRoles)[number];
 export const sizes = ["sm", "md", "lg", "xl"] as const;
 export type Size = (typeof sizes)[number];
 export const sizeScale: Record<Size, number> = { sm: 0.875, md: 1, lg: 1.15, xl: 1.3 };
-/** خط واحد للقالب كله، لكل لغة خطها. الأحجام وحدها تختلف بين العناصر */
-export interface Fonts {
-  ar: ArabicFont;
-  en: EnglishFont;
-}
 
 export const sectionTypes = ["hero", "banner", "topProducts", "latestProducts"] as const;
 export type SectionType = (typeof sectionTypes)[number];
@@ -59,7 +54,8 @@ export interface ThemeConfig {
   version: 2;
   themeId: ThemeId;
   colors: Record<Mode, Palette>;
-  fonts: Fonts;
+  /** خط واحد للمتجر كله. الأحجام وحدها تختلف بين العناصر */
+  font: StoreFont;
   sizes: Record<TypeRole, Size>;
   corners: (typeof corners)[number];
   sections: Section[];
@@ -133,7 +129,6 @@ export function parseConfig(input: unknown, base: ThemeConfig): ThemeConfig {
     const values = record(record(source.colors)[mode]);
     return Object.fromEntries(colorKeys.map((key) => [key, color(values[key], base.colors[mode][key])])) as Palette;
   };
-  const fonts = record(source.fonts);
   const chosen = record(source.sizes);
   const size = (role: TypeRole) => oneOf(sizes, chosen[role], base.sizes[role]);
   const navbar = record(source.navbar);
@@ -144,7 +139,7 @@ export function parseConfig(input: unknown, base: ThemeConfig): ThemeConfig {
     version: 2,
     themeId: base.themeId,
     colors: { light: palette("light"), dark: palette("dark") },
-    fonts: { ar: oneOf(arabicFonts, fonts.ar, base.fonts.ar), en: oneOf(englishFonts, fonts.en, base.fonts.en) },
+    font: oneOf(storeFonts, source.font, base.font),
     sizes: { heading: size("heading"), description: size("description"), button: size("button"), productText: size("productText") },
     corners: oneOf(corners, source.corners, base.corners),
     sections: sections(source.sections, base.sections),

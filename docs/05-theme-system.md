@@ -11,7 +11,7 @@
 | الحقل | المحتوى |
 |---|---|
 | `colors.light`, `colors.dark` | 17 لوناً لكل وضع (`colorKeys`) |
-| `fonts` | `{ ar, en }` خط واحد للقالب كله، من 10 خطوط لكل لغة |
+| `font` | خط واحد للمتجر كله، من 10 عربية (بها اللاتيني) و10 إنجليزية |
 | `sizes` | `heading, description, button, productText` بقيم `sm, md, lg, xl` |
 | `corners` | `none, soft, round` |
 | `sections` | ترتيب وإظهار `hero, banner, topProducts, latestProducts` |
