@@ -44,7 +44,7 @@
   --color-danger: var(--color-danger);
   --color-line: var(--color-border);
   --color-input: var(--color-border-input);
-  --font-sans: Tahoma, "Noto Kufi Arabic", system-ui, sans-serif;
+  --font-sans: Tahoma, "Noto Sans Arabic", system-ui, sans-serif;
 }
 
 /* الورق أبيض دائماً، حتى في الوضع الداكن */
