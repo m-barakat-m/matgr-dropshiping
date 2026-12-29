@@ -3,8 +3,8 @@
 > المسؤول: Tarek | مسودة
 
 ## الخط
-`font-family: Tahoma, "Noto Kufi Arabic", system-ui, sans-serif;`
-- Noto Kufi Arabic (رخصة OFL) يُستضاف مع المشروع ويُحمّل للأجهزة التي لا تملك Tahoma.
+`font-family: Tahoma, "Noto Sans Arabic", system-ui, sans-serif;`
+- Noto Sans Arabic (رخصة OFL) يُستضاف مع المشروع ويُحمّل للأجهزة التي لا تملك Tahoma.
 - لا نستضيف Tahoma نفسه.
 - لوحتا التاجر والأدمن: الخط ثابت. واجهة العملاء: يختار التاجر من قائمة معتمدة.
 
