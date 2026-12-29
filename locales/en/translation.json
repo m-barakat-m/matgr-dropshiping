@@ -708,7 +708,22 @@
     "provider": "Provider",
     "apiKey": "API key",
     "apiSecret": "Secret key",
-    "notSaved": "Gateway not connected: saving is not available yet"
+    "notSaved": "Gateway not connected: saving is not available yet",
+    "saved": "Gateway saved. Enable it when you are ready",
+    "paused": "Paused",
+    "soon": "Not available yet",
+    "enable": "Enable",
+    "pause": "Pause",
+    "remove": "Remove",
+    "enableItem": "Enable {{name}}",
+    "pauseItem": "Pause {{name}}",
+    "removeItem": "Remove {{name}}",
+    "removeMessage": "The stored keys will be deleted. You will need to enter them again to reconnect.",
+    "updated": "Updated",
+    "removed": "Connection removed",
+    "exists": "This gateway is already connected. Remove it first to change its keys",
+    "keyTooShort": "Enter the full key, at least {{min}} characters",
+    "unavailable": "Payment gateways are not available on the server yet."
   },
   "statsPage": {
     "from": "From",
@@ -720,7 +735,8 @@
     "deliveryRate": "Delivery rate",
     "byStatus": "Orders by status",
     "status": "Status",
-    "empty": "No orders in this period"
+    "empty": "No orders in this period",
+    "unavailable": "Statistics are not available on the server yet."
   },
   "admin": {
     "title": "Admin panel",
