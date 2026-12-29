@@ -40,14 +40,6 @@ describe("api client", () => {
   });
 });
 
-describe("can", () => {
-  it("allows only listed permissions once signed in", () => {
-    expect(can(["orders:read"], "orders:read")).toBe(true);
-    expect(can([], "wallet:read")).toBe(false);
-    expect(can(undefined, "wallet:read")).toBe(true);
-  });
-});
-
 describe("customer session", () => {
   it("refreshes on the store path and never sends the merchant token", async () => {
     setSession({ accessToken: "merchant", expiresIn: 900, user: { id: "m", name: "m", email: "m@x.y", locale: "ar" } });
@@ -60,5 +52,13 @@ describe("customer session", () => {
 
     await expect(customerApi("demo").me()).resolves.toEqual({ name: "c" });
     expect(fetchMock.mock.calls.map(([url]) => url.split("/storefront/")[1])).toEqual(["demo/auth/refresh", "demo/auth/me"]);
+  });
+});
+
+describe("can", () => {
+  it("allows only listed permissions once signed in", () => {
+    expect(can(["orders:read"], "orders:read")).toBe(true);
+    expect(can([], "wallet:read")).toBe(false);
+    expect(can(undefined, "wallet:read")).toBe(true);
   });
 });

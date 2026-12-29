@@ -6,6 +6,8 @@ import {
   CANCEL_ACTORS, CANCEL_REASONS, STATUSES, canTransition, customerHistory, type OrderRecord, type Status,
 } from '../orders/orders.ts';
 import { normalizePhone, trackingSteps } from '../orders/tracking.ts';
+import { summarize } from '../orders/stats.ts';
+import { PERIODS, analytics, type Period } from '../orders/analytics.ts';
 import { HttpError, invalid, readBody, send, text, type Body } from './http.ts';
 
 /** بيانات تطوير في الذاكرة */
@@ -112,6 +114,35 @@ export function createStoreRoutes(isRoleInUse: (storeId: string, roleId: string)
       }
     }
 
+    if (resource === 'analytics' && method === 'GET' && !id) {
+      require('stats:read');
+      const period = (url.searchParams.get('period') ?? 'week') as Period;
+      if (!PERIODS.includes(period)) throw invalid('period');
+      send(response, 200, analytics(data.orders, period));
+      return true;
+    }
+
+    if (resource === 'stats' && method === 'GET' && !sub && (!id || id === 'export')) {
+      require(id ? 'stats:export' : 'stats:read');
+      const [from, to] = [url.searchParams.get('from'), url.searchParams.get('to')];
+      for (const [field, value] of [['from', from], ['to', to]] as const) {
+        if (value && !/^\d{4}-\d{2}-\d{2}$/.test(value)) throw invalid(field);
+      }
+      const found = data.orders.filter((o) => {
+        const day = cairoDay(o.createdAt);
+        return (!from || day >= from) && (!to || day <= to);
+      });
+      if (!id) {
+        send(response, 200, summarize(found));
+        return true;
+      }
+      const rows = found.map((o) => [o.number, cairoDay(o.createdAt), o.status, o.total, o.currency].join(','));
+      response.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8',
+        'Content-Disposition': 'attachment; filename="orders.csv"' })
+        .end(['number,date,status,total,currency', ...rows].join('\r\n'));
+      return true;
+    }
+
     if (resource === 'orders' && method === 'GET' && !id) {
       require('orders:read');
       const q = url.searchParams;
@@ -205,5 +236,48 @@ export function createStoreRoutes(isRoleInUse: (storeId: string, roleId: string)
     return number;
   }
 
-  return { open, rolesOf, handle, track, ordersOf, addOrder };
+  /** الكمية المطلوبة لكل منتج من الطلبات غير الملغاة */
+  function soldOf(storeId: string): Map<string, number> {
+    const sold = new Map<string, number>();
+    for (const order of stores.get(storeId)?.orders ?? []) {
+      if (order.status === 'cancelled' || order.status === 'returned') continue;
+      for (const item of order.items ?? []) sold.set(item.productId, (sold.get(item.productId) ?? 0) + item.quantity);
+    }
+    return sold;
+  }
+
+  function allOrders() {
+    return [...stores.entries()].flatMap(([storeId, data]) => data.orders.map((order) => ({ storeId, order })));
+  }
+
+  function lockedCountOf(storeIds: ReadonlySet<string>): number {
+    let count = 0;
+    for (const [storeId, data] of stores.entries()) {
+      if (!storeIds.has(storeId)) continue;
+      for (const order of data.orders) {
+        if (order.isLocked) count += 1;
+      }
+    }
+    return count;
+  }
+
+  function unlockForMerchant(storeIds: ReadonlySet<string>, tryDebit: (amountMillis: number, orderId: string) => boolean): number {
+    const candidates: OrderRecord[] = [];
+    for (const [storeId, data] of stores.entries()) {
+      if (!storeIds.has(storeId)) continue;
+      for (const order of data.orders) {
+        if (order.isLocked) candidates.push(order);
+      }
+    }
+    candidates.sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.number - b.number);
+    let unlocked = 0;
+    for (const order of candidates) {
+      if (!tryDebit(order.id)) break;
+      order.isLocked = false;
+      unlocked += 1;
+    }
+    return unlocked;
+  }
+
+  return { soldOf, open, rolesOf, handle, track, ordersOf, addOrder, allOrders, lockedCountOf, unlockForMerchant };
 }

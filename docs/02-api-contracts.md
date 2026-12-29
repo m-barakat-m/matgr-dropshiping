@@ -6,9 +6,9 @@
 ## Convention
 - Base URL: `https://api.platform.com/v1`
 - Auth: `Authorization: Bearer <jwt>`
-- Tenancy: من المسار (`:storeId` أو `:subdomain`)، و`X-Store-Subdomain` اختياري ويجب أن يطابقه.
+- Tenancy: من المسار (`:storeId` أو `:subdomain`)، و`X-Store-Subdomain` اختياري ويجب أن يطابقه وإلا يعود `400 TENANT_MISMATCH`.
 - Response: `{ success: true, data, meta? }`
-- Errors: `{ success: false, error: { code, details?: [{ field, code }] } }` — أكواد ثابتة تترجمها الواجهة.
+- Errors: `{ success: false, error: { code, details?: [{ field, code }] } }` | أكواد ثابتة تترجمها الواجهة.
 - Pagination: `?page=1&limit=20&sort=-createdAt&search=` و`meta: { page, limit, total, totalPages }`. الحد الأقصى `limit=100`. الفلاتر بأسماء الحقول.
 - كل endpoint قد يرجع `400 VALIDATION_ERROR` و`429 RATE_LIMITED`، والمحمي `401 UNAUTHENTICATED` أو `401 TOKEN_EXPIRED` (تستدعي الواجهة refresh) و`403 FORBIDDEN`.
 
@@ -17,15 +17,15 @@
 ## Auth
 | Method | Path | Body | Success | Errors |
 |---|---|---|---|---|
-| POST | /auth/register | name, email, password, locale, referralCode? | 201 `{ user }` | 409 EMAIL_TAKEN |
+| POST | /auth/register | name, email, password, locale, referralCode? | 201 `{ user }` (يربط `referredBy` إن طابق تاجراً، ويتجاهل الرمز غير المعروف) | 409 EMAIL_TAKEN |
 | POST | /auth/verify-email | token | 204 | 400 TOKEN_INVALID_OR_EXPIRED |
 | POST | /auth/login | email, password | 200 Session + cookie | 401 INVALID_CREDENTIALS, 403 EMAIL_NOT_VERIFIED |
-| POST | /auth/refresh | — | 200 Session | 401 REFRESH_REUSED, 403 CSRF_INVALID |
-| POST | /auth/logout | — | 204 | 403 CSRF_INVALID |
-| POST | /auth/logout-all | — | 204 | |
+| POST | /auth/refresh | - (حد 60/دقيقة بمفتاح الجلسة) | 200 Session | 401 REFRESH_REUSED, 403 CSRF_INVALID |
+| POST | /auth/logout | - | 204 | 403 CSRF_INVALID |
+| POST | /auth/logout-all | - | 204 | |
 | POST | /auth/forgot-password | email | 202 دائماً | |
 | POST | /auth/reset-password | token, password | 204 | 400 TOKEN_INVALID_OR_EXPIRED |
-| GET | /auth/me | — | `{ user, stores: [{ id, name, subdomain, roles[], permissions[] }] }` | |
+| GET | /auth/me | - | `{ user, stores: [{ id, name, subdomain, roles[], permissions[] }] }` | |
 | PATCH | /auth/me | name?, locale? | `{ user }` | |
 | POST | /auth/change-password | currentPassword, newPassword | 204 ويلغي باقي الجلسات | 401 INVALID_CREDENTIALS |
 
@@ -86,17 +86,17 @@
 | GET | /stores/:storeId/products | products:read | `page, limit, sort, search, categoryId, isActive` |
 | POST | /stores/:storeId/products | products:create | 201 Product، 409 SLUG_TAKEN أو SKU_TAKEN |
 | GET | /stores/:storeId/products/:id | products:read | 404 NOT_FOUND |
-| PATCH | /stores/:storeId/products/:id | products:update | حقول جزئية |
+| PATCH | /stores/:storeId/products/:id | products:update | حقول جزئية (يحافظ على `variants[].id` عند تطابق القيم) |
 | DELETE | /stores/:storeId/products/:id | products:delete | 204 |
 
-## صور المنتجات (Cloudflare R2) — `products:update`
+## صور المنتجات (Cloudflare R2) | `products:update`
 المسار داخل التخزين: `<subdomain>/<اسم-المنتج>-<8 من المعرف>/<uuid>.<ext>`.
 
 1. `POST /stores/:storeId/products/:id/images/upload-url` بـ `{ contentType, size }` ← 201 `{ key, uploadUrl, headers }`.
 2. الواجهة ترفع الملف بـ `PUT uploadUrl` مع `headers` (خلال 10 دقائق).
 3. `POST .../images` بـ `{ key }` ← `{ images[] }`.
 
-الحذف: `DELETE .../images` بـ `{ url }`. الأنواع jpeg/png/webp، والحد 5MB و8 صور. الأخطاء: 409 IMAGE_LIMIT، 502 STORAGE_ERROR، 503 UPLOADS_UNAVAILABLE.
+الحذف: `DELETE .../images` بـ `{ url }`. الأنواع jpeg/png/webp، والحد 5MB و8 صور. الأخطاء: 409 IMAGE_LIMIT، 502 STORAGE_ERROR (عند فشل الوصول إلى R2 أو فشل الحذف)، 503 UPLOADS_UNAVAILABLE.
 
 ## Categories
 `Category = { id, parentId|null, slug, name: { ar, en }, sortOrder }`. اسم لغة المتجر الافتراضية إلزامي. الصلاحيات `categories:read|create|update|delete`. القائمة مرتبة بـ `sortOrder`. حذف الأب ينقل أبناءه إلى الجذر. الأخطاء: 400 VALIDATION_ERROR (منها التداخل الدائري)، 404 NOT_FOUND، 409 SLUG_TAKEN.
@@ -108,7 +108,7 @@
 
 ## Orders
 ### GET /stores/:storeId/orders
-`orders:read` — query: `page, limit, sort=-createdAt, status, from, to, search` (التاريخ `YYYY-MM-DD` بتوقيت القاهرة، والطرفان مشمولان).
+`orders:read` | query: `page, limit, sort=-createdAt, status, from, to, search` (التاريخ `YYYY-MM-DD` بتوقيت القاهرة، والطرفان مشمولان).
 
 `status`: `pending, confirmed, processing, shipped, delivered, returned, cancelled, refunded`
 
@@ -119,10 +119,10 @@
 المبالغ نص عشري مثل `"150.00"`. **الطلب المحجوب:** `isLocked: true` و`customer: null`، والبحث لا يطابق بيانات عميله.
 
 ### GET /stores/:storeId/orders/:id
-`orders:read` — `Order` مع `items: [{ productId, variantId, name: { ar, en }, quantity, unitPrice }]` و`shippingAddress: { country, governorate, city, street, notes? }` (نصوص للعرض)، والأخير `null` للمحجوب. خطأ: 404 NOT_FOUND.
+`orders:read` | `Order` مع `items: [{ productId, variantId, name: { ar, en }, quantity, unitPrice }]` و`shippingAddress: { country, governorate, city, street, notes? }` (نصوص للعرض)، والأخير `null` للمحجوب. خطأ: 404 NOT_FOUND.
 
 ### PATCH /stores/:storeId/orders/:id/status
-`orders:update_status` — body: `{ status, cancelledBy?, cancelReason? }`، والأخيران إلزاميان عند `cancelled` (`cancelledBy`: `customer, merchant`؛ `cancelReason`: `unreachable, customer_request, out_of_stock, other`). والإلغاء يتطلب `orders:cancel`. خطأ: 409 INVALID_STATUS_TRANSITION، 409 ORDER_LOCKED.
+`orders:update_status` | body: `{ status, cancelledBy?, cancelReason? }`، والأخيران إلزاميان عند `cancelled` (`cancelledBy`: `customer, merchant`؛ `cancelReason`: `unreachable, customer_request, out_of_stock, other`). والإلغاء يتطلب `orders:cancel`. خطأ: 409 INVALID_STATUS_TRANSITION، 409 ORDER_LOCKED.
 
 ### انتقالات الحالة
 | من | إلى |
@@ -136,18 +136,31 @@
 | cancelled, refunded | لا شيء |
 
 ## Themes
+- `GET /themes` ← `[{ id }]`: `theme-1, theme-2, atelier, volt, bloom`.
+- `GET /stores/:storeId/theme` (`themes:read`) ← `{ draft, published, publishedAt }` (كل منها قد يكون null).
+- `PATCH` نفس المسار (`themes:customize`): `ThemeConfig` كاملاً بالإصدار 2، يحفظ المسودة. الحقل الخاطئ يُرفض 400 ولا يُصحح؛ الصور والروابط `https` أو فارغة.
+- `POST .../theme/publish` ينشر المسودة؛ 409 NO_DRAFT.
+- `POST .../theme/media/upload-url`: `{ kind: logo|banner, contentType, size ≤ 2MB }` ← `{ uploadUrl, headers, publicUrl }`.
+- `GET /storefront/:subdomain` عام ← `{ name, currency, defaultLocale, logoUrl, countryId, theme }`.
+- `GET /storefront/:subdomain/products?sort=top|latest`.
 ### GET /themes
 ### GET /stores/:storeId/theme
 ### PATCH /stores/:storeId/theme
 
 ## Wallet (محفظة واحدة لكل تاجر)
 ### GET /wallet
-`{ balance, creditLimit, availableCredit, lockedOrders }` — الـ `balance` قد يكون سالباً.
+`{ balance, creditLimit, availableCredit, lockedOrders }` | الـ `balance` قد يكون سالباً.
+
+رفع الإيصال: `POST /wallet/receipts/upload-url` بـ `{ contentType, size }` ← `{ key, uploadUrl, headers }`، ثم `PUT`. التخزين في bucket خاص (`R2_PRIVATE_BUCKET`)؛ دونه 503.
+POST topup-requests: `{ method: vodafone_cash|instapay, amount, senderName, senderPhone, receiptKey }`.
+
+## Analytics
+`GET /stores/:storeId/analytics?period=today|week|month|year` (`stats:read`) ← `{ period, current[], previous[], statuses, products, governorates, paymentMethods, customers: { new, returning } }`، وعنصر السلسلة `{ start, orders, sales, delivered, returned }` بتوقيت القاهرة.
 ### POST /wallet/topup-requests
 ### GET /wallet/topup-requests
 ### GET /wallet/transactions
 
-## Shipping (الموجة 1) — `shipping:manage`
+## Shipping (الموجة 1) | `shipping:manage`
 | Method | Path | Body / Success |
 |---|---|---|
 | GET | /stores/:storeId/shipping | `{ countries: [{ countryId, price }], zones: [Zone] }` |
@@ -178,22 +191,29 @@
 
 `referralCode` يُرسل عند التسجيل فقط، والرمز غير المعروف يُتجاهل. 20% للمستوى المباشر فقط.
 
-## Coupons — `coupons:manage`
+## Coupons | `coupons:manage`
 `GET/POST /stores/:storeId/coupons` و`PATCH/DELETE .../coupons/:id`.
 
-`Coupon = { id, code, type: percent|fixed, value, minSubtotal, maxUses|null, maxUsesPerPhone|null, startsAt|null, endsAt|null, isActive, usedCount }`. التواريخ `YYYY-MM-DD` بتوقيت القاهرة وشاملة. الرمز 3–30 من `A-Z 0-9 _ -`. خطأ: 409 COUPON_CODE_TAKEN.
+`Coupon = { id, code, type: percent|fixed, value, minSubtotal, maxUses|null, maxUsesPerPhone|null, startsAt|null, endsAt|null, isActive, usedCount }`. التواريخ `YYYY-MM-DD` بتوقيت القاهرة وشاملة. الرمز 3-30 من `A-Z 0-9 _ -`. خطأ: 409 COUPON_CODE_TAKEN.
+
+## Stats
+`GET /stores/:storeId/stats?from=&to=` (`stats:read`) ← `{ orders, sales, average, deliveryRate|null, statuses: [{ status, count }] }`. المبيعات تستثني الملغي والمرتجع والمسترد. التواريخ بتوقيت القاهرة.
+`GET /stores/:storeId/stats/export` (`stats:export`) ← CSV بلا بيانات عملاء.
 
 ## Payment Gateways
+`GET /payment-providers` يعيد لكل مزود: `{ id, countries[], fields: [{ key, secret, required }] }`. لمصر (`EG`): `paymob, kashier, fawry`. لا يُعرض `stripe` لمتجر مصري.
+`gateways:read` للقراءة و`gateways:manage` للتعديل. POST: `{ provider, mode: "test"|"live", credentials: { ... } }`؛ PATCH جزئي (تغيير المفاتيح أو الوضع يلغي التحقق والتفعيل). الرد `{ id, provider, mode, isActive, verifiedAt, configured, webhookUrl }` ولا تُعاد المفاتيح السرية. `POST .../:id/verify` يختبر المفاتيح قبل التفعيل (501 `VERIFY_UNAVAILABLE` في التطوير حتى ربط المزودين). خطأ: 409 GATEWAY_EXISTS، 409 NOT_VERIFIED.
 ### GET /stores/:storeId/payment-gateways
 ### POST /stores/:storeId/payment-gateways
 ### PATCH /stores/:storeId/payment-gateways/:id
+### POST /stores/:storeId/payment-gateways/:id/verify
 ### DELETE /stores/:storeId/payment-gateways/:id
 
 ## Admin
 ### GET /admin/merchants
 ### PATCH /admin/merchants/:id
 ### PATCH /admin/merchants/:id/credit-limit
-`admin:wallet` — body: `{ creditLimit, reason }` (قيمة غير سالبة). يُسجل في audit.
+`admin:wallet` | body: `{ creditLimit, reason }` (قيمة غير سالبة). يُسجل في audit.
 ### GET /admin/stores
 ### GET /admin/wallet/topup-requests
 ### PATCH /admin/wallet/topup-requests/:id
@@ -214,7 +234,7 @@ body: `{ idempotencyKey, customer: { name, phone }, shippingAddress: { governora
 الأخطاء: 400 VALIDATION_ERROR، 409 OUT_OF_STOCK (`details: [{ field: "items.0", code }]`)، 409 COUPON_INVALID، 409 IDEMPOTENCY_CONFLICT، 422 SHIPPING_UNAVAILABLE، 422 ORDER_REJECTED (المحظور؛ غير منفذ في خادم التطوير).
 
 ### GET /storefront/:subdomain/products و /products/:slug
-عامة، المنتجات النشطة فقط. القائمة بـ `page, limit` و`meta`. العنصر: `Product` مع `currency`، ولكل متغير `id, values, stock, finalPrice`. خطأ: 404 NOT_FOUND.
+عامة، المنتجات النشطة فقط، وتفك ترميز الـ `slug` العربي بأمان (الترميز التالف يرجع `404 NOT_FOUND`). القائمة بـ `page, limit` و`meta`. العنصر: `Product` مع `currency`، ولكل متغير `id, values, stock, finalPrice`. خطأ: 404 NOT_FOUND.
 
 ### POST /storefront/:subdomain/orders/track (بدون جلسة)
 body: `{ number, phone }` (الهاتف المسجل في الطلب). حد: 10 محاولات في الدقيقة لكل IP. خطأ واحد `404 ORDER_NOT_FOUND` سواء كان الخطأ في الرقم أو الهاتف.

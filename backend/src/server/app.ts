@@ -1,5 +1,5 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
-import { randomBytes, randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { issueAccessToken, verifyAccessToken } from '../auth/access-token.ts';
 import { memoryRefreshRepository } from '../auth/memory-refresh-repository.ts';
 import { hashPassword, verifyPassword } from '../auth/password.ts';
@@ -16,6 +16,14 @@ import { createCouponRoutes } from './coupon-routes.ts';
 import { createCheckout } from './checkout.ts';
 import { createCategoryRoutes } from './category-routes.ts';
 import { createImageRoutes } from './image-routes.ts';
+import { createWalletRoutes } from './wallet-routes.ts';
+import { PROVIDERS, createSettingsRoutes, parseGatewayKeys } from './settings-routes.ts';
+import { createThemeRoutes } from './theme-routes.ts';
+import { createAdminAuth, type AdminSeed } from './admin-auth.ts';
+import { createAdminRoutes } from './admin-routes.ts';
+import { createNotificationRoutes } from './notification-routes.ts';
+import { createMarketplaceRoutes } from './marketplace-routes.ts';
+import { createPlatformState } from '../admin/platform-state.ts';
 import type { R2Config } from '../storage/r2.ts';
 import { loadGeo } from '../geo/geo.ts';
 
@@ -25,7 +33,9 @@ export interface AppOptions {
   secret: string;
   sendLink: (email: string, url: string) => void;
   demo?: { email: string; password: string };
+  adminSeed?: AdminSeed;
   r2?: R2Config;
+  gatewayKeys?: string;
 }
 
 interface User { id: string; name: string; email: string; locale: string; passwordHash: string; verified: boolean }
@@ -54,10 +64,19 @@ export async function createApp(options: AppOptions) {
   const tokens = new Map<string, OneTimeToken>();
   const hits = new Map<string, number[]>();
   const sessions = new RefreshTokenService(memoryRefreshRepository());
+  // حالة المنصة المشتركة: التجار والمحافظ والتسعير والسجل (تتشاركها لوحة الأدمن مع بقية المسارات)
+  const platform = createPlatformState(parseGatewayKeys(options.gatewayKeys).key);
+  const adminAuth = createAdminAuth(options.secret, options.adminSeed ? [options.adminSeed] : []);
+  await adminAuth.ready;
+  const ensureMerchantFor = (userId: string) => {
+    const user = users.get(userId);
+    return platform.ensureMerchant(userId, user?.name ?? userId, user?.email ?? '', user?.email === options.demo?.email);
+  };
   const storeRoutes = createStoreRoutes((storeId, roleId) => team.isRoleInUse(storeId, roleId));
   const team = createTeamRoutes({
     webOrigin: options.webOrigin,
     account: (id) => users.get(id),
+    ensureMerchant: ensureMerchantFor,
     openStore: (storeId, withSamples) => {
       storeRoutes.open(storeId, withSamples);
       productRoutes.open(storeId, withSamples);
@@ -67,9 +86,46 @@ export async function createApp(options: AppOptions) {
   const productRoutes = createProductRoutes((storeId) => team.defaultLocaleOf(storeId));
   const geo = loadGeo();
   const shippingRoutes = createShippingRoutes(geo);
-  const accountRoutes = createAccountRoutes(options.webOrigin);
+  const adminRoutes = createAdminRoutes({
+    state: platform,
+    requireAdmin: adminAuth.requireAdmin,
+    allStores: team.allStores,
+    storesOfMerchant: team.storesOfMerchant,
+    setStoreStatus: team.setStatus,
+    allOrders: () => {
+      const byId = new Map(team.allStores().map((s) => [s.id, s]));
+      return storeRoutes.allOrders().map(({ storeId, order }) => ({
+        storeId,
+        order,
+        storeName: byId.get(storeId)?.name ?? storeId,
+        storeSubdomain: byId.get(storeId)?.subdomain ?? '',
+      }));
+    },
+  });
+  const accountRoutes = createAccountRoutes({
+    webOrigin: options.webOrigin,
+    state: platform,
+    isUnlimitedActive: adminRoutes.isUnlimitedActive,
+  });
   const couponRoutes = createCouponRoutes();
   const imageRoutes = createImageRoutes(options.r2);
+  const walletRoutes = createWalletRoutes({
+    state: platform,
+    config: options.r2,
+    storesOfMerchant: team.storesOfMerchant,
+    lockedCountOf: storeRoutes.lockedCountOf,
+  });
+  const settingsRoutes = createSettingsRoutes(options.gatewayKeys, {
+    record: (entry) => platform.recordAudit({ ...entry, actorName: users.get(entry.actorId)?.name ?? entry.actorId }),
+    listForStore: (storeId) => platform.auditLogs.filter((e) => e.storeId === storeId),
+  });
+  const notificationRoutes = createNotificationRoutes({ state: platform, storesOfMerchant: team.storesOfMerchant });
+  const marketplaceRoutes = createMarketplaceRoutes({ state: platform, storesOfMerchant: team.storesOfMerchant });
+  // فك حجب الطلبات تلقائياً بعد شحن المحفظة أو رفع الحد (الأقدم أولا)
+  platform.setUnlockHandler((merchantId, extraPriceMillis) => {
+    const storeIds = new Set(team.storesOfMerchant(merchantId).map((s) => s.id));
+    return storeRoutes.unlockForMerchant(storeIds, (orderId) => platform.debitOrderFee(merchantId, extraPriceMillis, orderId));
+  });  const themeRoutes = createThemeRoutes(options.r2);
   const categoryRoutes = createCategoryRoutes({
     defaultLocaleOf: (storeId) => team.defaultLocaleOf(storeId), productsOf: productRoutes.productsOf });
   const checkout = createCheckout({ geo, productsOf: productRoutes.productsOf, shippingPrice: shippingRoutes.quote,
@@ -137,23 +193,38 @@ export async function createApp(options: AppOptions) {
     }
   }
 
-  function limit(request: IncomingMessage, path: string): void {
-    const key = `${request.socket.remoteAddress} ${path}`;
+  function limit(request: IncomingMessage, path: string, max = 10, identity?: string): void {
+    const key = `${identity ?? request.socket.remoteAddress} ${path}`;
     const recent = (hits.get(key) ?? []).filter((at) => at > Date.now() - 60_000);
-    if (recent.length >= 10) throw new HttpError(429, 'RATE_LIMITED');
+    if (recent.length >= max) throw new HttpError(429, 'RATE_LIMITED');
     hits.set(key, [...recent, Date.now()]);
   }
 
   async function route(request: IncomingMessage, response: ServerResponse): Promise<void> {
     const url = new URL(request.url ?? '/', 'http://localhost');
     const action = `${request.method} ${url.pathname}`;
-    if (request.method === 'POST' && (url.pathname.startsWith('/v1/auth/') || url.pathname.endsWith('/orders/track') || /^\/v1\/storefront\/[^/]+\/orders$/.test(url.pathname) || /^\/v1\/storefront\/[^/]+\/auth\//.test(url.pathname))) limit(request, url.pathname);
+    const isRefresh = request.method === 'POST' && (url.pathname === '/v1/auth/refresh' || /^\/v1\/storefront\/[^/]+\/auth\/refresh$/.test(url.pathname));
+    if (isRefresh) {
+      const rawCookie = readCookie(request);
+      const sessionKey = rawCookie ? createHash('sha256').update(rawCookie).digest('hex').slice(0, 16) : undefined;
+      limit(request, url.pathname, 60, sessionKey);
+    } else if (request.method === 'POST' && (url.pathname.startsWith('/v1/auth/') || url.pathname.endsWith('/orders/track') || /^\/v1\/storefront\/[^/]+\/orders$/.test(url.pathname) || /^\/v1\/storefront\/[^/]+\/auth\//.test(url.pathname))) {
+      limit(request, url.pathname);
+    }
 
     switch (action) {
       case 'POST /v1/auth/register': {
         const body = await readBody(request);
         const locale = body.locale === 'en' ? 'en' : 'ar';
         const user = await addUser(text(body, 'name', 1, 100), email(body), text(body, 'password', 8, 128), locale, false);
+        const rawRef = typeof body.referralCode === 'string' ? body.referralCode.trim().toUpperCase() : '';
+        if (rawRef) {
+          const referrer = [...platform.merchants.values()].find((m) => m.referralCode === rawRef);
+          if (referrer && referrer.userId !== user.id) {
+            const merchant = ensureMerchantFor(user.id);
+            if (!merchant.referredBy) merchant.referredBy = referrer.id;
+          }
+        }
         link(user, 'verify', 'verify-email');
         return send(response, 201, { user: publicUser(user) });
       }
@@ -227,14 +298,41 @@ export async function createApp(options: AppOptions) {
       case 'GET /v1/auth/google':
         response.writeHead(302, { Location: `${options.webOrigin}/login?error=OAUTH_FAILED` }).end();
         return;
+      case 'GET /v1/payment-providers':
+        authenticate(request);
+        return send(response, 200, PROVIDERS);
       case 'GET /v1/permissions':
         authenticate(request);
         return send(response, 200, PERMISSIONS);
       default: {
+        // لوحة الأدمن: هوية وصلاحيات مستقلة عن التجار
+        if (url.pathname.startsWith('/v1/admin/')) {
+          if (await adminAuth.handleAuth(request, response, action, options.webOrigin)) return;
+          if (await adminRoutes.handle(request, response, url)) return;
+          throw new HttpError(404, 'NOT_FOUND');
+        }
         if (/^\/v1\/(plans|subscription|referral)(\/|$)/.test(url.pathname)) {
           const user = authenticate(request);
           // في التطوير: الحساب التجريبي وحده يملك رصيداً
-          if (await accountRoutes(request, response, action, user.id, user.email === options.demo?.email)) return;
+          if (await accountRoutes(request, response, action, user.id, user.email === options.demo?.email,
+            { name: user.name, email: user.email })) return;
+        }
+        if (/^\/v1\/wallet(\/|$)/.test(url.pathname)) {
+          const user = authenticate(request);
+          if (await walletRoutes(request, response, action, user.id, user.email === options.demo?.email,
+            { name: user.name, email: user.email })) return;
+        }
+        // سوق القوالب وشركات الشحن والمنصات (للتاجر المسجل)
+        if (/^\/v1\/(themes|carriers|external-platforms)(\/|$)/.test(url.pathname)) {
+          const user = authenticate(request);
+          if (await marketplaceRoutes.handlePublicOrMerchant(request, response, url,
+            user.id, user.name, user.email, user.email === options.demo?.email)) return;
+        }
+        // إشعارات التاجر عبر كل متاجره
+        if (url.pathname === '/v1/notifications') {
+          const user = authenticate(request);
+          const merchant = ensureMerchantFor(user.id);
+          if (await notificationRoutes.handleAccount(request, response, url, merchant.id)) return;
         }
         const [, governoratesOf] = /^\/v1\/geo\/countries\/([^/]+)\/governorates$/.exec(url.pathname) ?? [];
         const [, citiesOf] = /^\/v1\/geo\/governorates\/([^/]+)\/cities$/.exec(url.pathname) ?? [];
@@ -248,6 +346,16 @@ export async function createApp(options: AppOptions) {
           const store = team.bySubdomain(shop);
           if (!store) throw new HttpError(404, 'STORE_NOT_FOUND');
           return send(response, 200, storeRoutes.track(store.id, await readBody(request)));
+        }
+        const home = /^\/v1\/storefront\/([^/]+)$/.exec(url.pathname)?.[1];
+        if (home && request.method === 'GET') {
+          const store = team.bySubdomain(home);
+          if (!store) throw new HttpError(404, 'STORE_NOT_FOUND');
+          const theme = themeRoutes.published(store.id);
+          // في التطوير: مصر دولة المتجر
+          const countryId = geo.countries().find((c) => c.name.en === 'Egypt')?.id ?? null;
+          return send(response, 200, { name: store.name, currency: store.currency,
+            defaultLocale: store.defaultLocale, logoUrl: theme?.logo || null, countryId, theme });
         }
         const [, shopName, section, slug] =
           /^\/v1\/storefront\/([^/]+)\/(products|shipping|orders)(?:\/([^/]+))?$/.exec(url.pathname) ?? [];
@@ -265,8 +373,20 @@ export async function createApp(options: AppOptions) {
             return send(response, 200, price === null ? null : { price });
           }
           const active = productRoutes.productsOf(store.id).filter((p) => p.isActive);
+          const sort = url.searchParams.get('sort');
+          if (sort === 'latest') active.reverse();
+          else if (sort === 'top') {
+            const sold = storeRoutes.soldOf(store.id);
+            active.sort((a, b) => (sold.get(b.id) ?? 0) - (sold.get(a.id) ?? 0));
+          } else if (sort !== null) throw new HttpError(400, 'VALIDATION_ERROR', [{ field: 'sort', code: 'INVALID' }]);
           if (slug) {
-            const product = active.find((p) => p.slug === slug);
+            let decodedSlug: string;
+            try {
+              decodedSlug = decodeURIComponent(slug);
+            } catch {
+              throw new HttpError(404, 'NOT_FOUND');
+            }
+            const product = active.find((p) => p.slug === decodedSlug);
             if (!product) throw new HttpError(404, 'NOT_FOUND');
             return send(response, 200, { ...productView(product), currency: store.currency });
           }
@@ -289,6 +409,13 @@ export async function createApp(options: AppOptions) {
           if (storeId) {
             const permissions = team.permissionsOf(storeId, user.id);
             if (!permissions) throw new HttpError(404, 'STORE_NOT_FOUND');
+            const headerSubdomain = request.headers['x-store-subdomain'];
+            if (typeof headerSubdomain === 'string' && headerSubdomain.trim()) {
+              const storeSubdomain = team.storesOf(user.id).find((s) => s.id === storeId)?.subdomain;
+              if (storeSubdomain && headerSubdomain.trim().toLowerCase() !== storeSubdomain.toLowerCase()) {
+                throw new HttpError(400, 'TENANT_MISMATCH');
+              }
+            }
             const [resource, ...rest] = url.pathname.split('/').slice(4);
             if (resource === 'shipping') {
               if (!permissions.includes('shipping:manage')) throw new HttpError(403, 'FORBIDDEN');
@@ -311,6 +438,16 @@ export async function createApp(options: AppOptions) {
             if (resource === 'products') {
               return productRoutes.handle(request, response, url, storeId, rest, permissions);
             }
+            if (resource === 'theme') {
+              const owned = team.storesOf(user.id).find((s) => s.id === storeId)!;
+              if (await themeRoutes.handle(request, response, storeId, owned.subdomain, rest, permissions)) return;
+            }
+            if (await settingsRoutes(request, response, storeId, resource, rest, permissions, user.id)) return;
+            // إشعارات المتجر وتكاملاته (البكسل ومفاتيح API)
+            if (await notificationRoutes.handleStore(request, response, url, storeId, user.id,
+              [resource, ...rest], permissions)) return;
+            if (await marketplaceRoutes.handleStore(request, response, storeId, [resource, ...rest],
+              permissions, user.id, user.name)) return;
             if (await storeRoutes.handle(request, response, url, storeId, permissions)) return;
           }
         }
@@ -323,7 +460,7 @@ export async function createApp(options: AppOptions) {
     if (request.headers.origin === options.webOrigin) {
       response.setHeader('Access-Control-Allow-Origin', options.webOrigin);
       response.setHeader('Access-Control-Allow-Credentials', 'true');
-      response.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type, X-CSRF');
+      response.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type, X-CSRF, X-Store-Subdomain');
       response.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE');
       response.setHeader('Vary', 'Origin');
     }

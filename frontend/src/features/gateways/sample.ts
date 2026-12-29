@@ -18,5 +18,8 @@ export const sampleProviders: Provider[] = [
 ];
 
 export const sampleGateways: Gateway[] = [
-  { id: "g1", provider: "paymob", mode: "live", isActive: true, verifiedAt: "2026-12-20T10:00:00Z" },
+  {
+    id: "g1", provider: "paymob", mode: "live", isActive: true, verifiedAt: "2026-12-20T10:00:00Z",
+    webhookUrl: "http://localhost:4000/v1/webhooks/payment/s1/paymob",
+  },
 ];

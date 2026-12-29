@@ -106,16 +106,53 @@ PostgreSQL 15+ (يُختبر على 16). ‏Drizzle للاستعلامات، و�
 ### المرحلة 6: بوابات الدفع
 - **store_payment_gateways**: store_id، provider، api_key_encrypted، api_secret_encrypted، config jsonb، is_active. التشفير في التطبيق.
 
-## إضافات migrations ‏12–14
+## إضافات migrations ‏12-14
 - **credit_tiers**: min_topup، credit_limit. وفي wallets: limit_override، tier_month. انظر `11-wallet-shipping.md`.
 - **store_daily_stats** (materialized view): تُقرأ بـ `app.store_stats` فقط، وتُحدث بـ `app.refresh_stats` من العامل.
 - **المخزون:** يُحجز ذرياً عند إدراج بند الطلب، ويعود عند cancelled أو returned. طلب أُرجع مخزونه لا يُعاد فتحه.
 - **orders.idempotency_key** فريد داخل المتجر.
 
-## إضافات migrations ‏15–16
+## إضافات migrations ‏15-16
 - **الشحن:** store_country_shipping، shipping_zones، shipping_zone_governorates (المحافظة في مجموعة واحدة)، وorders.shipping_fee. السعر من `app.shipping_price`: المجموعة ثم الدولة.
 - **الباقة:** plans، subscriptions، وpricing_rules.usd_egp_rate. المشترك لا يُخصم منه رسم الطلب.
 - **الإحالة:** merchants.referral_code و referred_by (ثابتان)، وreferral_commissions.
+
+## إضافة migration ‏19 (الضيف والتتبع)
+- الشراء دون حساب مسموح: `orders.customer_id` يقبل NULL.
+- `customer_phone` بصيغة E.164 (مثل `+201000000000`) ويفرضها قيد.
+- `processing_at`، وقيم `cancel_reason`: unreachable, customer_request, out_of_stock, other.
+- التتبع: `app.track_order(order_number, phone)` داخل المتجر الحالي.
+
+## إضافات migrations ‏17-18
+- **الحماية:** store_blocked_phones، store_blocked_ips، store_blocked_countries، وorders.client_ip و client_country. الطلب المحظور يُرفض بالرمز `P1001`.
+- **data_jobs:** استيراد وتصدير في الخلفية، يحدث حالتها `app_worker`.
+- **الكوبونات:** coupons، coupon_redemptions، وorders.coupon_id و discount_amount. تُطبق بـ `app.apply_coupon(order_id, code)` بعد إدراج البنود، والخطأ `P1002`.
+
+## إضافة migration ‏20 (زيادة المبيعات)
+- **product_relations:** cross_sell و up_sell بين منتجات نفس المتجر.
+- **landing_pages** و **landing_page_stats** و orders.landing_page_id. الزيارة تُسجل بـ `app.record_page_view`.
+- **loyalty_rules:** خصم حسب الطلبات المستلمة بنفس الهاتف. `app.apply_loyalty(order_id)` بعد البنود، ولا يجتمع مع كوبون.
+
+## إضافات migrations ‏21-22
+- **الإعلانات:** store_ad_integrations (meta, tiktok)، ad_events بمنع تكرار `event_id`.
+- **الإحصاء:** orders.payment_method، `app.cod_delivery_stats(from, to)`، `app.landing_funnel(from, to)`.
+- **الشحن:** carriers، store_carrier_accounts، shipments (شحنة نشطة واحدة)، shipment_events، `app.find_shipment`.
+- **المنصات:** external_connections، external_product_links، external_order_links، store_api_keys، `app.find_api_key`.
+
+## إضافات migrations ‏23-24
+- **external_platforms:** دليل المنصات، وexternal_connections يشير إليه. الشركات والمنصات في `scripts/seed/003_integrations.sql`.
+- **الأداء:** فهارس المفاتيح الأجنبية الناقصة، و`cod_delivery_stats` يصفي بمدى يستخدم الفهرس.
+- النشر والنسخ الاحتياطي في `17-deployment-database.md`.
+
+## سوق القوالب (migration ‏28)
+- **themes:** owner_merchant_id، status (pending, approved, rejected)، price_egp، definition (ألوان hex وتخطيط من قائمة، بلا كود).
+- **theme_purchases**، والشراء من رصيد موجب، وتُحسب عليه عمولة الإحالة.
+- الدوال: `app.submit_theme(slug, definition)`، `app.review_theme(id, approve, price, reason)`، `app.purchase_theme(id)`.
+
+## إضافات migrations ‏30-31
+- store_payment_gateways: mode، verified_at، key_version. store_theme_config: draft_values، published_at.
+- store_media (logo واحد، وبانرات)، وstores.country_id.
+- migration ‏32: `app.top_products(limit)` للأكثر طلباً.
 
 ## Indexes
 القيود الفريدة، ومفاتيح البحث في المرحلة 1 (user_id، family_id، role_id، `audit_logs(store_id, created_at)`، فهرس جزئي للأحداث)، وفي المرحلة 2 `products(store_id, created_at)` ومفاتيح الربط.
