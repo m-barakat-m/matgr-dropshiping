@@ -85,7 +85,8 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const record = (value: unknown) => (isRecord(value) ? value : {});
 const oneOf = <T>(allowed: readonly T[], value: unknown, fallback: T): T =>
   allowed.includes(value as T) ? (value as T) : fallback;
-const text = (value: unknown, fallback: string) => (typeof value === "string" ? value.slice(0, TEXT_LIMIT) : fallback);
+const text = (value: unknown, fallback: string, limit = TEXT_LIMIT) =>
+  typeof value === "string" ? value.replace(/[<>]/g, "").slice(0, limit) : fallback;
 const color = (value: unknown, fallback: string) =>
   typeof value === "string" && /^#[0-9a-fA-F]{6}$/.test(value) ? value.toLowerCase() : fallback;
 const localized = (value: unknown, fallback: Localized): Localized => {
@@ -155,9 +156,9 @@ export function parseConfig(input: unknown, base: ThemeConfig): ThemeConfig {
     footer: {
       about: localized(footer.about, base.footer.about),
       address: localized(footer.address, base.footer.address),
-      phone: text(footer.phone, ""),
-      whatsapp: text(footer.whatsapp, ""),
-      email: text(footer.email, ""),
+      phone: text(footer.phone, "", 30),
+      whatsapp: text(footer.whatsapp, "", 30),
+      email: text(footer.email, "", 254),
       facebook: text(footer.facebook, ""),
       instagram: text(footer.instagram, ""),
       tiktok: text(footer.tiktok, ""),

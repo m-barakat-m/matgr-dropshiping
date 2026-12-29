@@ -6,6 +6,9 @@ import "@/features/theme-config/font-faces";
 import { CONTENT_ID, SkipLink } from "@/widgets/SkipLink";
 import "@/features/theme-config/store-theme.css";
 import { themeVars } from "@/features/theme-config/css-vars";
+import { usePublicTheme } from "@/features/theme-config/useServerTheme";
+import { API_URL } from "@/lib/api";
+import { LoadingState } from "@/widgets/StateViews";
 import { StoreFooter } from "./StoreFooter";
 import { StoreNavbar } from "./StoreNavbar";
 import { sampleCurrency } from "./sample";
@@ -27,7 +30,10 @@ interface Props {
 function Themed({ subdomain, children }: Props) {
   const { t } = useTranslation();
   const { config, mode, preview, query } = useStoreTheme(subdomain);
+  const ready = usePublicTheme(subdomain, Boolean(API_URL) && !preview);
   const href = (path = "") => `${storePath(subdomain)}${path}${query}`;
+
+  if (!ready) return <LoadingState />;
 
   return (
     <div style={themeVars(config, mode) as CSSProperties} className="store-theme flex min-h-dvh flex-col bg-bg text-text">

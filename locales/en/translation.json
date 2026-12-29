@@ -1045,7 +1045,9 @@
     "fontName": "Font",
     "fontBoth": "{{name}} (Arabic and English)",
     "fontLatin": "{{name}} (English)",
-    "fontHint": "One font for all store text. English fonts have no Arabic letters, so Arabic then uses Tahoma or the closest fallback."
+    "fontHint": "One font for all store text. English fonts have no Arabic letters, so Arabic then uses Tahoma or the closest fallback.",
+    "notSavedDraft": "The draft was not saved on the server.",
+    "invalidField": "Field not accepted: {{field}}"
   },
   "audit": {
     "intro": "Who did what and when. The log is read only.",
