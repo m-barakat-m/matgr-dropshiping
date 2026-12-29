@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import type { ThemeConfig } from "@/features/theme-config/model";
+import { usePublicName } from "@/features/theme-config/storage";
 import { Badge } from "@/widgets/Badge";
 import { Icon } from "@/widgets/Icon";
 import { LanguageSelect } from "@/widgets/LanguageSelect";
@@ -27,6 +28,7 @@ export function StoreNavbar({ subdomain, config, href }: Props) {
   const { t } = useTranslation();
   const { mode, toggleMode } = usePreferences();
   const { lines } = useCart(subdomain);
+  const name = usePublicName(subdomain);
   const style = layouts[config.navbar.style];
 
   return (
@@ -35,8 +37,8 @@ export function StoreNavbar({ subdomain, config, href }: Props) {
         {config.logo ? (
           // صورة يرفعها التاجر بمقاس غير معروف مسبقاً
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={config.logo} alt={subdomain} className="h-10 w-auto max-w-40 object-contain" />
-        ) : subdomain}
+          <img src={config.logo} alt={name} className="h-10 w-auto max-w-40 object-contain" />
+        ) : name}
       </Link>
       <nav aria-label={t("storefront.menu")} className={`flex flex-wrap items-center gap-x-5 ${style.links}`}>
         <Link href={href()} className="flex min-h-11 items-center">{t("storefront.home")}</Link>

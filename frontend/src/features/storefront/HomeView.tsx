@@ -7,7 +7,7 @@ import { ErrorState, LoadingState } from "@/widgets/StateViews";
 import { localized, type StoreProduct } from "./model";
 import { ProductCard } from "./ProductCard";
 import { StorefrontShell, storePath } from "./StorefrontShell";
-import { useStoreProducts } from "./useStoreProducts";
+import { useHomeProducts } from "./useStoreProducts";
 import { useStoreTheme } from "./useStoreTheme";
 
 const grids: Record<ProductCards["columns"], string> = {
@@ -69,12 +69,11 @@ function Banner({ config }: { config: ThemeConfig }) {
 function Sections({ subdomain }: { subdomain: string }) {
   const { t } = useTranslation();
   const { config, query } = useStoreTheme(subdomain);
-  const { data, failure, reload } = useStoreProducts(subdomain);
-  const products = data ?? [];
-  // الخادم لا يرتب حسب المبيعات أو التاريخ بعد (REQUIREMENTS.md)
+  const { data, failure, reload } = useHomeProducts(subdomain);
+  const products = data?.latest ?? [];
   const lists: Record<"topProducts" | "latestProducts", StoreProduct[]> = {
-    topProducts: products,
-    latestProducts: [...products].reverse(),
+    topProducts: data?.top ?? [],
+    latestProducts: products,
   };
 
   const list = (type: "topProducts" | "latestProducts") => {
@@ -102,7 +101,7 @@ function Sections({ subdomain }: { subdomain: string }) {
 
   return (
     <div id="products" className="flex flex-col gap-10">
-      {failure ? <ErrorState onRetry={reload} /> : !data ? <LoadingState /> : data.length === 0 && (
+      {failure ? <ErrorState onRetry={reload} /> : !data ? <LoadingState /> : products.length === 0 && (
         <p className="text-muted">{t("storefront.noProducts")}</p>
       )}
       {config.sections.filter((section) => section.enabled)
