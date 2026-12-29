@@ -14,6 +14,17 @@ const emptyFooter = {
 const cards = (style: ProductCards["style"], ratio: ProductCards["ratio"], columns: ProductCards["columns"]): ProductCards =>
   ({ style, ratio, columns, count: 8 });
 
+type Order = ThemeConfig["sections"][number]["type"][];
+
+/** ترتيب أقسام الصفحة الرئيسية لكل قالب (اختيار Karem) */
+const orders: Record<ThemeId, Order> = {
+  "theme-1": ["hero", "topProducts", "banner", "latestProducts"],
+  "theme-2": ["hero", "banner", "latestProducts", "topProducts"],
+  atelier: ["hero", "latestProducts", "banner", "topProducts"],
+  volt: ["banner", "topProducts", "hero", "latestProducts"],
+  bloom: ["hero", "topProducts", "latestProducts", "banner"],
+};
+
 interface Look {
   light: string;
   dark: string;
@@ -68,12 +79,7 @@ export function preset(themeId: ThemeId): ThemeConfig {
     font: look.font,
     sizes: { heading: "md", description: "md", button: "md", productText: "md" },
     corners: look.corners,
-    sections: [
-      { type: "hero", enabled: true },
-      { type: "topProducts", enabled: true },
-      { type: "banner", enabled: true },
-      { type: "latestProducts", enabled: true },
-    ],
+    sections: orders[themeId].map((type) => ({ type, enabled: true })),
     navbar: { style: look.navbar, sticky: true },
     hero: { style: look.hero, title: empty, text: empty },
     topProducts: look.top,

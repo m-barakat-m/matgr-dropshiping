@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { DashboardLayout, usePermissions, useStoreId } from "@/features/dashboard/DashboardLayout";
 import { store } from "@/features/dashboard/sample";
@@ -12,19 +12,22 @@ import { Badge } from "@/widgets/Badge";
 import { Breadcrumbs } from "@/widgets/Breadcrumbs";
 import { Button } from "@/widgets/Button";
 import { ConfirmDialog } from "@/widgets/ConfirmDialog";
-import { FormField } from "@/widgets/FormField";
 import { ErrorState, LoadingState } from "@/widgets/StateViews";
 import { useToast } from "@/widgets/Toast";
-import { connectGateway, listGateways, removeGateway, setGatewayActive, type Gateway } from "./api";
-import { KEY_MAX, KEY_MIN, providers, sampleGateways } from "./sample";
+import { listGateways, listProviders, removeGateway, setGatewayActive, verifyGateway, type Gateway, type Provider } from "./api";
+import { ConnectGateway } from "./ConnectGateway";
+import { providerNames, sampleGateways, sampleProviders, STORE_COUNTRY } from "./sample";
 
-const empty = { provider: providers[0].id as string, apiKey: "", apiSecret: "" };
+const loadProviders = () => listProviders();
+const nameOf = (id: string) => providerNames[id] ?? id;
+const known: Record<string, string> = {
+  GATEWAY_EXISTS: "gateways.exists",
+  NOT_VERIFIED: "gateways.notVerified",
+  VERIFY_UNAVAILABLE: "gateways.verifyUnavailable",
+};
 
-/** الخادم قد يتأخر عن قبول مزود معتمد (مثل Kashier) */
 function problemKey(error: unknown) {
-  if (!(error instanceof ApiError)) return errorKey(error);
-  if (error.code === "GATEWAY_EXISTS") return "gateways.exists";
-  return error.details.some((detail) => detail.field === "provider") ? "gateways.unsupported" : errorKey(error);
+  return (error instanceof ApiError && known[error.code]) || errorKey(error);
 }
 
 function GatewaysContent() {
@@ -32,15 +35,17 @@ function GatewaysContent() {
   const toast = useToast();
   const storeId = useStoreId();
   const manageable = can(usePermissions(), "gateways:manage");
-  const { data, failure, reload } = useResource(storeId, listGateways, sampleGateways);
-  const [draft, setDraft] = useState(empty);
-  const [submitted, setSubmitted] = useState(false);
+  const gateways = useResource(storeId, listGateways, sampleGateways);
+  const providers = useResource(storeId, loadProviders, sampleProviders);
   const [busy, setBusy] = useState(false);
   const [removing, setRemoving] = useState<Gateway>();
+  const failure = gateways.failure ?? providers.failure;
   const unavailable = failure instanceof ApiError && failure.code === "NOT_FOUND";
-  const short = (value: string) => value.trim().length < KEY_MIN;
-  const problem = (value: string) => (submitted && short(value) ? t("gateways.keyTooShort", { min: KEY_MIN }) : undefined);
-  const nameOf = (id: string) => providers.find((provider) => provider.id === id)?.name ?? id;
+  const offered: Provider[] | undefined = providers.data?.filter((provider) => provider.countries.includes(STORE_COUNTRY));
+  const reload = () => {
+    gateways.reload();
+    providers.reload();
+  };
 
   /** في وضع المعاينة لا يُحفظ شيء */
   async function act(run: (store: string) => Promise<unknown>, done: string) {
@@ -49,30 +54,15 @@ function GatewaysContent() {
     try {
       await run(storeId);
       toast(t(done), "success");
-      reload();
+      gateways.reload();
+      return true;
     } catch (error) {
       toast(t(problemKey(error)), "danger");
+      return false;
     } finally {
       setBusy(false);
     }
   }
-
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    setSubmitted(true);
-    if (short(draft.apiKey) || short(draft.apiSecret)) return;
-    const body = { provider: draft.provider, apiKey: draft.apiKey.trim(), apiSecret: draft.apiSecret.trim() };
-    // لا تبقى الأسرار في الصفحة حتى لو فشل الحفظ
-    setDraft({ ...empty, provider: draft.provider });
-    setSubmitted(false);
-    await act((store) => connectGateway(store, body), "gateways.saved");
-  }
-
-  const secret = (key: "apiKey" | "apiSecret") => ({
-    required: true, type: "password", dir: "ltr", autoComplete: "off", maxLength: KEY_MAX,
-    value: draft[key], error: problem(draft[key]),
-    onChange: (event: { target: { value: string } }) => setDraft((current) => ({ ...current, [key]: event.target.value })),
-  });
 
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-4 p-4 pt-0">
@@ -83,26 +73,36 @@ function GatewaysContent() {
       </div>
       {unavailable ? <p role="status" className="rounded-lg border border-line bg-surface p-4">{t("gateways.unavailable")}</p>
         : failure ? <ErrorState onRetry={reload} />
-        : !data ? <LoadingState /> : (
+        : !gateways.data || !offered ? <LoadingState /> : (
         <>
           <ul className="rounded-lg border border-line">
-            {providers.map((provider) => {
-              const gateway = data.find((item) => item.provider === provider.id);
+            {offered.map((provider) => {
+              const gateway = gateways.data?.find((item) => item.provider === provider.id);
+              const name = nameOf(provider.id);
               return (
                 <li key={provider.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-line p-3 last:border-b-0">
-                  <span dir="ltr">{provider.name}</span>
+                  <span dir="ltr">{name}</span>
                   <span className="flex flex-wrap items-center gap-2">
+                    {gateway?.mode === "test" && <Badge tone="warning">{t("gateways.modes.test")}</Badge>}
+                    {gateway && !gateway.verifiedAt && <Badge tone="warning">{t("gateways.unverified")}</Badge>}
                     <Badge tone={gateway?.isActive ? "success" : "neutral"}>
                       {t(!gateway ? "gateways.disabled" : gateway.isActive ? "gateways.enabled" : "gateways.paused")}
                     </Badge>
                     {gateway && manageable && (
                       <>
-                        <Button variant="secondary" disabled={busy}
-                          aria-label={t(gateway.isActive ? "gateways.pauseItem" : "gateways.enableItem", { name: provider.name })}
-                          onClick={() => void act((store) => setGatewayActive(store, gateway.id, !gateway.isActive), "gateways.updated")}>
-                          {t(gateway.isActive ? "gateways.pause" : "gateways.enable")}
-                        </Button>
-                        <Button variant="secondary" disabled={busy} aria-label={t("gateways.removeItem", { name: provider.name })}
+                        {!gateway.verifiedAt ? (
+                          <Button variant="secondary" disabled={busy} aria-label={t("gateways.verifyItem", { name })}
+                            onClick={() => void act((store) => verifyGateway(store, gateway.id), "gateways.verified")}>
+                            {t("gateways.verify")}
+                          </Button>
+                        ) : (
+                          <Button variant="secondary" disabled={busy}
+                            aria-label={t(gateway.isActive ? "gateways.pauseItem" : "gateways.enableItem", { name })}
+                            onClick={() => void act((store) => setGatewayActive(store, gateway.id, !gateway.isActive), "gateways.updated")}>
+                            {t(gateway.isActive ? "gateways.pause" : "gateways.enable")}
+                          </Button>
+                        )}
+                        <Button variant="secondary" disabled={busy} aria-label={t("gateways.removeItem", { name })}
                           onClick={() => setRemoving(gateway)}>
                           {t("gateways.remove")}
                         </Button>
@@ -113,16 +113,9 @@ function GatewaysContent() {
               );
             })}
           </ul>
-          {manageable && (
-            <form noValidate onSubmit={submit} aria-labelledby="connect-gateway" className="flex flex-col gap-3 rounded-lg border border-line p-4">
-              <h2 id="connect-gateway" className="text-xl font-bold">{t("gateways.connect")}</h2>
-              <FormField as="select" label={t("gateways.provider")} value={draft.provider}
-                options={providers.map((provider) => ({ value: provider.id, label: provider.name }))}
-                onChange={(event) => setDraft({ ...draft, provider: event.target.value })} />
-              <FormField label={t("gateways.apiKey")} {...secret("apiKey")} />
-              <FormField label={t("gateways.apiSecret")} {...secret("apiSecret")} />
-              <Button type="submit" disabled={busy}>{t("common.save")}</Button>
-            </form>
+          {manageable && offered.length > 0 && (
+            <ConnectGateway providers={offered} busy={busy} nameOf={nameOf}
+              onConnect={(run) => void act(run, "gateways.saved")} />
           )}
         </>
       )}

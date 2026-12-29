@@ -1,11 +1,12 @@
 import { request } from "@/lib/api";
 
-/** شكل مقترح لسطر سجل التدقيق إلى أن ينفذ Mohamed المسار (docs/02) */
+/** الخادم يعيد actorId حالياً، والاسم وعنوان IP اختياريان */
 export interface AuditEntry {
   id: string;
   createdAt: string;
-  actorType: "user" | "customer" | "system";
-  actorName: string;
+  actorType?: "user" | "customer" | "system";
+  actorId?: string;
+  actorName?: string;
   action: string;
   target: string;
   ip?: string;

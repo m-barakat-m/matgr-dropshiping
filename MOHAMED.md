@@ -254,3 +254,8 @@
   sizes: object(Object.fromEntries(['heading', 'description', 'button', 'productText'].map((k) => [k, one(['sm', 'md', 'lg', 'xl'])]))),
   ```
   وحدّث `theme.test.ts` بالحقلين. بعدها ارفع الفرع وافتح PR.
+
+## من Tarek | 2026-12-29 (ربطت البوابات والسجل بملفاتك المحلية)
+- [ ] 🆕 ربطت `GET /payment-providers` و`credentials` و`mode` و`verify`، وأضفت ترجمة `gateway.*` في سجل التدقيق. ارفع `settings-routes.ts` و`themes/config.ts` وافتح PR، فنسخة GitHub ما زالت بالشكل القديم.
+- [ ] 🆕 `docs/02`: قسم Payment Gateways ما زال يذكر `apiKey, apiSecret` و`stripe`. حدّثه.
+- [ ] 🆕 سطر السجل يحتاج `actorName` (يظهر الآن جزء من `actorId`).
