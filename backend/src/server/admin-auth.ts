@@ -27,6 +27,9 @@ export interface AdminAccount {
   role: PlatformRole;
   isActive: boolean;
   passwordHash: string;
+  createdAt: string;
+  /** يزيده الخروج من كل الأجهزة والتعطيل، فتبطل رموز الدخول الطويلة الصادرة قبله فوراً */
+  epoch: number;
 }
 
 export interface AdminPrincipal {
@@ -39,11 +42,13 @@ export interface AdminPrincipal {
 
 const ADMIN_COOKIE = 'matgr_admin_rt';
 const ADMIN_COOKIE_PATH = '/v1/admin/auth';
+// جلسة الأدمن 30 يوماً (قرار صاحب المشروع | 2026-12-30)، والتاجر والعميل يبقيان 15 دقيقة
+const ADMIN_SESSION_SECONDS = 30 * 24 * 60 * 60;
 
 const makeAdminCookie = (value: string, maxAge: number): string =>
   `${ADMIN_COOKIE}=${value}; HttpOnly; SameSite=Lax; Path=${ADMIN_COOKIE_PATH}; Max-Age=${maxAge}`;
 
-const readAdminCookie = (request: IncomingMessage): string | undefined =>
+export const readAdminCookie = (request: IncomingMessage): string | undefined =>
   request.headers.cookie
     ?.split(';')
     .map((part) => part.trim())
@@ -76,7 +81,14 @@ export function createAdminAuth(secret: string, seeds: readonly AdminSeed[]) {
   async function addAdmin(seed: AdminSeed): Promise<AdminAccount> {
     const address = seed.email.trim().toLowerCase();
     if (byEmail(address)) throw new HttpError(409, 'EMAIL_TAKEN');
-    const role: PlatformRole = seed.role && isPlatformRole(seed.role) ? seed.role : 'super_admin';
+    // دور غير صالح خطأ إعداد صريح، ولا يتحول بصمت إلى super_admin
+    if (seed.role !== undefined && !isPlatformRole(seed.role)) {
+      throw new HttpError(400, 'VALIDATION_ERROR', [{ field: 'role', code: 'INVALID' }]);
+    }
+    if (typeof seed.password !== 'string' || seed.password.length < 8 || seed.password.length > 128) {
+      throw new HttpError(400, 'VALIDATION_ERROR', [{ field: 'password', code: 'INVALID' }]);
+    }
+    const role: PlatformRole = seed.role ?? 'super_admin';
     const account: AdminAccount = {
       id: `adm_${Buffer.from(address).toString('hex').slice(0, 16)}`,
       name: seed.name ?? 'Platform Admin',
@@ -85,8 +97,38 @@ export function createAdminAuth(secret: string, seeds: readonly AdminSeed[]) {
       role,
       isActive: true,
       passwordHash: await hashPassword(seed.password),
+      createdAt: new Date().toISOString(),
+      epoch: 0,
     };
     admins.set(account.id, account);
+    return account;
+  }
+
+  const listAdmins = (): AdminAccount[] => [...admins.values()];
+
+  async function updateAdmin(
+    id: string,
+    changes: { name?: string; role?: PlatformRole; isActive?: boolean },
+  ): Promise<AdminAccount> {
+    const account = admins.get(id);
+    if (!account) throw new HttpError(404, 'NOT_FOUND');
+    if (changes.role !== undefined && !isPlatformRole(changes.role)) {
+      throw new HttpError(400, 'VALIDATION_ERROR', [{ field: 'role', code: 'INVALID' }]);
+    }
+    const losesSuper = account.role === 'super_admin' && account.isActive
+      && ((changes.role !== undefined && changes.role !== 'super_admin') || changes.isActive === false);
+    if (losesSuper && ![...admins.values()].some((a) => a.id !== id && a.role === 'super_admin' && a.isActive)) {
+      throw new HttpError(409, 'LAST_SUPER_ADMIN');
+    }
+    if (changes.name !== undefined) account.name = changes.name;
+    if (changes.role !== undefined) account.role = changes.role;
+    if (changes.isActive !== undefined) {
+      account.isActive = changes.isActive;
+      if (!changes.isActive) {
+        account.epoch += 1;
+        await sessions.revokeAll(id);
+      }
+    }
     return account;
   }
 
@@ -103,12 +145,12 @@ export function createAdminAuth(secret: string, seeds: readonly AdminSeed[]) {
   }
 
   function startAdminSession(response: ServerResponse, account: AdminAccount, refreshToken: string): void {
-    response.setHeader('Set-Cookie', makeAdminCookie(refreshToken, 30 * 24 * 60 * 60));
-    const accessToken = issueAccessToken({ kind: 'admin', subjectId: account.id }, secret);
+    response.setHeader('Set-Cookie', makeAdminCookie(refreshToken, ADMIN_SESSION_SECONDS));
+    const accessToken = issueAccessToken({ kind: 'admin', subjectId: account.id, epoch: account.epoch }, secret, Date.now(), ADMIN_SESSION_SECONDS);
     const principal = toPrincipal(account);
     send(response, 200, {
       accessToken,
-      expiresIn: 900,
+      expiresIn: ADMIN_SESSION_SECONDS,
       user: publicAdmin(account),
       role: principal.role,
       permissions: principal.permissions,
@@ -126,7 +168,7 @@ export function createAdminAuth(secret: string, seeds: readonly AdminSeed[]) {
       throw new HttpError(403, 'FORBIDDEN');
     }
     const account = admins.get(verified.subjectId);
-    if (!account || !account.isActive) {
+    if (!account || !account.isActive || verified.epoch !== account.epoch) {
       throw new HttpError(401, 'UNAUTHENTICATED');
     }
     return toPrincipal(account);
@@ -181,6 +223,7 @@ export function createAdminAuth(secret: string, seeds: readonly AdminSeed[]) {
         authenticateAdmin(request);
         const token = request.headers.authorization?.replace(/^Bearer /, '') ?? '';
         const verified = verifyAccessToken(token, secret)!;
+        admins.get(verified.subjectId)!.epoch += 1;
         await sessions.revokeAll(verified.subjectId);
         response.setHeader('Set-Cookie', makeAdminCookie('', 0));
         send(response, 204);
@@ -203,5 +246,5 @@ export function createAdminAuth(secret: string, seeds: readonly AdminSeed[]) {
 
   const adminNameOf = (id: string): string => admins.get(id)?.name ?? id;
 
-  return { ready, addAdmin, authenticateAdmin, requireAdmin, handleAuth, adminNameOf };
+  return { ready, addAdmin, listAdmins, updateAdmin, authenticateAdmin, requireAdmin, handleAuth, adminNameOf };
 }

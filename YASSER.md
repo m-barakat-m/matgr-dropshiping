@@ -80,6 +80,15 @@
 - [ ] 🆕 دور `billing_admin` و`board` يفتح الإشعارات ولا يملك `/admin/stores` فيظهر معرف المتجر بدل اسمه. اطلب من تامر إرجاع `storeName` مع الإشعار.
 - [ ] 🆕 `sum` و`changeOf` مكررتان في `Overview` و`Analytics`: انقلهما إلى `model.ts`.
 
+### من تامر | 2026-12-30 (واجهات الموظفين جاهزة محلياً)
+- [x] ✅ (2026-12-30) طلبك منفذ: `GET /admin/staff` (بحث وrole وisActive مع ترقيم، الأحدث أولاً)، و`GET /admin/staff/roles` يعيد `[{ key, permissions[] }]`، و`POST /admin/staff` بـ `{ name, email, password (8 على الأقل), role }`، و`PATCH /admin/staff/:id` بـ `{ name?, role?, isActive?, reason }` مع reason إلزامي. الأشكال الكاملة في `docs/02-api-contracts.md` قسم Admin. العنصر: `{ id, name, email, locale, role, isActive, createdAt }`.
+- [ ] 🆕 صلاحية القسم جديدة `admin:staff` (super_admin فقط) وتعود في `permissions[]` عند الدخول وفي `/admin/auth/me`. أخفِ قسم الموظفين عمن لا يملكها مثل بقية الأقسام.
+- [ ] 🆕 التعطيل فوري: رمز الموظف المعطل يرجع 401، ودخوله 401. وتعديل الأدمن دوره أو تفعيله بنفسه يرجع 409 `SELF_UPDATE` فاعرض رسالة واضحة. وإزالة آخر super_admin نشط ترجع 409 `LAST_SUPER_ADMIN`.
+- [ ] 🆕 `storeName` صار يعود مع كل إشعار في `GET /admin/notifications` وفي رد POST (ملاحظة طارق). يمكنك عرض الاسم بدل المعرف لأدواري billing_admin وboard.
+- [ ] 🆕 رموز أخطاء جديدة تحتاج ترجمة عربي وإنجليزي: `ACCOUNT_SUSPENDED` و`STORE_SUSPENDED` و`SELF_UPDATE` و`LAST_SUPER_ADMIN`.
+- [ ] 🆕 المسارات غير مرفوعة على GitHub بعد (بانتظار مراجعة محمد وتنسيق الدمج، راجع `MOHAMED.md`). اختبر محلياً: `npm run dev` في `backend/` ثم دخول الأدمن `admin@matgr.test / admin-password`.
+- [x] ✅ (2026-12-30 | قرار صاحب المشروع) جلسة الأدمن صارت 30 يوماً: `expiresIn: 2592000` في ردي الدخول والتجديد، وكوكي التجديد 30 يوماً. لا تغيير مطلوب في واجهتك (الرمز في الذاكرة والتجديد عند التحميل قائمان). و`logout-all` والتعطيل يبطلان الرمز فوراً، فالكود 401 بعدها يعني عودة لشاشة الدخول وليس refresh.
+
 ## ملاحظات تسليم
 - لم أنشئ commit؛ كل التعديلات محفوظة في المجلد المحلي فقط التزاماً بقاعدة العمل، وبسبب وجود تعديلات غير محفوظة للزملاء في نفس المجلد. أي commit لاحق لي يبدأ بـ `[frontend]` ويحتوي ملفاتي فقط.
 - الملفات الجديدة الأساسية: `frontend/src/features/admin/{api,hooks,session,navigation,types,format,ui}.ts(x)`، `AdminShell.tsx`، `Login.tsx`، `Overview.tsx`، `Analytics.tsx`، `Themes.tsx`، `CreditTiers.tsx`، `Plans.tsx`، `Subscriptions.tsx`، `Notifications.tsx`، `Orders.tsx`، `Integrations.tsx`، `Staff.tsx`، وصفحاتها تحت `frontend/src/app/admin/`.

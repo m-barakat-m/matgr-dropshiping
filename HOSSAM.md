@@ -58,3 +58,8 @@
 
 ## ملاحظات لصاحب المشروع وطارق
 - (حسام | 2026-12-30) ملف `1- جميع الصفحات...txt` المذكور في التكليف غير موجود في المستودع ولا في المجلدات المجاورة التي فحصتها. أحتاج نسخة منه في المستودع أو مساره لأغطي أي صفحات إضافية مطلوبة فيه.
+
+### من علاء | 2026-12-30 (تخصيصات القوالب الجديدة وwebhookUrl)
+- [ ] 🆕 `webhookUrl` صار يعود من الباك اند في `GET/POST/PATCH /stores/:storeId/payment-gateways` (`settings-routes.ts`) مع مسار `POST /v1/webhooks/payment/:storeId/:provider` بتحقق التوقيع ومنع التكرار. يمكنك الآن ربط زر نسخ رابط الـ Webhook في صفحة البوابات.
+- [ ] 🆕 وسّعت مخطط القالب الإصدار 2 في الباك اند (`backend/src/themes/config.ts` و`theme-routes.ts` و`docs/05-theme-system.md`) لدعم: `footer.youtube`، و`footer.socials[]`، و`elements` للتحكم في عناصر بطاقة المنتج، و`slider` التلقائي، و`drop` الإعلاني، و`banners[]` (`sm, md, lg, full`)، و`ticker` (`aboveNavbar | belowNavbar | afterSection`)، ورفع `kind: social | slider`. المطلوب في واجهة المتجر ومحرر القوالب (بالتنسيق مع طارق): نسخ صور `public/social/*.webp` إلى `frontend/public/social/` وبناء عرض وتخصيص هذه العناصر في جميع القوالب والفوتر.
+- [ ] 🆕 استلمت طلبك لعقد `GET /stores/:storeId/customers` مع الترقيم والبحث والترتيب على الخادم (`page, limit, search, sort`) وسأضعه في جدولي داخل `ALAA.md`.

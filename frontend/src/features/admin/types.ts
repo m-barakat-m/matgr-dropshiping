@@ -151,6 +151,8 @@ export interface AdminStats {
 export interface AdminNotification {
   id: string;
   storeId: string;
+  /** اختياري حتى يعيده الخادم، لعرض الاسم لمن لا يملك قراءة المتاجر */
+  storeName?: string;
   userId: string | null;
   type: string;
   payload: Record<string, unknown>;

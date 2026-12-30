@@ -118,7 +118,14 @@ export function Notifications() {
   const [typeFilter, setTypeFilter] = useState("");
   const [sending, setSending] = useState(false);
 
-  const storesResource = useAdminResource<StoreList>(withQuery("/admin/stores", { limit: 100 }));
+  // من لا يملك قراءة المتاجر (مثل billing_admin) لا نطلب القائمة له، والخادم يعيد storeName مع الإشعار
+  const canListStores = canSeeItem(admin.permissions, {
+    key: "stores",
+    href: "/admin/stores",
+    icon: "box",
+    permissions: ["admin:stores", "admin:stores:read"],
+  });
+  const storesResource = useAdminResource<StoreList>(canListStores ? withQuery("/admin/stores", { limit: 100 }) : null);
   const stores = storesResource.data ?? [];
   const storeName = (id: string) => stores.find((store) => store.id === id)?.name ?? id;
 
@@ -178,7 +185,7 @@ export function Notifications() {
         caption={t("admin.nav.notifications")}
         columns={[
           { key: "createdAt", header: t("admin.date"), render: (row) => formatDateTime(row.createdAt, i18n.language) },
-          { key: "store", header: t("admin.store"), render: (row) => storeName(row.storeId) },
+          { key: "store", header: t("admin.store"), render: (row) => row.storeName ?? storeName(row.storeId) },
           { key: "type", header: t("admin.notifications.type"), render: (row) => t(typeKey(row.type), { defaultValue: row.type }) },
           {
             key: "content",

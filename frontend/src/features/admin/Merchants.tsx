@@ -10,7 +10,7 @@ import { AdminLayout } from "./AdminLayout";
 import { adminApi, withQuery } from "./api";
 import { formatDate, formatMoney } from "./format";
 import { useAdminAction, useAdminPage } from "./hooks";
-import { isCreditLimit, textWithin } from "./model";
+import { isMoney, textWithin } from "./model";
 import type { AdminMerchant } from "./types";
 import { AdminTable } from "./ui";
 
@@ -83,7 +83,7 @@ function CreditLimitForm({
   const [reset, setReset] = useState(!merchant.limitOverride);
   const [reason, setReason] = useState("");
   const [submitted, setSubmitted] = useState(false);
-  const validLimit = reset || isCreditLimit(limit);
+  const validLimit = reset || isMoney(limit);
   const validReason = textWithin(reason, 2, 500);
 
   function submit(event: FormEvent) {

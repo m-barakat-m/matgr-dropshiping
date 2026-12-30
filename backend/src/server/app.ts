@@ -19,7 +19,8 @@ import { createImageRoutes } from './image-routes.ts';
 import { createWalletRoutes } from './wallet-routes.ts';
 import { PROVIDERS, createSettingsRoutes, parseGatewayKeys } from './settings-routes.ts';
 import { createThemeRoutes } from './theme-routes.ts';
-import { createAdminAuth, type AdminSeed } from './admin-auth.ts';
+import { SHOWCASE_STORES } from './showcase-seed.ts';
+import { createAdminAuth, readAdminCookie, type AdminSeed } from './admin-auth.ts';
 import { createAdminRoutes } from './admin-routes.ts';
 import { createNotificationRoutes } from './notification-routes.ts';
 import { createMarketplaceRoutes } from './marketplace-routes.ts';
@@ -33,6 +34,7 @@ export interface AppOptions {
   secret: string;
   sendLink: (email: string, url: string) => void;
   demo?: { email: string; password: string };
+  showcase?: boolean;
   adminSeed?: AdminSeed;
   r2?: R2Config;
   gatewayKeys?: string;
@@ -92,6 +94,7 @@ export async function createApp(options: AppOptions) {
     allStores: team.allStores,
     storesOfMerchant: team.storesOfMerchant,
     setStoreStatus: team.setStatus,
+    staff: { list: adminAuth.listAdmins, add: adminAuth.addAdmin, update: adminAuth.updateAdmin },
     allOrders: () => {
       const byId = new Map(team.allStores().map((s) => [s.id, s]));
       return storeRoutes.allOrders().map(({ storeId, order }) => ({
@@ -150,6 +153,16 @@ export async function createApp(options: AppOptions) {
     if (egypt) shippingRoutes.seed(id, egypt.id, '60');
     // عميل تجريبي بنفس كلمة مرور الحساب التجريبي
     await customerRoutes.add(id, 'Sara Ali', 'customer@matgr.test', options.demo.password, 'ar', '+201000000001');
+    if (options.showcase) {
+      for (const spec of SHOWCASE_STORES) {
+        const created = team.add(user.id, { name: spec.name, subdomain: spec.subdomain, defaultLocale: 'ar', currency: 'EGP' }, false);
+        if (egypt) shippingRoutes.seed(created.id, egypt.id, '60');
+        themeRoutes.seedPublished(created.id, spec.theme);
+        for (const product of spec.products) {
+          productRoutes.seed(created.id, product);
+        }
+      }
+    }
   }
 
   function link(user: User, purpose: OneTimeToken['purpose'], path: string): void {
@@ -178,8 +191,18 @@ export async function createApp(options: AppOptions) {
     }
     const user = principal.kind === 'merchant' ? users.get(principal.subjectId) : undefined;
     if (!user) throw new HttpError(401, 'UNAUTHENTICATED');
+    const merchant = platform.merchantOfUser(user.id);
+    if (merchant && !merchant.isActive) throw new HttpError(403, 'ACCOUNT_SUSPENDED');
     return user;
   }
+
+  /** واجهة العملاء ترفض المتجر الموقوف كأنه غير موجود تجارياً */
+  const storefrontStore = (subdomain: string) => {
+    const store = team.bySubdomain(subdomain);
+    if (!store) throw new HttpError(404, 'STORE_NOT_FOUND');
+    if (store.status === 'suspended') throw new HttpError(403, 'STORE_SUSPENDED');
+    return store;
+  };
 
   function startSession(response: ServerResponse, user: User, refreshToken: string): void {
     response.setHeader('Set-Cookie', cookie(refreshToken, 30 * 24 * 60 * 60));
@@ -203,12 +226,13 @@ export async function createApp(options: AppOptions) {
   async function route(request: IncomingMessage, response: ServerResponse): Promise<void> {
     const url = new URL(request.url ?? '/', 'http://localhost');
     const action = `${request.method} ${url.pathname}`;
-    const isRefresh = request.method === 'POST' && (url.pathname === '/v1/auth/refresh' || /^\/v1\/storefront\/[^/]+\/auth\/refresh$/.test(url.pathname));
+    const isAdminRefresh = request.method === 'POST' && url.pathname === '/v1/admin/auth/refresh';
+    const isRefresh = request.method === 'POST' && (url.pathname === '/v1/auth/refresh' || isAdminRefresh || /^\/v1\/storefront\/[^/]+\/auth\/refresh$/.test(url.pathname));
     if (isRefresh) {
-      const rawCookie = readCookie(request);
+      const rawCookie = isAdminRefresh ? readAdminCookie(request) : readCookie(request);
       const sessionKey = rawCookie ? createHash('sha256').update(rawCookie).digest('hex').slice(0, 16) : undefined;
       limit(request, url.pathname, 60, sessionKey);
-    } else if (request.method === 'POST' && (url.pathname.startsWith('/v1/auth/') || url.pathname.endsWith('/orders/track') || /^\/v1\/storefront\/[^/]+\/orders$/.test(url.pathname) || /^\/v1\/storefront\/[^/]+\/auth\//.test(url.pathname))) {
+    } else if (request.method === 'POST' && (url.pathname.startsWith('/v1/auth/') || url.pathname === '/v1/admin/auth/login' || url.pathname.endsWith('/orders/track') || /^\/v1\/storefront\/[^/]+\/orders$/.test(url.pathname) || /^\/v1\/storefront\/[^/]+\/auth\//.test(url.pathname))) {
       limit(request, url.pathname);
     }
 
@@ -237,6 +261,8 @@ export async function createApp(options: AppOptions) {
         const password = text(body, 'password', 1, 128);
         if (!user || !(await verifyPassword(password, user.passwordHash))) throw new HttpError(401, 'INVALID_CREDENTIALS');
         if (!user.verified) throw new HttpError(403, 'EMAIL_NOT_VERIFIED');
+        const merchant = platform.merchantOfUser(user.id);
+        if (merchant && !merchant.isActive) throw new HttpError(403, 'ACCOUNT_SUSPENDED');
         return startSession(response, user, await sessions.issue(user.id));
       }
       case 'POST /v1/auth/refresh': {
@@ -305,6 +331,11 @@ export async function createApp(options: AppOptions) {
         authenticate(request);
         return send(response, 200, PERMISSIONS);
       default: {
+        // Webhooks بوابات الدفع: التحقق عبر توقيع المزود لا JWT
+        const webhookMatch = /^\/v1\/webhooks\/payment\/([^/]+)\/([^/]+)$/.exec(url.pathname);
+        if (webhookMatch && request.method === 'POST') {
+          return settingsRoutes.handleWebhook(request, response, url, webhookMatch[1]!, webhookMatch[2]!);
+        }
         // لوحة الأدمن: هوية وصلاحيات مستقلة عن التجار
         if (url.pathname.startsWith('/v1/admin/')) {
           if (await adminAuth.handleAuth(request, response, action, options.webOrigin)) return;
@@ -343,14 +374,12 @@ export async function createApp(options: AppOptions) {
         }
         const shop = /^\/v1\/storefront\/([^/]+)\/orders\/track$/.exec(url.pathname)?.[1];
         if (shop && request.method === 'POST') {
-          const store = team.bySubdomain(shop);
-          if (!store) throw new HttpError(404, 'STORE_NOT_FOUND');
+          const store = storefrontStore(shop);
           return send(response, 200, storeRoutes.track(store.id, await readBody(request)));
         }
         const home = /^\/v1\/storefront\/([^/]+)$/.exec(url.pathname)?.[1];
         if (home && request.method === 'GET') {
-          const store = team.bySubdomain(home);
-          if (!store) throw new HttpError(404, 'STORE_NOT_FOUND');
+          const store = storefrontStore(home);
           const theme = themeRoutes.published(store.id);
           // في التطوير: مصر دولة المتجر
           const countryId = geo.countries().find((c) => c.name.en === 'Egypt')?.id ?? null;
@@ -362,8 +391,7 @@ export async function createApp(options: AppOptions) {
         const isPublic = (request.method === 'GET' && (section === 'products' || (section === 'shipping' && !slug)))
           || (request.method === 'POST' && section === 'orders' && !slug);
         if (shopName && isPublic) {
-          const store = team.bySubdomain(shopName);
-          if (!store) throw new HttpError(404, 'STORE_NOT_FOUND');
+          const store = storefrontStore(shopName);
           if (section === 'orders') {
             const customerId = customerRoutes.identify(request, store.id);
             return send(response, 201, checkout(store, await readBody(request), customerId));
@@ -398,8 +426,7 @@ export async function createApp(options: AppOptions) {
         }
         const [, subdomain, rest] = /^\/v1\/storefront\/([^/]+)\/(.+)$/.exec(url.pathname) ?? [];
         if (subdomain && rest) {
-          const store = team.bySubdomain(subdomain);
-          if (!store) throw new HttpError(404, 'STORE_NOT_FOUND');
+          const store = storefrontStore(subdomain);
           if (await customerRoutes.handle(request, response, store, rest)) return;
         }
         if (/^\/v1\/(stores|invitations)(\/|$)/.test(url.pathname)) {

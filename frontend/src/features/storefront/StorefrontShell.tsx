@@ -11,6 +11,7 @@ import { API_URL } from "@/lib/api";
 import { LoadingState } from "@/widgets/StateViews";
 import { StoreFooter } from "./StoreFooter";
 import { StoreNavbar } from "./StoreNavbar";
+import { TickerBar } from "./TickerBar";
 import { sampleCurrency } from "./sample";
 import { useStoreTheme } from "./useStoreTheme";
 
@@ -39,7 +40,9 @@ function Themed({ subdomain, children }: Props) {
     <div style={themeVars(config, mode, i18n.language) as CSSProperties} className="store-theme flex min-h-dvh flex-col bg-bg text-text">
       {preview && <p role="status" className="bg-surface px-4 py-1 text-center text-sm">{t("storefront.previewing")}</p>}
       <SkipLink />
+      {config.ticker?.position === "aboveNavbar" && <TickerBar ticker={config.ticker} />}
       <StoreNavbar subdomain={subdomain} config={config} href={href} />
+      {config.ticker?.position === "belowNavbar" && <TickerBar ticker={config.ticker} />}
       <main id={CONTENT_ID} tabIndex={-1} className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 pb-28">{children}</main>
       <StoreFooter subdomain={subdomain} config={config} href={href} />
     </div>

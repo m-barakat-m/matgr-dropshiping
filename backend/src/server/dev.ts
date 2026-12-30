@@ -17,6 +17,7 @@ const server = await createApp({
   webOrigin: 'http://localhost:3000',
   secret: randomBytes(32).toString('hex'),
   demo,
+  showcase: true,
   adminSeed: { ...admin, name: 'Platform Admin', role: 'super_admin' },
   r2: r2FromEnv(process.env),
   gatewayKeys: process.env.GATEWAY_KEYS,
@@ -30,4 +31,8 @@ server.listen(PORT, '127.0.0.1', () => {
   console.log(`Demo: ${demo.email} / ${demo.password}`);
   console.log(`Admin: ${admin.email} / ${admin.password}`);
   console.log(`Customer (store "demo"): customer@matgr.test / ${demo.password}`);
+  console.log('Showcase Stores (12 products each):');
+  for (const slug of ['classic-hub', 'warm-craft', 'atelier-style', 'volt-gear', 'bloom-care', 'nexus-tech', 'lumina-home']) {
+    console.log(`  http://localhost:3000/store/${slug}`);
+  }
 });

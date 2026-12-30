@@ -261,7 +261,7 @@ export function createStoreRoutes(isRoleInUse: (storeId: string, roleId: string)
     return count;
   }
 
-  function unlockForMerchant(storeIds: ReadonlySet<string>, tryDebit: (amountMillis: number, orderId: string) => boolean): number {
+  function unlockForMerchant(storeIds: ReadonlySet<string>, tryDebit: (orderId: string) => boolean): number {
     const candidates: OrderRecord[] = [];
     for (const [storeId, data] of stores.entries()) {
       if (!storeIds.has(storeId)) continue;

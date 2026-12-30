@@ -8,6 +8,7 @@ export const ADMIN_PERMISSIONS = [
   'admin:themes',
   'admin:pricing',
   'admin:audit',
+  'admin:staff',
 ] as const;
 
 export type AdminPermission = (typeof ADMIN_PERMISSIONS)[number];

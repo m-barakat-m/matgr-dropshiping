@@ -173,7 +173,27 @@ export function createProductRoutes(defaultLocaleOf: (storeId: string) => string
     throw new HttpError(404, 'NOT_FOUND');
   }
 
+  function seed(storeId: string, input: { slug: string; name: Localized; description: Localized; basePrice: string; stock: number; images?: string[] }): Product {
+    const products = stores.get(storeId) ?? [];
+    const product: Product = {
+      id: randomUUID(),
+      slug: input.slug,
+      name: input.name,
+      description: input.description,
+      basePrice: input.basePrice,
+      images: input.images ?? [],
+      isActive: true,
+      categoryIds: [],
+      options: [],
+      variants: [],
+      stock: input.stock,
+    };
+    products.push(product);
+    stores.set(storeId, products);
+    return product;
+  }
+
   const productsOf = (storeId: string) => stores.get(storeId) ?? [];
 
-  return { open, handle, productsOf };
+  return { open, handle, productsOf, seed };
 }

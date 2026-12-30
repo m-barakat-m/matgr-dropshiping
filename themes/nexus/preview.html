@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXUS | قالب الإلكترونيات والإكسسوارات الذكية</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #f1f5f9;
+      --card: #ffffff;
+      --tabs: #eef2f7;
+      --text: #090d16;
+      --muted: #475569;
+      --primary: #0052cc;
+      --on-primary: #ffffff;
+      --border: #dbe3ef;
+      --nav-bg: rgba(255, 255, 255, 0.86);
+      --nav-text: #090d16;
+      --btn-bg: #090d16;
+      --btn-text: #ffffff;
+      --cart-bg: #0052cc;
+      --cart-text: #ffffff;
+      --footer-bg: #090d16;
+      --footer-text: #e2e8f0;
+      --footer-muted: #94a3b8;
+      --glow: rgba(0, 82, 204, 0.14);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-pill: 999px;
+      --shadow-sm: 0 2px 10px rgba(9, 13, 22, 0.04);
+      --shadow-md: 0 14px 36px rgba(9, 13, 22, 0.08);
+      --shadow-lg: 0 24px 60px rgba(0, 82, 204, 0.12);
+      --font-ar: "Alexandria", "Segoe UI", Tahoma, system-ui, sans-serif;
+      --font-en: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    html[data-mode="dark"] {
+      --bg: #070a10;
+      --surface: #101726;
+      --card: #111a2b;
+      --tabs: #0f172a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #5b9bff;
+      --on-primary: #070a10;
+      --border: #1e293b;
+      --nav-bg: rgba(12, 18, 30, 0.84);
+      --nav-text: #f1f5f9;
+      --btn-bg: #5b9bff;
+      --btn-text: #070a10;
+      --cart-bg: #f1f5f9;
+      --cart-text: #070a10;
+      --footer-bg: #04060a;
+      --footer-text: #cbd5e1;
+      --footer-muted: #94a3b8;
+      --glow: rgba(91, 155, 255, 0.16);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.42);
+      --shadow-lg: 0 24px 60px rgba(91, 155, 255, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-ar), var(--font-en);
+      line-height: 1.55;
+      overflow-x: hidden;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+    html[dir="ltr"] body { font-family: var(--font-en), var(--font-ar); }
+
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; cursor: pointer; border: 0; background: none; color: inherit; }
+    img { max-width: 100%; display: block; }
+
+    .container {
+      width: min(1280px, calc(100% - 32px));
+      margin-inline: auto;
+    }
+
+    /* TICKER */
+    .ticker {
+      background: var(--text);
+      color: var(--bg);
+      font-size: 12.5px;
+      font-weight: 500;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+      height: 36px;
+      display: flex;
+      align-items: center;
+    }
+    .ticker-track {
+      display: flex;
+      gap: 48px;
+      white-space: nowrap;
+      animation: ticker-scroll 26s linear infinite;
+      padding-inline: 24px;
+    }
+    html[dir="ltr"] .ticker-track { animation-name: ticker-scroll-ltr; }
+    .ticker:hover .ticker-track { animation-play-state: paused; }
+    .ticker-item { display: inline-flex; align-items: center; gap: 10px; letter-spacing: 0.01em; }
+    .ticker-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--primary); }
+    @keyframes ticker-scroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(50%); }
+    }
+    @keyframes ticker-scroll-ltr {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* FLOATING GLASS PILL NAVBAR */
+    .nav-wrap {
+      position: sticky;
+      top: 12px;
+      z-index: 40;
+      padding: 8px 16px;
+    }
+    .navbar {
+      width: min(1280px, 100%);
+      margin-inline: auto;
+      background: var(--nav-bg);
+      color: var(--nav-text);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: var(--radius-pill);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+    }
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--primary);
+      color: var(--on-primary);
+      display: grid;
+      place-items: center;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+    .nav-links a {
+      padding: 7px 13px;
+      border-radius: var(--radius-pill);
+      color: var(--muted);
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .nav-links a:hover, .nav-links a.active {
+      background: var(--surface);
+      color: var(--text);
+    }
+    .nav-search {
+      flex: 1;
+      max-width: 280px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 7px 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .nav-search input {
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      outline: none;
+      width: 100%;
+      font: inherit;
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .icon-btn {
+      height: 36px;
+      padding-inline: 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+    .icon-btn:hover { border-color: var(--primary); }
+    .cart-btn {
+      height: 36px;
+      padding-inline: 15px;
+      border-radius: var(--radius-pill);
+      background: var(--cart-bg);
+      color: var(--cart-text);
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cart-count {
+      min-width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.22);
+      display: inline-grid;
+      place-items: center;
+      font-size: 11px;
+      padding-inline: 5px;
+    }
+    html[data-mode="dark"] .cart-count { background: rgba(7, 10, 16, 0.16); }
+
+    /* MAIN SPACING */
+    main {
+      display: flex;
+      flex-direction: column;
+      gap: 64px;
+      padding-top: 20px;
+      padding-bottom: 92px;
+    }
+
+    /* BENTO HERO */
+    .hero-bento {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 16px;
+      min-height: 520px;
+    }
+    .hero-main {
+      grid-row: 1 / 3;
+      position: relative;
+      overflow: hidden;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 40px;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      align-items: center;
+      gap: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+    .hero-main::before {
+      content: "";
+      position: absolute;
+      inset-inline-end: -80px;
+      top: -80px;
+      width: 340px;
+      height: 340px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--glow) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      background: var(--tabs);
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      width: fit-content;
+    }
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      position: relative;
+      z-index: 2;
+    }
+    .hero-copy h1 {
+      font-size: clamp(28px, 3.8vw, 48px);
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+    }
+    .hero-copy p {
+      color: var(--muted);
+      font-size: 15px;
+      max-width: 420px;
+    }
+    .spec-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .spec-pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      padding-top: 6px;
+    }
+    .btn-primary {
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      padding: 12px 24px;
+      border-radius: var(--radius-pill);
+      font-weight: 700;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+    .btn-primary:hover { transform: translateY(-1px); opacity: 0.92; }
+    .btn-ghost {
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      padding: 11px 20px;
+      border-radius: var(--radius-pill);
+      font-weight: 600;
+      font-size: 13.5px;
+      transition: border-color 0.2s ease;
+    }
+    .btn-ghost:hover { border-color: var(--primary); color: var(--primary); }
+    .hero-visual {
+      position: relative;
+      display: grid;
+      place-items: center;
+      aspect-ratio: 1 / 1;
+      border-radius: var(--radius-md);
+      background: linear-gradient(145deg, var(--surface), var(--tabs));
+      border: 1px solid var(--border);
+      overflow: hidden;
+      padding: 20px;
+    }
+    .hero-price-tag {
+      position: absolute;
+      bottom: 14px;
+      inset-inline-start: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+    }
+    .bento-side {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .bento-side:hover { border-color: var(--primary); transform: translateY(-2px); }
+    .bento-side.dark-accent {
+      background: #0b1120;
+      color: #f8fafc;
+      border-color: #1e293b;
+    }
+    .bento-side.dark-accent .muted { color: #94a3b8; }
+    .bento-side-copy { display: flex; flex-direction: column; gap: 6px; max-width: 60%; }
+    .bento-side-copy h2 { font-size: 20px; font-weight: 700; line-height: 1.25; }
+    .bento-side-copy .muted { color: var(--muted); font-size: 13px; }
+    .bento-side-link {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-top: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .bento-side.dark-accent .bento-side-link { color: #5b9bff; }
+    .bento-thumb {
+      width: 112px;
+      height: 112px;
+      border-radius: var(--radius-md);
+      background: var(--card);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .bento-side.dark-accent .bento-thumb {
+      background: #131d33;
+      border-color: #243352;
+    }
+
+    /* TRUST STRIP */
+    .trust-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .trust-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .trust-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--tabs);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-weight: 700;
+    }
+    .trust-card strong { display: block; font-size: 13.5px; }
+    .trust-card span { display: block; font-size: 12px; color: var(--muted); }
+
+    /* SECTION HEADER */
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .section-head h2 {
+      font-size: clamp(22px, 2.5vw, 30px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .section-head p { color: var(--muted); font-size: 14px; margin-top: 4px; }
+    .tab-pills {
+      display: inline-flex;
+      background: var(--tabs);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 4px;
+      gap: 4px;
+    }
+    .tab-pill {
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .tab-pill.active {
+      background: var(--card);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* AUTO SLIDER */
+    .slider-box {
+      position: relative;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      background: var(--card);
+      overflow: hidden;
+    }
+    .slider-track {
+      display: flex;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .slide {
+      min-width: 100%;
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      align-items: center;
+      gap: 32px;
+      padding: 36px 44px;
+      background: var(--card);
+    }
+    .slide-media {
+      aspect-ratio: 16 / 10;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+    .slide-copy { display: flex; flex-direction: column; gap: 14px; }
+    .slide-copy h3 { font-size: clamp(22px, 2.8vw, 34px); font-weight: 800; line-height: 1.15; }
+    .slide-copy p { color: var(--muted); font-size: 14.5px; max-width: 440px; }
+    .slider-controls {
+      position: absolute;
+      bottom: 16px;
+      inset-inline-end: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 3;
+    }
+    .slider-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--border);
+      transition: width 0.2s ease, background 0.2s ease;
+    }
+    .slider-dot.active { width: 24px; border-radius: 99px; background: var(--primary); }
+    .slider-arrow {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+    }
+
+    /* CAMPAIGN DROP */
+    .drop-banner {
+      background: linear-gradient(125deg, #070b14 0%, #0f1c36 58%, #003d99 100%);
+      color: #f8fafc;
+      border: 1px solid #1e3a6b;
+      border-radius: var(--radius-lg);
+      padding: 40px;
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      align-items: center;
+      gap: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+    .drop-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(91, 155, 255, 0.16);
+      border: 1px solid rgba(91, 155, 255, 0.38);
+      color: #93c5fd;
+      font-size: 11.5px;
+      font-weight: 700;
+      width: fit-content;
+    }
+    .drop-banner h2 { font-size: clamp(24px, 3vw, 38px); font-weight: 800; margin-top: 12px; }
+    .drop-banner p { color: #cbd5e1; margin-top: 8px; font-size: 14.5px; max-width: 500px; }
+    .countdown {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+    .time-box {
+      min-width: 78px;
+      padding: 14px 10px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      text-align: center;
+      backdrop-filter: blur(8px);
+    }
+    .time-box strong { display: block; font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .time-box span { font-size: 11px; color: #cbd5e1; }
+
+    /* PRODUCTS GRID */
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    .products-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .product-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .product-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--primary);
+      box-shadow: var(--shadow-md);
+    }
+    .product-media {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      background: var(--surface);
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      overflow: hidden;
+    }
+    .badge {
+      position: absolute;
+      top: 10px;
+      inset-inline-start: 10px;
+      background: var(--primary);
+      color: var(--on-primary);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+    }
+    .product-meta { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .product-cat { font-size: 11.5px; color: var(--muted); font-weight: 500; }
+    .product-title { font-size: 15px; font-weight: 700; line-height: 1.3; }
+    .product-desc { font-size: 12.5px; color: var(--muted); }
+    .product-rating { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 5px; }
+    .product-rating .stars { color: #f59e0b; letter-spacing: 1px; }
+    .product-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 6px;
+      margin-top: auto;
+    }
+    .product-price { font-size: 16px; font-weight: 800; color: var(--text); }
+    .add-btn {
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      padding: 8px 13px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 700;
+      transition: opacity 0.15s ease;
+      white-space: nowrap;
+    }
+    .add-btn:hover { opacity: 0.88; }
+
+    /* ELEMENT VISIBILITY TOGGLES */
+    .hide-price .product-price { display: none; }
+    .hide-badge .badge { display: none; }
+    .hide-cart .add-btn { display: none; }
+    .hide-desc .product-desc { display: none; }
+    .hide-rating .product-rating { display: none; }
+
+    /* MULTI-SIZE BANNERS */
+    .banners-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 16px;
+    }
+    .banner-card {
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      min-height: 200px;
+      overflow: hidden;
+    }
+    .banner-card.full {
+      grid-column: 1 / -1;
+      background: var(--card);
+      min-height: 150px;
+    }
+    .banner-card.sm { min-height: 160px; }
+    .banner-card h3 { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
+    .banner-card p { color: var(--muted); font-size: 13.5px; max-width: 380px; margin-bottom: 14px; }
+
+    /* FOOTER */
+    footer {
+      background: var(--footer-bg);
+      color: var(--footer-text);
+      border-top: 1px solid var(--border);
+      padding-top: 56px;
+      padding-bottom: 28px;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr 1fr 1.2fr;
+      gap: 32px;
+      padding-bottom: 36px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .footer-col h4 { font-size: 14px; font-weight: 700; margin-bottom: 14px; color: #ffffff; }
+    .footer-col p, .footer-col a {
+      font-size: 13px;
+      color: var(--footer-muted);
+      display: block;
+      margin-bottom: 8px;
+    }
+    .footer-col a:hover { color: #ffffff; }
+    .socials {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .social-link {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+    .social-link:hover { transform: translateY(-2px); border-color: #5b9bff; }
+    .social-link img { width: 22px; height: 22px; object-fit: contain; }
+    .footer-bottom {
+      padding-top: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--footer-muted);
+    }
+
+    /* FLOATING STUDIO INSPECTOR */
+    .studio-dock {
+      position: fixed;
+      bottom: 16px;
+      inset-inline-start: 16px;
+      z-index: 60;
+      background: var(--nav-bg);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      max-width: calc(100vw - 32px);
+      font-size: 11.5px;
+    }
+    .studio-tag {
+      font-weight: 800;
+      color: var(--primary);
+      padding-inline-end: 6px;
+      border-inline-end: 1px solid var(--border);
+    }
+    .dock-btn {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-weight: 600;
+      color: var(--text);
+    }
+    .dock-btn.on {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      top: 84px;
+      inset-inline-end: 20px;
+      background: var(--text);
+      color: var(--bg);
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transform: translateY(-8px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 70;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* RESPONSIVE */
+    @media (max-width: 1024px) {
+      .hero-bento { grid-template-columns: 1fr; grid-template-rows: auto; min-height: auto; }
+      .hero-main { grid-row: auto; grid-template-columns: 1fr; padding: 28px; }
+      .trust-grid { grid-template-columns: repeat(2, 1fr); }
+      .products-grid, .products-grid.cols-3 { grid-template-columns: repeat(2, 1fr); }
+      .slide { grid-template-columns: 1fr; padding: 26px; }
+      .drop-banner { grid-template-columns: 1fr; padding: 28px; }
+      .countdown { justify-content: flex-start; }
+      .banners-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: repeat(2, 1fr); }
+      .nav-search { display: none; }
+    }
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .products-grid, .products-grid.cols-3 { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .product-card { padding: 10px; }
+      .trust-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr; }
+      .bento-side { flex-direction: column; align-items: flex-start; }
+      .bento-side-copy { max-width: 100%; }
+      .studio-dock { bottom: 10px; inset-inline-start: 10px; font-size: 11px; padding: 8px 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="ticker-above"></div>
+
+  <div class="nav-wrap">
+    <nav class="navbar" aria-label="القائمة الرئيسية">
+      <a href="#top" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"></polygon>
+            <line x1="12" y1="22" x2="12" y2="12"></line>
+            <line x1="22" y1="8.5" x2="12" y2="12"></line>
+            <line x1="2" y1="8.5" x2="12" y2="12"></line>
+          </svg>
+        </span>
+        <span>NEXUS</span>
+      </a>
+
+      <div class="nav-links">
+        <a href="#featured" class="active" data-i18n="navHome">الرئيسية</a>
+        <a href="#latest" data-i18n="navLatest">الأحدث</a>
+        <a href="#top-products" data-i18n="navTop">الأعلى مبيعا</a>
+        <a href="#drop" data-i18n="navDrop">الإسقاط</a>
+      </div>
+
+      <label class="nav-search" aria-label="بحث">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="search" id="searchInput" placeholder="ابحث عن سماعة، شاحن، ساعة..." />
+      </label>
+
+      <div class="nav-actions">
+        <button class="icon-btn" id="modeBtn" type="button">داكن</button>
+        <button class="icon-btn" id="langBtn" type="button">EN</button>
+        <button class="cart-btn" type="button" id="cartBtn">
+          <span data-i18n="cart">السلة</span>
+          <span class="cart-count" id="cartCount">0</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <div id="ticker-below"></div>
+
+  <main id="top" class="container">
+    <section id="featured" class="hero-bento" aria-label="الواجهة الرئيسية">
+      <article class="hero-main">
+        <div class="hero-copy">
+          <span class="eyebrow" data-i18n="heroBadge">الإصدار الهندسي 2026</span>
+          <h1 data-i18n="heroTitle">صوت نقي بدقة الاستوديو، بلا أسلاك وبلا ضوضاء.</h1>
+          <p data-i18n="heroText">سماعة NEXUS Pro ANC بهيكل تيتانيوم خفيف، عزل ضوضاء تكيفي 48dB، وبطارية تدوم حتى 60 ساعة متواصلة.</p>
+          <div class="spec-pills">
+            <span class="spec-pill">ANC 48dB</span>
+            <span class="spec-pill">60H Battery</span>
+            <span class="spec-pill">Spatial Audio</span>
+            <span class="spec-pill">USB-C Fast</span>
+          </div>
+          <div class="cta-row">
+            <a href="#top-products" class="btn-primary" data-i18n="heroCta">اطلب الآن</a>
+            <a href="#slider" class="btn-ghost" data-i18n="heroSecondary">استعرض المواصفات</a>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <svg width="240" height="240" viewBox="0 0 240 240" fill="none" aria-label="NEXUS Pro Headphones">
+            <ellipse cx="120" cy="206" rx="68" ry="12" fill="currentColor" opacity="0.08"/>
+            <path d="M52 124C52 72 82 38 120 38C158 38 188 72 188 124" stroke="var(--text)" stroke-width="14" stroke-linecap="round"/>
+            <path d="M56 122C56 76 84 44 120 44C156 44 184 76 184 122" stroke="var(--primary)" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+            <rect x="34" y="106" width="38" height="72" rx="19" fill="var(--text)"/>
+            <rect x="44" y="118" width="18" height="48" rx="9" fill="var(--primary)" opacity="0.28"/>
+            <rect x="168" y="106" width="38" height="72" rx="19" fill="var(--text)"/>
+            <rect x="178" y="118" width="18" height="48" rx="9" fill="var(--primary)" opacity="0.28"/>
+            <circle cx="53" cy="142" r="5" fill="var(--primary)"/>
+            <circle cx="187" cy="142" r="5" fill="var(--primary)"/>
+          </svg>
+          <span class="hero-price-tag">2,850 ج.م</span>
+        </div>
+      </article>
+
+      <article class="bento-side dark-accent">
+        <div class="bento-side-copy">
+          <span class="eyebrow" style="background: rgba(91,155,255,0.14); border-color: rgba(91,155,255,0.3); color:#93c5fd;" data-i18n="side1Badge">شحن فائق</span>
+          <h2 data-i18n="side1Title">شاحن GaN بقوة 140 واط</h2>
+          <p class="muted" data-i18n="side1Text">ثلاثة منافذ تشحن اللابتوب والهاتف معا بحجم الجيب.</p>
+          <a href="#latest" class="bento-side-link" data-i18n="shopNow">تسوق الآن ←</a>
+        </div>
+        <div class="bento-thumb" aria-hidden="true">
+          <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+            <rect x="14" y="12" width="36" height="40" rx="8" fill="#1e293b" stroke="#5b9bff" stroke-width="2"/>
+            <rect x="24" y="22" width="16" height="6" rx="2" fill="#5b9bff"/>
+            <rect x="24" y="34" width="16" height="4" rx="2" fill="#94a3b8"/>
+          </svg>
+        </div>
+      </article>
+
+      <article class="bento-side">
+        <div class="bento-side-copy">
+          <span class="eyebrow" data-i18n="side2Badge">مجموعة المكتب</span>
+          <h2 data-i18n="side2Title">قاعدة شحن مغناطيسية 3 في 1</h2>
+          <p class="muted" data-i18n="side2Text">ألومنيوم مصقول يحافظ على تنظيم مكتبك وأجهزتك.</p>
+          <a href="#latest" class="bento-side-link" data-i18n="shopNow">تسوق الآن ←</a>
+        </div>
+        <div class="bento-thumb" aria-hidden="true">
+          <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+            <ellipse cx="32" cy="48" rx="20" ry="6" fill="var(--border)"/>
+            <rect x="28" y="20" width="8" height="28" rx="4" fill="var(--text)"/>
+            <circle cx="32" cy="18" r="10" fill="var(--primary)" opacity="0.9"/>
+            <circle cx="32" cy="18" r="5" fill="#ffffff"/>
+          </svg>
+        </div>
+      </article>
+    </section>
+
+    <section class="trust-grid" aria-label="مميزات المتجر">
+      <div class="trust-card">
+        <div class="trust-icon">24h</div>
+        <div><strong data-i18n="trust1T">شحن خلال 24 ساعة</strong><span data-i18n="trust1D">لجميع المحافظات</span></div>
+      </div>
+      <div class="trust-card">
+        <div class="trust-icon">2Y</div>
+        <div><strong data-i18n="trust2T">ضمان فعلي سنتين</strong><span data-i18n="trust2D">استبدال فوري للعيوب</span></div>
+      </div>
+      <div class="trust-card">
+        <div class="trust-icon">COD</div>
+        <div><strong data-i18n="trust3T">دفع عند الاستلام</strong><span data-i18n="trust3D">أو عبر Paymob وFawry</span></div>
+      </div>
+      <div class="trust-card">
+        <div class="trust-icon">14d</div>
+        <div><strong data-i18n="trust4T">استرجاع خلال 14 يوما</strong><span data-i18n="trust4D">بسياسة مرنة وواضحة</span></div>
+      </div>
+    </section>
+
+    <section id="slider" aria-label="سلايدر المنتجات المميزة">
+      <div class="slider-box" id="sliderBox">
+        <div class="slider-track" id="sliderTrack">
+          <div class="slide">
+            <div class="slide-copy">
+              <span class="eyebrow" data-i18n="slide1Tag">شريحة 01 | صوتيات</span>
+              <h3 data-i18n="slide1Title">مضخم الصوت المكتبي NEXUS Core</h3>
+              <p data-i18n="slide1Desc">تجربة صوت متوازنة بغلاف معدني مقاوم للاهتزاز واتصال لاسلكي منخفض التأخير.</p>
+              <div class="cta-row">
+                <button class="btn-primary add-trigger" data-product="NEXUS Core Speaker" data-price="1950" data-i18n="addCart">أضف للسلة</button>
+                <span style="font-weight:800; font-size:18px;">1,950 ج.م</span>
+              </div>
+            </div>
+            <div class="slide-media">
+              <svg width="160" height="160" viewBox="0 0 160 160" fill="none">
+                <rect x="28" y="24" width="104" height="112" rx="22" fill="var(--text)"/>
+                <circle cx="80" cy="88" r="32" fill="var(--surface)" opacity="0.18"/>
+                <circle cx="80" cy="88" r="22" stroke="var(--primary)" stroke-width="4"/>
+                <circle cx="80" cy="88" r="7" fill="var(--primary)"/>
+                <circle cx="80" cy="44" r="6" fill="var(--primary)" opacity="0.7"/>
+              </svg>
+            </div>
+          </div>
+          <div class="slide">
+            <div class="slide-copy">
+              <span class="eyebrow" data-i18n="slide2Tag">شريحة 02 | طاقة محمولة</span>
+              <h3 data-i18n="slide2Title">باور بانك 20,000mAh بشاشة رقمية</h3>
+              <p data-i18n="slide2Desc">قراءة فورية لقدرة الشحن بالواط مع كابل USB-C مدمج وشحن سريع ثنائي الاتجاه.</p>
+              <div class="cta-row">
+                <button class="btn-primary add-trigger" data-product="PowerBank 20K Pro" data-price="1490" data-i18n="addCart">أضف للسلة</button>
+                <span style="font-weight:800; font-size:18px;">1,490 ج.م</span>
+              </div>
+            </div>
+            <div class="slide-media">
+              <svg width="160" height="160" viewBox="0 0 160 160" fill="none">
+                <rect x="44" y="18" width="72" height="124" rx="16" fill="var(--text)"/>
+                <rect x="56" y="34" width="48" height="30" rx="8" fill="#0f172a" stroke="var(--primary)" stroke-width="2"/>
+                <text x="80" y="54" text-anchor="middle" fill="#5b9bff" font-size="14" font-weight="700">100W</text>
+                <rect x="64" y="88" width="32" height="6" rx="3" fill="var(--primary)"/>
+              </svg>
+            </div>
+          </div>
+          <div class="slide">
+            <div class="slide-copy">
+              <span class="eyebrow" data-i18n="slide3Tag">شريحة 03 | أجهزة ذكية</span>
+              <h3 data-i18n="slide3Title">ساعة Pulse Titan بإطار تيتانيوم</h3>
+              <p data-i18n="slide3Desc">شاشة AMOLED بسطوع 2000 شمعة، مقاومة ماء 5ATM، وتتبع دقيق للتمارين والنوم.</p>
+              <div class="cta-row">
+                <button class="btn-primary add-trigger" data-product="Pulse Titan Watch" data-price="3200" data-i18n="addCart">أضف للسلة</button>
+                <span style="font-weight:800; font-size:18px;">3,200 ج.م</span>
+              </div>
+            </div>
+            <div class="slide-media">
+              <svg width="160" height="160" viewBox="0 0 160 160" fill="none">
+                <rect x="64" y="12" width="32" height="136" rx="8" fill="var(--muted)" opacity="0.35"/>
+                <rect x="42" y="40" width="76" height="80" rx="22" fill="var(--text)" stroke="var(--border)" stroke-width="3"/>
+                <circle cx="80" cy="80" r="22" stroke="var(--primary)" stroke-width="4" stroke-dasharray="90 48"/>
+                <text x="80" y="85" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">09:41</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <div class="slider-controls">
+          <button class="slider-arrow" id="prevSlide" type="button" aria-label="السابق">‹</button>
+          <button class="slider-dot active" data-slide="0" type="button" aria-label="1"></button>
+          <button class="slider-dot" data-slide="1" type="button" aria-label="2"></button>
+          <button class="slider-dot" data-slide="2" type="button" aria-label="3"></button>
+          <button class="slider-arrow" id="nextSlide" type="button" aria-label="التالي">›</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="latest">
+      <div class="section-head">
+        <div>
+          <h2 data-i18n="latestTitle">أحدث الإصدارات</h2>
+          <p data-i18n="latestSub">إكسسوارات مختارة بعناية بتصميم صناعي نظيف وأداء موثوق.</p>
+        </div>
+        <div class="tab-pills" role="group" aria-label="عدد الأعمدة">
+          <button class="tab-pill" id="col3Btn" type="button">3 أعمدة</button>
+          <button class="tab-pill active" id="col4Btn" type="button">4 أعمدة</button>
+        </div>
+      </div>
+      <div class="products-grid" id="latestGrid"></div>
+    </section>
+
+    <section id="drop" class="drop-banner" aria-label="إسقاط الحملة الإعلانية">
+      <div>
+        <span class="drop-eyebrow" data-i18n="dropTag">إسقاط محدود | campaign: winter-tech-26</span>
+        <h2 data-i18n="dropTitle">باقة المكتب المتكامل بخصم إطلاق 25%</h2>
+        <p data-i18n="dropText">احصل على سماعة Pro ANC مع شاحن GaN 140W وكابل مضفر 2 متر ضمن إصدار كمية محدودة للحملة الإعلانية.</p>
+        <div class="cta-row" style="margin-top: 16px;">
+          <button class="btn-primary add-trigger" data-product="Winter Tech Drop Bundle" data-price="3690" style="background:#5b9bff; color:#070a10;" data-i18n="dropCta">احجز الباقة الآن</button>
+        </div>
+      </div>
+      <div class="countdown" id="countdown">
+        <div class="time-box"><strong id="cdHours">08</strong><span data-i18n="hours">ساعة</span></div>
+        <div class="time-box"><strong id="cdMins">42</strong><span data-i18n="mins">دقيقة</span></div>
+        <div class="time-box"><strong id="cdSecs">19</strong><span data-i18n="secs">ثانية</span></div>
+      </div>
+    </section>
+
+    <section id="top-products">
+      <div class="section-head">
+        <div>
+          <h2 data-i18n="topTitle">الأعلى مبيعا</h2>
+          <p data-i18n="topSub">المنتجات الأكثر طلبا وتقييما من عملائنا.</p>
+        </div>
+      </div>
+      <div class="products-grid" id="topGrid"></div>
+    </section>
+
+    <section class="banners-grid" aria-label="بانرات ترويجية متعددة الأحجام">
+      <article class="banner-card">
+        <div>
+          <span class="eyebrow" style="margin-bottom:10px;" data-i18n="b1Tag">بانر كبير | lg</span>
+          <h3 data-i18n="b1Title">كابلات مضفرة بتحمل 25,000 انحناءة</h3>
+          <p data-i18n="b1Text">سرعة نقل بيانات حتى 40Gbps وشحن PD مستقر لكل أجهزتك.</p>
+          <a href="#latest" class="btn-primary" data-i18n="explore">استكشف المجموعة</a>
+        </div>
+        <svg width="96" height="96" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+          <path d="M18 68C18 44 48 44 48 48C48 52 78 52 78 28" stroke="var(--primary)" stroke-width="6" stroke-linecap="round"/>
+          <rect x="10" y="64" width="16" height="18" rx="4" fill="var(--text)"/>
+          <rect x="70" y="14" width="16" height="18" rx="4" fill="var(--text)"/>
+        </svg>
+      </article>
+      <article class="banner-card sm">
+        <div>
+          <span class="eyebrow" style="margin-bottom:10px;" data-i18n="b2Tag">بانر صغير | sm</span>
+          <h3 data-i18n="b2Title">حافظات MagSafe شفافة</h3>
+          <p data-i18n="b2Text">مقاومة للاصفرار وحماية زوايا معززة.</p>
+          <a href="#top-products" class="bento-side-link" data-i18n="shopNow">تسوق الآن ←</a>
+        </div>
+      </article>
+      <article class="banner-card full">
+        <div>
+          <span class="eyebrow" style="margin-bottom:8px;" data-i18n="b3Tag">بانر عرض كامل | full</span>
+          <h3 data-i18n="b3Title">تجهيز كامل للاستوديو أو مكتب العمل في طلب واحد</h3>
+          <p data-i18n="b3Text">تواصل مع فريقنا لتجهيز طلبات الشركات والمكاتب بأسعار خاصة وضمان موحد.</p>
+        </div>
+        <a href="#footer" class="btn-ghost" data-i18n="contactUs">تواصل معنا</a>
+      </article>
+    </section>
+  </main>
+
+  <footer id="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div class="brand" style="color:#ffffff; margin-bottom:12px;">
+            <span class="brand-mark">N</span>
+            <span>NEXUS</span>
+          </div>
+          <p data-i18n="footerAbout">وجهتك العالمية للإلكترونيات الدقيقة والإكسسوارات اليومية المصممة لتدوم طويلا.</p>
+          <div class="socials" aria-label="روابط التواصل الاجتماعي">
+            <a class="social-link" href="#footer" aria-label="Facebook">
+              <img src="../../public/social/facebook.webp" alt="Facebook" onerror="this.outerHTML='<span>f</span>'" />
+            </a>
+            <a class="social-link" href="#footer" aria-label="Instagram">
+              <img src="../../public/social/insta.webp" alt="Instagram" onerror="this.outerHTML='<span>ig</span>'" />
+            </a>
+            <a class="social-link" href="#footer" aria-label="TikTok">
+              <img src="../../public/social/tiktok.webp" alt="TikTok" onerror="this.outerHTML='<span>tt</span>'" />
+            </a>
+            <a class="social-link" href="#footer" aria-label="YouTube">
+              <img src="../../public/social/youtube.webp" alt="YouTube" onerror="this.outerHTML='<span>yt</span>'" />
+            </a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4 data-i18n="footShop">التسوق</h4>
+          <a href="#latest" data-i18n="navLatest">الأحدث</a>
+          <a href="#top-products" data-i18n="navTop">الأعلى مبيعا</a>
+          <a href="#drop" data-i18n="navDrop">الإسقاط</a>
+        </div>
+        <div class="footer-col">
+          <h4 data-i18n="footSupport">الدعم</h4>
+          <a href="#footer" data-i18n="footWarranty">سياسة الضمان</a>
+          <a href="#footer" data-i18n="footReturn">الاستبدال والاسترجاع</a>
+          <a href="#footer" data-i18n="footTrack">تتبع الطلب</a>
+        </div>
+        <div class="footer-col">
+          <h4 data-i18n="footContact">التواصل</h4>
+          <p>support@nexus-store.test</p>
+          <p>+20 100 000 0000</p>
+          <p data-i18n="footAddr">القاهرة، مصر | شحن لكل المحافظات</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 NEXUS. <span data-i18n="rights">جميع الحقوق محفوظة.</span></span>
+        <span>Theme ID: nexus | Light/Dark WCAG >= 6.52:1</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="studio-dock" aria-label="أدوات معاينة القالب">
+    <span class="studio-tag">NEXUS Studio</span>
+    <button class="dock-btn on" data-toggle="price" type="button">السعر</button>
+    <button class="dock-btn on" data-toggle="badge" type="button">الشارة</button>
+    <button class="dock-btn on" data-toggle="cart" type="button">زر السلة</button>
+    <button class="dock-btn on" data-toggle="desc" type="button">الوصف</button>
+    <button class="dock-btn on" data-toggle="rating" type="button">التقييم</button>
+    <button class="dock-btn" id="tickerPosBtn" type="button">الشريط: أعلى النافبار</button>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const products = [
+      { id: 1, catAr: "صوتيات", catEn: "Audio", nameAr: "سماعة AirPods Halo", nameEn: "AirPods Halo Buds", descAr: "عزل ضوضاء ذكي وحافظة شحن لاسلكية.", descEn: "Smart ANC with wireless charging case.", price: 1650, badgeAr: "جديد", badgeEn: "New", rating: "4.9", reviews: 142, accent: "#0052cc" },
+      { id: 2, catAr: "شحن", catEn: "Power", nameAr: "شاحن GaN Nano 65W", nameEn: "GaN Nano 65W Charger", descAr: "حجم مدمج وشحن سريع لمنفذين.", descEn: "Pocket-size dual-port fast charging.", price: 890, badgeAr: "الأكثر طلبا", badgeEn: "Hot", rating: "4.8", reviews: 98, accent: "#0f766e" },
+      { id: 3, catAr: "حماية", catEn: "Cases", nameAr: "كفر Kevlar Slim Pro", nameEn: "Kevlar Slim Pro Case", descAr: "ملمس كربوني نحيف وحلقة مغناطيسية.", descEn: "Ultra-thin aramid fiber with magnetic ring.", price: 540, badgeAr: "خصم 15%", badgeEn: "15% Off", rating: "4.7", reviews: 76, accent: "#334155" },
+      { id: 4, catAr: "مكتب", catEn: "Desk", nameAr: "حامل لابتوب CNC ألومنيوم", nameEn: "CNC Aluminum Stand", descAr: "تهوية مثالية وزاوية رؤية مريحة.", descEn: "Optimal airflow and ergonomic tilt.", price: 720, badgeAr: "محدود", badgeEn: "Limited", rating: "4.9", reviews: 64, accent: "#1d4ed8" },
+      { id: 5, catAr: "إكسسوارات", catEn: "Accessories", nameAr: "كابل Thunderbolt 4", nameEn: "Thunderbolt 4 Cable", descAr: "سرعة 40Gbps وشحن حتى 240W.", descEn: "40Gbps transfer and 240W PD power.", price: 460, badgeAr: "أصلي", badgeEn: "Verified", rating: "4.8", reviews: 112, accent: "#0369a1" },
+      { id: 6, catAr: "مكتب", catEn: "Desk", nameAr: "موزع USB-C 8 في 1", nameEn: "8-in-1 USB-C Hub", descAr: "HDMI 4K وقارئ بطاقات وشبكة جيجابت.", descEn: "4K HDMI, SD reader, and Gigabit LAN.", price: 1180, badgeAr: "الأعلى مبيعا", badgeEn: "Top", rating: "4.9", reviews: 204, accent: "#0f172a" },
+      { id: 7, catAr: "صوتيات", catEn: "Audio", nameAr: "مايكروفون Studio USB", nameEn: "Studio USB Mic", descAr: "التقاط نقي للبث والاجتماعات.", descEn: "Crystal-clear pickup for calls and streams.", price: 1390, badgeAr: "جديد", badgeEn: "New", rating: "4.8", reviews: 53, accent: "#0052cc" },
+      { id: 8, catAr: "ساعات", catEn: "Wearables", nameAr: "سوار Milanese تيتانيوم", nameEn: "Titanium Milanese Band", descAr: "إغلاق مغناطيسي قوي ومريح يوميا.", descEn: "Strong magnetic clasp for all-day wear.", price: 640, badgeAr: "فاخر", badgeEn: "Pro", rating: "4.7", reviews: 88, accent: "#475569" }
+    ];
+
+    const dict = {
+      ar: {
+        navHome: "الرئيسية", navLatest: "الأحدث", navTop: "الأعلى مبيعا", navDrop: "الإسقاط", cart: "السلة",
+        heroBadge: "الإصدار الهندسي 2026", heroTitle: "صوت نقي بدقة الاستوديو، بلا أسلاك وبلا ضوضاء.",
+        heroText: "سماعة NEXUS Pro ANC بهيكل تيتانيوم خفيف، عزل ضوضاء تكيفي 48dB، وبطارية تدوم حتى 60 ساعة متواصلة.",
+        heroCta: "اطلب الآن", heroSecondary: "استعرض المواصفات",
+        side1Badge: "شحن فائق", side1Title: "شاحن GaN بقوة 140 واط", side1Text: "ثلاثة منافذ تشحن اللابتوب والهاتف معا بحجم الجيب.",
+        side2Badge: "مجموعة المكتب", side2Title: "قاعدة شحن مغناطيسية 3 في 1", side2Text: "ألومنيوم مصقول يحافظ على تنظيم مكتبك وأجهزتك.",
+        shopNow: "تسوق الآن ←", addCart: "أضف للسلة",
+        trust1T: "شحن خلال 24 ساعة", trust1D: "لجميع المحافظات",
+        trust2T: "ضمان فعلي سنتين", trust2D: "استبدال فوري للعيوب",
+        trust3T: "دفع عند الاستلام", trust3D: "أو عبر Paymob وFawry",
+        trust4T: "استرجاع خلال 14 يوما", trust4D: "بسياسة مرنة وواضحة",
+        slide1Tag: "شريحة 01 | صوتيات", slide1Title: "مضخم الصوت المكتبي NEXUS Core", slide1Desc: "تجربة صوت متوازنة بغلاف معدني مقاوم للاهتزاز واتصال لاسلكي منخفض التأخير.",
+        slide2Tag: "شريحة 02 | طاقة محمولة", slide2Title: "باور بانك 20,000mAh بشاشة رقمية", slide2Desc: "قراءة فورية لقدرة الشحن بالواط مع كابل USB-C مدمج وشحن سريع ثنائي الاتجاه.",
+        slide3Tag: "شريحة 03 | أجهزة ذكية", slide3Title: "ساعة Pulse Titan بإطار تيتانيوم", slide3Desc: "شاشة AMOLED بسطوع 2000 شمعة، مقاومة ماء 5ATM، وتتبع دقيق للتمارين والنوم.",
+        latestTitle: "أحدث الإصدارات", latestSub: "إكسسوارات مختارة بعناية بتصميم صناعي نظيف وأداء موثوق.",
+        topTitle: "الأعلى مبيعا", topSub: "المنتجات الأكثر طلبا وتقييما من عملائنا.",
+        dropTag: "إسقاط محدود | campaign: winter-tech-26", dropTitle: "باقة المكتب المتكامل بخصم إطلاق 25%",
+        dropText: "احصل على سماعة Pro ANC مع شاحن GaN 140W وكابل مضفر 2 متر ضمن إصدار كمية محدودة للحملة الإعلانية.",
+        dropCta: "احجز الباقة الآن", hours: "ساعة", mins: "دقيقة", secs: "ثانية",
+        b1Tag: "بانر كبير | lg", b1Title: "كابلات مضفرة بتحمل 25,000 انحناءة", b1Text: "سرعة نقل بيانات حتى 40Gbps وشحن PD مستقر لكل أجهزتك.",
+        b2Tag: "بانر صغير | sm", b2Title: "حافظات MagSafe شفافة", b2Text: "مقاومة للاصفرار وحماية زوايا معززة.",
+        b3Tag: "بانر عرض كامل | full", b3Title: "تجهيز كامل للاستوديو أو مكتب العمل في طلب واحد", b3Text: "تواصل مع فريقنا لتجهيز طلبات الشركات والمكاتب بأسعار خاصة وضمان موحد.",
+        explore: "استكشف المجموعة", contactUs: "تواصل معنا",
+        footerAbout: "وجهتك العالمية للإلكترونيات الدقيقة والإكسسوارات اليومية المصممة لتدوم طويلا.",
+        footShop: "التسوق", footSupport: "الدعم", footContact: "التواصل",
+        footWarranty: "سياسة الضمان", footReturn: "الاستبدال والاسترجاع", footTrack: "تتبع الطلب",
+        footAddr: "القاهرة، مصر | شحن لكل المحافظات", rights: "جميع الحقوق محفوظة.",
+        currency: "ج.م", added: "تمت الإضافة إلى السلة:"
+      },
+      en: {
+        navHome: "Home", navLatest: "Latest", navTop: "Top Sellers", navDrop: "Drop", cart: "Cart",
+        heroBadge: "2026 Engineering Release", heroTitle: "Studio-grade clarity. Zero wires, zero noise.",
+        heroText: "NEXUS Pro ANC features a lightweight titanium frame, adaptive 48dB noise cancellation, and 60-hour battery life.",
+        heroCta: "Order Now", heroSecondary: "Explore Specs",
+        side1Badge: "Fast Charge", side1Title: "140W GaN Power Brick", side1Text: "Three ports charging laptop and phone simultaneously.",
+        side2Badge: "Desk Setup", side2Title: "3-in-1 Magnetic Dock", side2Text: "Precision milled aluminum to keep your desk clean.",
+        shopNow: "Shop now →", addCart: "Add to cart",
+        trust1T: "24h Dispatch", trust1D: "Nationwide shipping",
+        trust2T: "2-Year Warranty", trust2D: "Instant defect replacement",
+        trust3T: "Cash on Delivery", trust3D: "Or Paymob & Fawry",
+        trust4T: "14-Day Returns", trust4D: "Clear, flexible policy",
+        slide1Tag: "Slide 01 | Audio", slide1Title: "NEXUS Core Desk Speaker", slide1Desc: "Balanced sound in a damped metal chassis with low-latency wireless audio.",
+        slide2Tag: "Slide 02 | Power", slide2Title: "20,000mAh Smart Power Bank", slide2Desc: "Live wattage display with built-in USB-C cable and fast two-way charging.",
+        slide3Tag: "Slide 03 | Wearables", slide3Title: "Pulse Titan Smartwatch", slide3Desc: "2000-nit AMOLED screen, 5ATM water resistance, and precise sleep tracking.",
+        latestTitle: "Latest Releases", latestSub: "Curated accessories with clean industrial design and reliable performance.",
+        topTitle: "Top Sellers", topSub: "Most requested and highest-rated gear from our customers.",
+        dropTag: "Limited Drop | campaign: winter-tech-26", dropTitle: "Complete Desk Bundle, 25% Off Launch",
+        dropText: "Get Pro ANC Headphones, 140W GaN Charger, and 2m braided cable in one limited campaign drop.",
+        dropCta: "Claim Drop Bundle", hours: "Hours", mins: "Mins", secs: "Secs",
+        b1Tag: "Large Banner | lg", b1Title: "Braided Cables Tested to 25,000 Bends", b1Text: "40Gbps data throughput and rock-solid PD charging.",
+        b2Tag: "Small Banner | sm", b2Title: "Clear MagSafe Cases", b2Text: "Anti-yellowing finish with reinforced corners.",
+        b3Tag: "Full Banner | full", b3Title: "Equip your entire studio or team desk in one order", b3Text: "Reach out for corporate volume pricing and unified warranty.",
+        explore: "Explore Lineup", contactUs: "Contact Us",
+        footerAbout: "Your global destination for precision electronics and everyday accessories engineered to last.",
+        footShop: "Shop", footSupport: "Support", footContact: "Contact",
+        footWarranty: "Warranty Policy", footReturn: "Returns & Exchanges", footTrack: "Track Order",
+        footAddr: "Cairo, Egypt | Nationwide delivery", rights: "All rights reserved.",
+        currency: "EGP", added: "Added to cart:"
+      }
+    };
+
+    let lang = "ar";
+    let cartTotal = 0;
+    let slideIndex = 0;
+    let tickerPos = 0;
+
+    function gadgetSvg(id, accent) {
+      const shapes = [
+        `<circle cx="48" cy="48" r="24" fill="var(--text)"/><circle cx="48" cy="48" r="10" fill="${accent}"/>`,
+        `<rect x="26" y="20" width="44" height="56" rx="10" fill="var(--text)"/><rect x="38" y="34" width="20" height="8" rx="3" fill="${accent}"/>`,
+        `<rect x="28" y="16" width="40" height="64" rx="12" fill="none" stroke="var(--text)" stroke-width="5"/><circle cx="48" cy="48" r="11" stroke="${accent}" stroke-width="3"/>`,
+        `<path d="M18 68L48 26L78 68H18Z" fill="none" stroke="var(--text)" stroke-width="6" stroke-linejoin="round"/><line x1="28" y1="54" x2="68" y2="54" stroke="${accent}" stroke-width="4"/>`,
+        `<path d="M22 68C22 40 74 56 74 28" fill="none" stroke="${accent}" stroke-width="6" stroke-linecap="round"/><rect x="16" y="64" width="12" height="14" rx="3" fill="var(--text)"/><rect x="68" y="18" width="12" height="14" rx="3" fill="var(--text)"/>`,
+        `<rect x="18" y="34" width="60" height="28" rx="8" fill="var(--text)"/><circle cx="32" cy="48" r="4" fill="${accent}"/><circle cx="48" cy="48" r="4" fill="${accent}"/><circle cx="64" cy="48" r="4" fill="#94a3b8"/>`,
+        `<rect x="34" y="18" width="28" height="44" rx="14" fill="var(--text)"/><path d="M26 52C26 66 70 66 70 52" fill="none" stroke="${accent}" stroke-width="4"/><line x1="48" y1="64" x2="48" y2="78" stroke="var(--text)" stroke-width="5"/>`,
+        `<circle cx="48" cy="48" r="24" fill="none" stroke="var(--text)" stroke-width="6"/><circle cx="48" cy="48" r="14" fill="none" stroke="${accent}" stroke-width="3" stroke-dasharray="28 18"/>`
+      ];
+      return `<svg width="96" height="96" viewBox="0 0 96 96" fill="none" aria-hidden="true">${shapes[(id - 1) % shapes.length]}</svg>`;
+    }
+
+    function renderTicker() {
+      const textAr = ["شحن مجاني للطلبات فوق 1,500 ج.م", "ضمان فعلي لمدة سنتين على جميع الأجهزة", "إسقاط winter-tech-26 متاح الآن بخصم 25%"];
+      const textEn = ["Free shipping on orders above 1,500 EGP", "2-year real warranty on all hardware", "winter-tech-26 drop is live with 25% off"];
+      const items = lang === "ar" ? textAr : textEn;
+      const html = `<div class="ticker" role="region" aria-label="شريط الأخبار"><div class="ticker-track">${[...items, ...items].map(t => `<span class="ticker-item"><span class="ticker-dot"></span>${t}</span>`).join("")}</div></div>`;
+      document.getElementById("ticker-above").innerHTML = tickerPos === 0 ? html : "";
+      document.getElementById("ticker-below").innerHTML = tickerPos === 1 ? html : "";
+    }
+
+    function renderProducts() {
+      const t = dict[lang];
+      const makeCard = (p) => `
+        <article class="product-card">
+          <div class="product-media">
+            <span class="badge">${lang === "ar" ? p.badgeAr : p.badgeEn}</span>
+            ${gadgetSvg(p.id, p.accent)}
+          </div>
+          <div class="product-meta">
+            <span class="product-cat">${lang === "ar" ? p.catAr : p.catEn}</span>
+            <h3 class="product-title">${lang === "ar" ? p.nameAr : p.nameEn}</h3>
+            <p class="product-desc">${lang === "ar" ? p.descAr : p.descEn}</p>
+            <div class="product-rating"><span class="stars">★★★★★</span><span>${p.rating} (${p.reviews})</span></div>
+            <div class="product-foot">
+              <span class="product-price">${p.price.toLocaleString()} ${t.currency}</span>
+              <button class="add-btn add-trigger" type="button" data-product="${lang === "ar" ? p.nameAr : p.nameEn}" data-price="${p.price}">${t.addCart}</button>
+            </div>
+          </div>
+        </article>`;
+      document.getElementById("latestGrid").innerHTML = products.slice(0, 4).map(makeCard).join("");
+      document.getElementById("topGrid").innerHTML = products.slice(4, 8).map(makeCard).join("");
+    }
+
+    function applyLang() {
+      const t = dict[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      document.getElementById("langBtn").textContent = lang === "ar" ? "EN" : "AR";
+      document.getElementById("searchInput").placeholder = lang === "ar" ? "ابحث عن سماعة، شاحن، ساعة..." : "Search audio, chargers, watches...";
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.dataset.i18n;
+        if (t[key]) el.textContent = t[key];
+      });
+      renderTicker();
+      renderProducts();
+      updateSlider();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.nexusToastTimer);
+      window.nexusToastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest(".add-trigger");
+      if (btn) {
+        cartTotal += 1;
+        document.getElementById("cartCount").textContent = cartTotal;
+        showToast(`${dict[lang].added} ${btn.dataset.product}`);
+      }
+    });
+
+    document.getElementById("modeBtn").addEventListener("click", () => {
+      const html = document.documentElement;
+      const next = html.dataset.mode === "light" ? "dark" : "light";
+      html.dataset.mode = next;
+      document.getElementById("modeBtn").textContent = next === "dark" ? (lang === "ar" ? "فاتح" : "Light") : (lang === "ar" ? "داكن" : "Dark");
+    });
+
+    document.getElementById("langBtn").addEventListener("click", () => {
+      lang = lang === "ar" ? "en" : "ar";
+      applyLang();
+    });
+
+    document.getElementById("col3Btn").addEventListener("click", () => {
+      document.getElementById("latestGrid").classList.add("cols-3");
+      document.getElementById("topGrid").classList.add("cols-3");
+      document.getElementById("col3Btn").classList.add("active");
+      document.getElementById("col4Btn").classList.remove("active");
+    });
+    document.getElementById("col4Btn").addEventListener("click", () => {
+      document.getElementById("latestGrid").classList.remove("cols-3");
+      document.getElementById("topGrid").classList.remove("cols-3");
+      document.getElementById("col4Btn").classList.add("active");
+      document.getElementById("col3Btn").classList.remove("active");
+    });
+
+    document.querySelectorAll(".dock-btn[data-toggle]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        btn.classList.toggle("on");
+        document.body.classList.toggle(`hide-${btn.dataset.toggle}`, !btn.classList.contains("on"));
+      });
+    });
+
+    document.getElementById("tickerPosBtn").addEventListener("click", () => {
+      tickerPos = (tickerPos + 1) % 3;
+      const labels = ["الشريط: أعلى النافبار", "الشريط: أسفل النافبار", "الشريط: مخفي"];
+      document.getElementById("tickerPosBtn").textContent = labels[tickerPos];
+      renderTicker();
+    });
+
+    function updateSlider() {
+      const sign = lang === "ar" ? 1 : -1;
+      document.getElementById("sliderTrack").style.transform = `translateX(${sign * slideIndex * 100}%)`;
+      document.querySelectorAll(".slider-dot").forEach((d, i) => d.classList.toggle("active", i === slideIndex));
+    }
+    document.getElementById("prevSlide").addEventListener("click", () => { slideIndex = (slideIndex + 2) % 3; updateSlider(); });
+    document.getElementById("nextSlide").addEventListener("click", () => { slideIndex = (slideIndex + 1) % 3; updateSlider(); });
+    document.querySelectorAll(".slider-dot").forEach(d => d.addEventListener("click", () => { slideIndex = Number(d.dataset.slide); updateSlider(); }));
+
+    let hovered = false;
+    const sBox = document.getElementById("sliderBox");
+    sBox.addEventListener("mouseenter", () => { hovered = true; });
+    sBox.addEventListener("mouseleave", () => { hovered = false; });
+    setInterval(() => {
+      if (!hovered && window.innerWidth > 640) {
+        slideIndex = (slideIndex + 1) % 3;
+        updateSlider();
+      }
+    }, 5500);
+
+    let remain = 8 * 3600 + 42 * 60 + 19;
+    setInterval(() => {
+      remain = Math.max(0, remain - 1);
+      const h = String(Math.floor(remain / 3600)).padStart(2, "0");
+      const m = String(Math.floor((remain % 3600) / 60)).padStart(2, "0");
+      const s = String(remain % 60).padStart(2, "0");
+      document.getElementById("cdHours").textContent = h;
+      document.getElementById("cdMins").textContent = m;
+      document.getElementById("cdSecs").textContent = s;
+    }, 1000);
+
+    applyLang();
+  </script>
+</body>
+</html>

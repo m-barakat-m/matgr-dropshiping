@@ -1,6 +1,5 @@
 import type { Permission } from '../rbac/permissions.ts';
 import type { AdminStoreView } from './admin-routes.ts';
-import type { requireAdminFn } from './admin-types.ts';
 
 export type { AdminStoreView };
 import type { IncomingMessage, ServerResponse } from 'node:http';

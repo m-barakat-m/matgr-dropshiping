@@ -85,7 +85,7 @@ function Details({ subdomain, product, card }: { subdomain: string; product: Sto
   );
 }
 
-export function ThemedProduct({ slug, productBase, ...frame }: ThemedProps & { slug: string }) {
+export function ThemedProduct({ slug, ...frame }: ThemedProps & { slug: string }) {
   const { t } = useTranslation();
   const { data, failure, reload } = useCartProducts(frame.subdomain, [slug]);
   const product = data?.find((item) => item.slug === slug);

@@ -33,17 +33,30 @@
 - [x] ✅ دعم `referralCode` الاختياري في `POST /v1/auth/register` (`backend/src/server/app.ts`) مع ربط `referredBy` للتاجر الجديد وتجاهل الرموز غير المعروفة، واختباره في `backend/src/server/app.test.ts`.
 - [x] ✅ تحديث عقود الـ API في `docs/02-api-contracts.md` بما يطابق التنفيذ الحالي (`webhookUrl` و`X-Store-Subdomain`/`400 TENANT_MISMATCH` وحد طلبات `refresh` و`referralCode` وفك ترميز الـ `slug` العربي و`502 STORAGE_ERROR` و`variants[].id` وتفاصيل `payment-gateways` لمصر).
 - [x] ✅ تنظيف كل الشرطات الطويلة من `docs/01-architecture.md` (1) و`docs/02-api-contracts.md` (14) والتحقق من خلو `backend/src/` و`ALAA.md` منها.
-- [x] ✅ تشغيل اختبارات الباك اند (`npm test` في `backend/`): 41 اختبار، نجح 39، فشل 0، وتُخطي 2 (اختبارا PostgreSQL لأن `DATABASE_URL` غير مضبوط محلياً).
+- [x] ✅ تنفيذ مسار استقبال الـ Webhooks لبوابات الدفع (`POST /v1/webhooks/payment/:storeId/:provider` في `backend/src/server/settings-routes.ts` و`app.ts`) مع فك تشفير AES-256-GCM، تحقق التوقيع بـ `timingSafeEqual` (Paymob HMAC-SHA512 وKashier HMAC-SHA256 وFawry SHA-256)، منع التكرار (`processedWebhooks`)، وتسجيل `gateway.webhook_received` في سجل التدقيق، واختباره في `backend/src/server/settings.test.ts`.
+- [x] ✅ تشغيل اختباري PostgreSQL الحقيقيين (`src/db/refresh-repository.test.ts` و`src/db/repositories.test.ts`) على قاعدة `matgr` الدائمة بمستخدم `matgr_api` مع RLS: نجح 2/2.
+- [x] ✅ إنشاء مستودع المنتجات والتصنيفات لـ PostgreSQL (`backend/src/db/product-repository.ts`) واختبار التكامل الخاص به (`backend/src/db/product-repository.test.ts`) مع RLS ودالة `app.variant_price`.
+- [x] ✅ إنشاء مستودع الطلبات وإتمام الطلب لـ PostgreSQL (`backend/src/db/order-repository.ts`) مع RLS وترتيب البنود حسب `variant_id` لمنع الـ deadlocks، واختباره (`backend/src/db/order-repository.test.ts`) مع `order_number` و`orders_stamp` ودالة `app.customer_history` وإخفاء بيانات الطلب المحجوب.
+- [x] ✅ إنشاء مستودع المحفظة والقوالب وبوابات الدفع لـ PostgreSQL (`backend/src/db/platform-repository.ts`) مطابقاً لـ migration 30 (`draft_values`, `published_at`, `mode`, `verified_at`, `key_version`) واختباره (`backend/src/db/platform-repository.test.ts`) مع عزل RLS الكامل.
+- [x] ✅ توسيع مخطط القالب الإصدار 2 (`backend/src/themes/config.ts`) وتوثيقه في `docs/05-theme-system.md` مع الحفاظ على التوافق الكامل للخلف:
+  - `footer.youtube` وقائمة `footer.socials[]` المرنة (إضافة/حذف/استبدال الرابط والأيقونة).
+  - `elements` للتحكم في عناصر بطاقة المنتج (السعر، الشارة، زر السلة، الوصف، التقييم) مع `columns: 2 | 3 | 4`.
+  - `slider` التلقائي المرتبط بمنتج (`autoplay, intervalMs, productId, slides[]`).
+  - `drop` الإسقاط المرتبط بحملة إعلانية (`campaignKey, title, text, ctaLabel, ctaUrl, endsAt, productIds[]`).
+  - `banners[]` متعددة بأحجام (`sm, md, lg, full`).
+  - `ticker` شريط الأخبار المتحرك (`aboveNavbar | belowNavbar | afterSection`, `afterSection`, `speed`, `items[]`).
+- [x] ✅ توسيع `POST /stores/:storeId/theme/media/upload-url` (`backend/src/server/theme-routes.ts`) لدعم `kind: logo | banner | social | slider`.
+- [x] ✅ توسيع `backend/src/server/theme.test.ts` لاختبار كل التخصيصات الجديدة وحالات الرفض الأمنية ورفع صور السوشيال والسلايدر.
+- [x] ✅ تشغيل كامل اختبارات الباك اند (`npm test` مع `DATABASE_URL` على قاعدة `matgr` الدائمة): **49 اختبار، نجح 49، فشل 0، تُخطي 0** (شاملة اختبارات تامر في لوحة الأدمن واختبارات PostgreSQL الـ 5 بلا أي تعارض).
 
-## الجاري العمل عليه
-- [ ] 👀 التحقق الفعلي من المفاتيح مع مزودي الدفع (`POST /stores/:storeId/payment-gateways/:id/verify` لـ Paymob وKashier وFawry) وتنفيذ استقبال الـ Webhooks مع تحقق التوقيع ومنع التكرار (بانتظار مراجعة توثيق المزودين ومفاتيح Sandbox).
-- [ ] 👀 ربط مسارات المراحل 1-6 الفعلية بقاعدة البيانات PostgreSQL عبر `db/context.ts` و`app_user` مع RLS (بانتظار ضبط `DATABASE_URL` محلياً وتشغيل اختبارات PostgreSQL التي تم تخطيها).
-- [ ] 👀 مراجعة توحيد حقل الخط في القوالب (`fonts: { ar, en }` مقابل `font`): حالياً كل من `backend/src/themes/config.ts` و`frontend/src/features/theme-config/model.ts` واختبارات القوالب تستخدم `fonts: { ar, en }`، لذا لم أغيّره لتجنب كسر الواجهة والاختبارات. بانتظار قرار محمد وطارق.
+## الجاري العمل عليه (تعتمد على مفاتيح أو تنسيق مع باقي الفريق)
+- [ ] 👀 التحقق الفعلي من المفاتيح مع مزودي الدفع (`POST /stores/:storeId/payment-gateways/:id/verify` لـ Paymob وKashier وFawry): بانتظار مفاتيح Sandbox وتوثيق كل مزود.
+- [ ] 👀 تنسيق مع طارق وحسام (الفرونت اند) لنسخ صور `public/social/` إلى `frontend/public/social/` وعرض عناصر القالب الجديدة (`socials`, `youtube`, `slider`, `drop`, `banners`, `ticker`, `elements`) في جميع القوالب والفوتر.
+- [ ] 👀 تنسيق مع كريم (قاعدة البيانات) لإضافة `social` و`slider` إلى قيد `CHECK (kind IN (...))` في جدول `store_media` بمigration جديدة.
 
-## المجدول
-- [ ] 🆕 تنفيذ مسار استقبال الـ Webhooks لبوابات الدفع (`POST /webhooks/payment/:storeId/:provider`) مع هيكل تحقق التوقيع ومنع التكرار واختباره محلياً.
-- [ ] 🆕 ترحيل `password` من `scrypt` المؤقت إلى `Argon2id` وتفعيل Google OAuth الكامل (المرحلة 1).
-- [ ] 🆕 تنفيذ `POST /storefront/:subdomain/orders` مع الربط الفعلي بدوال قاعدة البيانات (`app.variant_price` و`app.shipping_price` و`app.apply_coupon` و`app.apply_loyalty`).
+## المجدول (بعد توفر الاعتماديات أو في PR لاحق)
+- [ ] 🆕 ترحيل `password` من `scrypt` المؤقت إلى `Argon2id` (يحتاج إضافة حزمة خارجية) وتفعيل Google OAuth الكامل (يحتاج مفاتيح Google Client ID/Secret).
+- [ ] 🆕 ربط مسارات HTTP في `app.ts` مباشرة بمستودعات PostgreSQL (`product-repository` و`order-repository` و`platform-repository`) عند التحول الكامل من وضع التطوير في الذاكرة إلى الإنتاج.
 - [ ] 🆕 تنظيف الشرطات الطويلة المتبقية في `MOHAMED.md` (بالتنسيق مع محمد).
 - [ ] 🆕 تجهيز PR لتعديلات علاء ومراجعته ودمجه بواسطة محمد.
 
@@ -53,4 +66,4 @@
 - [x] ❌ تعديل `backend/src/themes/config.ts` لإزالة `typography` (غير منطبق على الكود الحالي لأن الحقل الفعلي الآن هو `fonts: { ar, en }` ومتوافق مع الواجهة).
 
 ## طلبات من الزملاء
-(لا شيء بعد)
+- [ ] 🆕 (حسام | 2026-12-30) عقد وتنفيذ `GET /stores/:storeId/customers` مع الترقيم والبحث والترتيب على الخادم (`page, limit, search, sort`) لربط صفحة `/dashboard/customers`.

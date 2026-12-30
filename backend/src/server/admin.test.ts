@@ -1,13 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { AddressInfo } from 'node:net';
+import type { PlatformRole } from '../rbac/admin-permissions.ts';
+import { verifyAccessToken } from '../auth/access-token.ts';
 import { createApp } from './app.ts';
 
 const r2 = { accountId: 'a', accessKeyId: 'i', secretAccessKey: 'k', bucket: 'b', publicUrl: 'https://c.test', privateBucket: 'p' };
 const demo = { email: 'd@x.co', password: 'password1' };
 const adminSeed = { email: 'a@x.co', password: 'admin-pass1', name: 'Admin One' };
 
-async function start(role?: string) {
+async function start(role?: PlatformRole) {
   const seed = role ? { ...adminSeed, role } : adminSeed;
   const server = await createApp({ webOrigin: 'http://localhost:3000', secret: 's', sendLink: () => {}, demo, adminSeed: seed, r2 });
   await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
@@ -46,6 +48,10 @@ test('admin auth, RBAC and separation from merchant tokens', async () => {
     assert.equal(adminSession.status, 200);
     assert.equal(adminSession.body.data.role, 'super_admin');
     assert.ok(adminSession.body.data.permissions.includes('admin:wallet'));
+    // جلسة الأدمن 30 يوماً (قرار صاحب المشروع): الرمز صالح بعد 29 يوماً
+    assert.equal(adminSession.body.data.expiresIn, 30 * 24 * 60 * 60);
+    assert.ok(verifyAccessToken(adminSession.body.data.accessToken, 's', Date.now() + 29 * 24 * 60 * 60 * 1000));
+    assert.equal(verifyAccessToken(adminSession.body.data.accessToken, 's', Date.now() + 31 * 24 * 60 * 60 * 1000), null);
     const me = await admin('GET', '/admin/auth/me');
     assert.equal(me.body.data.user.kind, 'admin');
     // رمز التاجر لا يفتح لوحة الأدمن
@@ -79,6 +85,7 @@ test('support role can read but cannot change', async () => {
     assert.equal((await admin('GET', '/admin/themes')).status, 403);
     const storeId = (await admin('GET', '/admin/stores')).body.data[0].id;
     assert.equal((await admin('PATCH', `/admin/stores/${storeId}/status`, { status: 'suspended', reason: 'x' })).status, 403);
+    assert.equal((await admin('GET', '/admin/staff')).status, 403);
   } finally {
     close();
   }
@@ -141,7 +148,9 @@ test('merchants, credit limit, topups, pricing, tiers, audit and notifications',
     assert.equal(unread.meta.unreadCount, 5);
     const readAll = (await merchant('POST', `/stores/${storeId}/notifications/read-all`)).body.data;
     assert.equal(readAll.updated, 5);
-    assert.ok((await admin('GET', '/admin/notifications')).body.data.length >= 3);
+    const adminNotifications = (await admin('GET', '/admin/notifications')).body.data;
+    assert.ok(adminNotifications.length >= 3);
+    assert.ok(adminNotifications.every((n: { storeName: string }) => n.storeName === 'Demo Store'));
   } finally {
     close();
   }
@@ -189,6 +198,158 @@ test('stores status, orders, stats, plans and integrations', async () => {
     assert.match(key.body.data.key, /^mk_/);
     assert.ok(!(await merchant('GET', `/stores/${storeId}/api-keys`)).raw.includes(key.body.data.key));
     assert.equal((await merchant('DELETE', `/stores/${storeId}/api-keys/${key.body.data.id}`)).status, 204);
+  } finally {
+    close();
+  }
+});
+
+test('admin logout-all invalidates the long-lived access token immediately', async () => {
+  const { base, adminSession, admin, close } = await start();
+  try {
+    const token = adminSession.body.data.accessToken;
+    assert.equal((await admin('GET', '/admin/auth/me')).status, 200);
+    const logout = await fetch(`${base}/admin/auth/logout-all`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${token}`, origin: 'http://localhost:3000', 'x-csrf': '1' },
+    });
+    assert.equal(logout.status, 204);
+    // الرمز الطويل نفسه لم يعد مقبولاً، وكوكي التجديد القديم أيضاً
+    const me = await fetch(`${base}/admin/auth/me`, { headers: { authorization: `Bearer ${token}` } });
+    assert.equal(me.status, 401);
+    const refreshed = await fetch(`${base}/admin/auth/refresh`, {
+      method: 'POST',
+      headers: { origin: 'http://localhost:3000', cookie: adminSession.cookie, 'x-csrf': '1' },
+    });
+    assert.equal(refreshed.status, 401);
+    // دخول جديد يعمل بعد الخروج من كل الأجهزة
+    const relogin = await fetch(`${base}/admin/auth/login`, {
+      method: 'POST', body: JSON.stringify({ email: adminSeed.email, password: adminSeed.password }),
+    });
+    assert.equal(relogin.status, 200);
+  } finally {
+    close();
+  }
+});
+
+test('admin login rate limit and invalid seed role', async () => {
+  const { base, close } = await start();
+  try {
+    // start() سجل دخولاً واحداً؛ 9 محاولات فاشلة تكمل الحد (10/دقيقة) ثم تُرفض التالية
+    const attempt = (password: string) => fetch(`${base}/admin/auth/login`, {
+      method: 'POST', body: JSON.stringify({ email: adminSeed.email, password }),
+    });
+    for (let i = 0; i < 9; i++) assert.equal((await attempt('wrong-pass1')).status, 401);
+    const blocked = await attempt('wrong-pass1');
+    assert.equal(blocked.status, 429);
+    assert.equal((await blocked.json()).error.code, 'RATE_LIMITED');
+    // حتى كلمة المرور الصحيحة تُرفض أثناء الحد
+    assert.equal((await attempt(adminSeed.password)).status, 429);
+  } finally {
+    close();
+  }
+  // دور غير صالح في البذرة يفشل الإقلاع ولا يتحول إلى super_admin
+  await assert.rejects(
+    createApp({
+      webOrigin: 'http://localhost:3000', secret: 's', sendLink: () => {},
+      adminSeed: { ...adminSeed, role: 'root' as never },
+    }),
+    (error: unknown) => (error as { message: string }).message === 'VALIDATION_ERROR',
+  );
+});
+
+test('audit ip comes from the socket, not a spoofable header', async () => {
+  const { base, adminSession, admin, close } = await start();
+  try {
+    const merchants = (await admin('GET', '/admin/merchants')).body.data;
+    const patched = await fetch(`${base}/admin/merchants/${merchants[0].id}`, {
+      method: 'PATCH',
+      headers: { authorization: `Bearer ${adminSession.body.data.accessToken}`, 'x-forwarded-for': '9.9.9.9' },
+      body: JSON.stringify({ businessName: 'Renamed', reason: 'test' }),
+    });
+    assert.equal(patched.status, 200);
+    const logs = (await admin('GET', '/admin/audit-logs?action=merchant.updated')).body.data;
+    assert.equal(logs[0].ip, '127.0.0.1');
+  } finally {
+    close();
+  }
+});
+
+test('suspended store blocks storefront and suspended merchant blocks access', async () => {
+  const { base, admin, merchant, close } = await start();
+  try {
+    const storeId = ((await merchant('GET', '/auth/me')).body.data.stores[0] as { id: string }).id;
+    await admin('PATCH', `/admin/stores/${storeId}/status`, { status: 'suspended', reason: 'review' });
+    for (const path of ['/storefront/demo', '/storefront/demo/products', '/storefront/demo/shipping?governorateId=x']) {
+      const response = await fetch(base + path);
+      assert.equal(response.status, 403, path);
+      assert.equal((await response.json()).error.code, 'STORE_SUSPENDED', path);
+    }
+    const order = await fetch(`${base}/storefront/demo/orders`, { method: 'POST', body: '{}' });
+    assert.equal(order.status, 403);
+    await admin('PATCH', `/admin/stores/${storeId}/status`, { status: 'active', reason: 'done' });
+    assert.equal((await fetch(`${base}/storefront/demo`)).status, 200);
+    // تعطيل التاجر: الرموز الصالحة وتسجيل الدخول الجديد يُرفضان
+    const merchantId = (await admin('GET', '/admin/merchants')).body.data[0].id;
+    await admin('PATCH', `/admin/merchants/${merchantId}`, { isActive: false, reason: 'abuse' });
+    const me = await merchant('GET', '/auth/me');
+    assert.equal(me.status, 403);
+    assert.equal(me.body.error.code, 'ACCOUNT_SUSPENDED');
+    const relogin = await fetch(`${base}/auth/login`, { method: 'POST', body: JSON.stringify(demo) });
+    assert.equal(relogin.status, 403);
+    assert.equal((await relogin.json()).error.code, 'ACCOUNT_SUSPENDED');
+    await admin('PATCH', `/admin/merchants/${merchantId}`, { isActive: true, reason: 'resolved' });
+    assert.equal((await merchant('GET', '/auth/me')).status, 200);
+  } finally {
+    close();
+  }
+});
+
+test('platform staff: create, role change, deactivation and guards', async () => {
+  const { base, admin, login, close } = await start();
+  try {
+    const roles = (await admin('GET', '/admin/staff/roles')).body.data;
+    assert.ok(roles.some((r: { key: string }) => r.key === 'support'));
+    assert.ok(roles.find((r: { key: string }) => r.key === 'super_admin').permissions.includes('admin:staff'));
+    // دور غير صالح أو كلمة مرور قصيرة تُرفض
+    assert.equal((await admin('POST', '/admin/staff', { name: 'X', email: 'x2@x.co', password: 'short', role: 'support' })).status, 400);
+    assert.equal((await admin('POST', '/admin/staff', { name: 'X', email: 'x2@x.co', password: 'support-pass1', role: 'root' })).status, 400);
+    const created = await admin('POST', '/admin/staff', { name: 'Support One', email: 'support@x.co', password: 'support-pass1', role: 'support' });
+    assert.equal(created.status, 201);
+    assert.equal(created.body.data.role, 'support');
+    assert.equal((await admin('POST', '/admin/staff', { name: 'Dup', email: 'support@x.co', password: 'support-pass1', role: 'support' })).status, 409);
+    // الموظف الجديد يدخل: يقرأ التجار ولا يرى الموظفين ولا التسعير
+    const session = await login({ email: 'support@x.co', password: 'support-pass1' });
+    assert.equal(session.status, 200);
+    const staffCall = async (method: string, path: string) => {
+      const response = await fetch(base + path, { method, headers: { authorization: `Bearer ${session.body.data.accessToken}` } });
+      return response.status;
+    };
+    assert.equal(await staffCall('GET', '/admin/merchants'), 200);
+    assert.equal(await staffCall('GET', '/admin/staff'), 403);
+    assert.equal(await staffCall('GET', '/admin/pricing'), 403);
+    // ترقية الدور تسري فوراً على الرموز الصالحة
+    const updated = await admin('PATCH', `/admin/staff/${created.body.data.id}`, { role: 'billing_admin', reason: 'billing' });
+    assert.equal(updated.body.data.role, 'billing_admin');
+    assert.equal(await staffCall('GET', '/admin/pricing'), 200);
+    // التعطيل يبطل الجلسة فوراً
+    const deactivated = await admin('PATCH', `/admin/staff/${created.body.data.id}`, { isActive: false, reason: 'left' });
+    assert.equal(deactivated.body.data.isActive, false);
+    assert.equal(await staffCall('GET', '/admin/merchants'), 401);
+    assert.equal((await login({ email: 'support@x.co', password: 'support-pass1' })).status, 401);
+    // لا يعدل الأدمن دوره أو تفعيله بنفسه
+    const meId = (await admin('GET', '/admin/auth/me')).body.data.user.id;
+    const self = await admin('PATCH', `/admin/staff/${meId}`, { isActive: false, reason: 'self' });
+    assert.equal(self.status, 409);
+    assert.equal(self.body.error.code, 'SELF_UPDATE');
+    // السجل والفلاتر
+    const actions = (await admin('GET', '/admin/audit-logs')).body.data.map((e: { action: string }) => e.action);
+    assert.ok(actions.includes('staff.created'));
+    assert.ok(actions.includes('staff.updated'));
+    assert.equal((await admin('GET', '/admin/staff?isActive=false')).body.meta.total, 1);
+    assert.equal((await admin('GET', '/admin/staff?role=super_admin')).body.meta.total, 1);
+    // إعادة التفعيل لا تحيي رمز الدخول القديم (epoch جديد)
+    await admin('PATCH', `/admin/staff/${created.body.data.id}`, { isActive: true, reason: 'back' });
+    assert.equal(await staffCall('GET', '/admin/merchants'), 401);
   } finally {
     close();
   }

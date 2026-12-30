@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { adminApi, withQuery } from "@/features/admin/api";
-import { invalidPricing, isCreditLimit, isMoney, isPositiveMoney, safeReceipt, textWithin } from "@/features/admin/model";
+import { invalidPricing, isMoney, isPositiveMoney, safeReceipt, textWithin } from "@/features/admin/model";
 import { canSeeItem, hasAdminPermission, visibleNavigation } from "@/features/admin/navigation";
-import { bucketLabel, growth } from "@/features/admin/model";
+import { bucketLabel, changeOf, growth, sum } from "@/features/admin/model";
 import { adminClient } from "@/lib/api";
 
 const reply = (status: number, body: unknown) => new Response(JSON.stringify(body), { status });
@@ -14,8 +14,8 @@ afterEach(() => {
 
 describe("credit limit", () => {
   it("accepts only non-negative amounts with up to two decimals", () => {
-    expect(["0", "100", " 12.50 "].every(isCreditLimit)).toBe(true);
-    expect(["", "-1", "1.234", "1e3", "abc", "Infinity"].some(isCreditLimit)).toBe(false);
+    expect(["0", "100", " 12.50 "].every(isMoney)).toBe(true);
+    expect(["", "-1", "1.234", "1e3", "abc", "Infinity"].some(isMoney)).toBe(false);
   });
 
   it("distinguishes positive money from zero money", () => {
@@ -72,6 +72,19 @@ describe("admin helpers", () => {
     expect(bucketLabel("2026-12-29 09", "today")).toBe("09:00");
     expect(bucketLabel("2026-12-29", "week")).toBe("12-29");
     expect(bucketLabel("2026-12", "year")).toBe("2026-12");
+  });
+
+  it("sums stat buckets and formats growth badges", () => {
+    const buckets = [
+      { start: "2026-12-01", orders: 2, sales: 10, delivered: 1, returned: 0 },
+      { start: "2026-12-02", orders: 3, sales: 5, delivered: 2, returned: 1 },
+    ];
+    expect(sum(buckets, "orders")).toBe(5);
+    expect(sum(buckets, "sales")).toBe(15);
+    expect(sum([], "returned")).toBe(0);
+    expect(changeOf(50)).toEqual({ text: "+50.0%", good: true });
+    expect(changeOf(-12.5)).toEqual({ text: "-12.5%", good: false });
+    expect(changeOf(null)).toBeUndefined();
   });
 });
 

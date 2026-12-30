@@ -9,7 +9,7 @@ describe("themes", () => {
 
   it("ships readable presets in both modes", () => {
     const themes = loadThemes();
-    expect(themes.map((theme) => theme.id).sort()).toEqual(["atelier", "bloom", "theme-1", "theme-2", "volt"]);
+    expect(themes.map((theme) => theme.id).sort()).toEqual(["atelier", "bloom", "lumina", "nexus", "theme-1", "theme-2", "volt"]);
     for (const theme of themes) expect([isReadable(theme.tokens.light), isReadable(theme.tokens.dark)]).toEqual([true, true]);
   });
 });

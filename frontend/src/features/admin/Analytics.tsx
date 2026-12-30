@@ -10,16 +10,8 @@ import { ErrorState, LoadingState } from "@/widgets/StateViews";
 import { AdminLayout } from "./AdminLayout";
 import { formatCount, formatMoney, formatPercent } from "./format";
 import { useAdminResource } from "./hooks";
-import { bucketLabel, growth, periods, type AdminPeriod } from "./model";
+import { bucketLabel, changeOf, growth, periods, sum, type AdminPeriod } from "./model";
 import type { AdminStats } from "./types";
-
-const sum = (items: AdminStats["current"], field: "orders" | "sales" | "delivered" | "returned") =>
-  items.reduce((total, item) => total + item[field], 0);
-
-function changeOf(value: number | null) {
-  if (value === null) return undefined;
-  return { text: `${value >= 0 ? "+" : ""}${value.toFixed(1)}%`, good: value >= 0 };
-}
 
 export function Analytics() {
   const { t, i18n } = useTranslation();

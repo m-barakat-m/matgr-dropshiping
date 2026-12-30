@@ -42,7 +42,7 @@ export function createThemeRoutes(config: R2Config | undefined) {
       if (!config) throw new HttpError(503, 'UPLOADS_UNAVAILABLE');
       const body = await readBody(request);
       const kind = text(body, 'kind');
-      if (kind !== 'logo' && kind !== 'banner') throw invalid('kind');
+      if (kind !== 'logo' && kind !== 'banner' && kind !== 'social' && kind !== 'slider') throw invalid('kind');
       const contentType = text(body, 'contentType');
       const extension = TYPES[contentType];
       if (!extension) throw invalid('contentType');
@@ -58,5 +58,10 @@ export function createThemeRoutes(config: R2Config | undefined) {
     return true;
   }
 
-  return { handle, published: (storeId: string) => themeOf(storeId).published };
+  function seedPublished(storeId: string, config: ThemeConfig): void {
+    const now = new Date().toISOString();
+    themes.set(storeId, { draft: config, published: config, publishedAt: now });
+  }
+
+  return { handle, published: (storeId: string) => themeOf(storeId).published, seedPublished };
 }

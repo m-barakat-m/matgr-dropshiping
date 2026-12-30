@@ -11,7 +11,9 @@ import {
 import type { OrderRecord, Status } from '../orders/orders.ts';
 import { STATUSES } from '../orders/orders.ts';
 import { PERIODS, type Period } from '../orders/analytics.ts';
-import type { requireAdminFn } from './admin-types.ts';
+import type { RequireAdminFn } from './admin-types.ts';
+import type { AdminAccount, AdminSeed } from './admin-auth.ts';
+import { PLATFORM_ROLES, isPlatformRole } from '../rbac/admin-permissions.ts';
 import { HttpError, invalid, readBody, send, text, type Body } from './http.ts';
 
 export interface AdminStoreView {
@@ -36,11 +38,16 @@ export interface AdminOrderView {
 
 interface AdminRoutesDeps {
   state: PlatformState;
-  requireAdmin: requireAdminFn;
+  requireAdmin: RequireAdminFn;
   allStores: () => AdminStoreView[];
   storesOfMerchant: (merchantId: string) => AdminStoreView[];
   setStoreStatus: (storeId: string, status: 'active' | 'suspended') => boolean;
   allOrders: () => AdminOrderView[];
+  staff: {
+    list: () => AdminAccount[];
+    add: (seed: AdminSeed) => Promise<AdminAccount>;
+    update: (id: string, changes: { name?: string; role?: AdminAccount['role']; isActive?: boolean }) => Promise<AdminAccount>;
+  };
 }
 
 const cairoDay = (iso: string): string =>
@@ -62,8 +69,7 @@ function reasonField(body: Body): string {
 }
 
 function clientIp(request: IncomingMessage): string | undefined {
-  const forwarded = request.headers['x-forwarded-for'];
-  if (typeof forwarded === 'string' && forwarded.trim()) return forwarded.split(',')[0]!.trim();
+  // لا وسيط موثوق أمام الخادم: x-forwarded-for قابل للتزوير فلا يُقرأ
   return request.socket.remoteAddress;
 }
 
@@ -98,8 +104,11 @@ function buckets(period: Period, today: string, offset: number): string[] {
 }
 
 export function createAdminRoutes(deps: AdminRoutesDeps) {
-  const { state, requireAdmin, allStores, storesOfMerchant, setStoreStatus, allOrders } = deps;
+  const { state, requireAdmin, allStores, storesOfMerchant, setStoreStatus, allOrders, staff } = deps;
   let unlimitedPlanActive = true;
+
+  const staffView = ({ id, name, email, locale, role, isActive, createdAt }: AdminAccount) =>
+    ({ id, name, email, locale, role, isActive, createdAt });
 
   const pricingView = () => ({
     freeOrdersPerMonth: String(state.pricing.freeOrdersPerMonth),
@@ -707,9 +716,11 @@ export function createAdminRoutes(deps: AdminRoutesDeps) {
         requireAdmin(request, ['admin:stores', 'admin:stores:read', 'admin:merchants', 'admin:merchants:read', 'admin:wallet']);
         const storeId = url.searchParams.get('storeId');
         const type = url.searchParams.get('type');
+        const names = new Map(allStores().map((s) => [s.id, s.name]));
         const rows = [...state.notifications]
           .reverse()
-          .filter((n) => (!storeId || n.storeId === storeId) && (!type || n.type === type));
+          .filter((n) => (!storeId || n.storeId === storeId) && (!type || n.type === type))
+          .map((n) => ({ ...n, storeName: names.get(n.storeId) ?? n.storeId }));
         const { slice, meta } = paginate(rows, url);
         send(response, 200, slice, meta);
         return true;
@@ -735,7 +746,7 @@ export function createAdminRoutes(deps: AdminRoutesDeps) {
           metadata: { type, userId },
           ip,
         });
-        send(response, 201, record);
+        send(response, 201, { ...record, storeName: store.name });
         return true;
       }
     }
@@ -947,6 +958,90 @@ export function createAdminRoutes(deps: AdminRoutesDeps) {
           ip,
         });
         send(response, 200, platform);
+        return true;
+      }
+    }
+
+    // 12. موظفو المنصة (super_admin فقط عبر admin:staff)
+    if (parts[0] === 'staff') {
+      if (parts.length === 1 && method === 'GET') {
+        requireAdmin(request, ['admin:staff']);
+        const search = url.searchParams.get('search')?.trim().toLowerCase();
+        const role = url.searchParams.get('role');
+        const isActive = url.searchParams.get('isActive');
+        if (role && !isPlatformRole(role)) throw invalid('role');
+        const rows = staff.list()
+          .map(staffView)
+          .filter((row) => {
+            if (role && row.role !== role) return false;
+            if (isActive === 'true' && !row.isActive) return false;
+            if (isActive === 'false' && row.isActive) return false;
+            if (search && !`${row.name} ${row.email}`.toLowerCase().includes(search)) return false;
+            return true;
+          })
+          .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+        const { slice, meta } = paginate(rows, url);
+        send(response, 200, slice, meta);
+        return true;
+      }
+      if (parts.length === 2 && parts[1] === 'roles' && method === 'GET') {
+        requireAdmin(request, ['admin:staff']);
+        send(response, 200, Object.entries(PLATFORM_ROLES).map(([key, permissions]) => ({ key, permissions })));
+        return true;
+      }
+      if (parts.length === 1 && method === 'POST') {
+        const admin = requireAdmin(request, ['admin:staff']);
+        const body = await readBody(request);
+        const address = text(body, 'email').trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) throw invalid('email');
+        if (!isPlatformRole(body.role)) throw invalid('role');
+        const created = await staff.add({
+          name: text(body, 'name', 1, 100).trim(),
+          email: address,
+          password: text(body, 'password', 8, 128),
+          role: body.role,
+        });
+        state.recordAudit({
+          actorType: 'platform_admin',
+          actorId: admin.id,
+          actorName: admin.name,
+          action: 'staff.created',
+          target: created.id,
+          metadata: { email: created.email, role: created.role },
+          ip,
+        });
+        send(response, 201, staffView(created));
+        return true;
+      }
+      if (parts.length === 2 && parts[1] && method === 'PATCH') {
+        const admin = requireAdmin(request, ['admin:staff']);
+        const body = await readBody(request);
+        const reason = reasonField(body);
+        // لا يعدل الأدمن دوره أو تفعيله بنفسه حتى لا يُغلق المنصة على نفسها
+        if (parts[1] === admin.id && (body.role !== undefined || body.isActive !== undefined)) {
+          throw new HttpError(409, 'SELF_UPDATE');
+        }
+        const changes: { name?: string; role?: AdminAccount['role']; isActive?: boolean } = {};
+        if (body.name !== undefined) changes.name = text(body, 'name', 1, 100).trim();
+        if (body.role !== undefined) {
+          if (!isPlatformRole(body.role)) throw invalid('role');
+          changes.role = body.role;
+        }
+        if (body.isActive !== undefined) {
+          if (typeof body.isActive !== 'boolean') throw invalid('isActive');
+          changes.isActive = body.isActive;
+        }
+        const updated = await staff.update(parts[1], changes);
+        state.recordAudit({
+          actorType: 'platform_admin',
+          actorId: admin.id,
+          actorName: admin.name,
+          action: 'staff.updated',
+          target: updated.id,
+          metadata: { name: updated.name, role: updated.role, isActive: updated.isActive, reason },
+          ip,
+        });
+        send(response, 200, staffView(updated));
         return true;
       }
     }

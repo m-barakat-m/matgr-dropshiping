@@ -1,6 +1,8 @@
-/* يطبق إعداد القالب داخل المتجر فقط. القيم متغيرات يضعها ThemedSurface */
+/* يطبق إعداد القالب داخل المتجر فقط. القيم متغيرات يضعها themeVars */
 .store-theme {
   font-family: var(--store-font);
+  background: var(--store-background);
+  color: var(--store-text);
 }
 
 .store-theme :is(h1, h2, h3) {
@@ -26,6 +28,25 @@
   font-size: calc(1rem * var(--store-productText-scale));
 }
 
+/* شريط الأخبار: تدرج من نفس اللون الأساسي وتباين مضمون */
+.store-theme [data-store="ticker"] {
+  background: linear-gradient(
+    90deg,
+    var(--store-primary) 0%,
+    color-mix(in srgb, var(--store-primary) 82%, var(--store-text)) 50%,
+    var(--store-primary) 100%
+  );
+  color: var(--store-onPrimary);
+  border-color: color-mix(in srgb, var(--store-primary) 70%, var(--store-text));
+}
+
+/* الشارات داخل المتجر */
+.store-theme [data-store="badge"] {
+  background: var(--store-primary);
+  color: var(--store-onPrimary);
+}
+
+/* الأزرار الأساسية بتدرج ناعم من نفس اللون */
 .store-theme :is(button, [data-store="button"]) {
   font-family: var(--store-font);
   font-size: calc(1rem * var(--store-button-scale));
@@ -33,43 +54,85 @@
 }
 
 .store-theme :is(button[data-variant="primary"], [data-store="button"]) {
-  background: var(--store-buttonBg);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--store-buttonBg) 92%, #ffffff) 0%,
+    var(--store-buttonBg) 100%
+  );
   color: var(--store-buttonText);
   border-color: var(--store-buttonBg);
+  text-decoration: none;
 }
 
+.store-theme :is(button[data-variant="primary"], [data-store="button"]):hover {
+  background: linear-gradient(
+    180deg,
+    var(--store-buttonBg) 0%,
+    color-mix(in srgb, var(--store-buttonBg) 88%, #000000) 100%
+  );
+}
+
+/* البطاقات والأقسام بتدرج سطحي متناغم */
 .store-theme [data-store="card"] {
-  background: var(--store-cardBg);
+  background: linear-gradient(
+    145deg,
+    var(--store-cardBg) 0%,
+    color-mix(in srgb, var(--store-cardBg) 72%, var(--store-background)) 100%
+  );
+  color: var(--store-text);
   border-radius: var(--store-radius);
 }
 
 .store-theme [data-store="product-card"] {
   background: var(--store-productCardBg);
+  color: var(--store-text);
   border-radius: var(--store-radius);
+  text-decoration: none;
 }
 
 .store-theme [role="tablist"] {
   background: var(--store-tabsBg);
+  color: var(--store-text);
 }
 
+/* النافبار */
 .store-theme [data-store="navbar"] {
-  background: var(--store-navbarBg);
+  background: linear-gradient(
+    180deg,
+    var(--store-navbarBg) 0%,
+    color-mix(in srgb, var(--store-navbarBg) 95%, var(--store-cardBg)) 100%
+  );
   color: var(--store-navbarText);
 }
 
 .store-theme [data-store="navbar"] :is(select, button:not([data-store="cart"])) {
   background: var(--store-navbarBg);
   color: var(--store-navbarText);
-  border-color: currentColor;
+  border-color: color-mix(in srgb, var(--store-navbarText) 28%, transparent);
 }
 
 .store-theme [data-store="cart"] {
-  background: var(--store-cartBg);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--store-cartBg) 92%, #ffffff) 0%,
+    var(--store-cartBg) 100%
+  );
   color: var(--store-cartText);
   border-radius: var(--store-radius);
+  text-decoration: none;
 }
 
+/* الفوتر بتدرج عميق من نفس اللون وبدون أي خط تحت النصوص */
 .store-theme [data-store="footer"] {
-  background: var(--store-footerBg);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--store-footerBg) 92%, var(--store-primary)) 0%,
+    var(--store-footerBg) 100%
+  );
+  color: var(--store-footerText);
+}
+
+.store-theme [data-store="footer"] a {
+  text-decoration: none;
   color: var(--store-footerText);
 }

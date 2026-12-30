@@ -1308,6 +1308,14 @@
       "bloom": {
         "name": "Bloom",
         "description": "Soft rounded style for beauty and care."
+      },
+      "nexus": {
+        "name": "Nexus",
+        "description": "Precision tech design for electronics and smart accessories with bento hero and titanium cobalt palette."
+      },
+      "lumina": {
+        "name": "Lumina",
+        "description": "Warm editorial identity for home decor and architectural lighting with travertine and brushed brass palette."
       }
     },
     "storeFont": "Store font",

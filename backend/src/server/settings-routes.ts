@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { createCipheriv, randomBytes, randomUUID } from 'node:crypto';
+import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import type { Permission } from '../rbac/permissions.ts';
 import { HttpError, invalid, readBody, send, text, type Body } from './http.ts';
 
@@ -40,6 +40,7 @@ export function parseGatewayKeys(value: string | undefined): Key {
 export function createSettingsRoutes(gatewayKeys: string | undefined, auditHooks?: AuditHooks, baseUrl = 'http://localhost:4000/v1') {
   const gateways = new Map<string, Gateway[]>();
   const audit = new Map<string, AuditEntry[]>();
+  const processedWebhooks = new Set<string>();
   const current = parseGatewayKeys(gatewayKeys);
 
   const seal = (value: string) => {
@@ -47,6 +48,41 @@ export function createSettingsRoutes(gatewayKeys: string | undefined, auditHooks
     const cipher = createCipheriv('aes-256-gcm', current.key, iv);
     const data = Buffer.concat([cipher.update(value, 'utf8'), cipher.final()]);
     return `${current.version}.${Buffer.concat([iv, cipher.getAuthTag(), data]).toString('base64')}`;
+  };
+
+  const open = (sealed: string): string => {
+    const dot = sealed.indexOf('.');
+    const raw = Buffer.from(sealed.slice(dot + 1), 'base64');
+    const iv = raw.subarray(0, 12);
+    const tag = raw.subarray(12, 28);
+    const data = raw.subarray(28);
+    const decipher = createDecipheriv('aes-256-gcm', current.key, iv);
+    decipher.setAuthTag(tag);
+    return Buffer.concat([decipher.update(data), decipher.final()]).toString('utf8');
+  };
+
+  const safeEqualHex = (expected: string, provided: string): boolean => {
+    const a = Buffer.from(expected.toLowerCase(), 'utf8');
+    const b = Buffer.from(provided.trim().toLowerCase(), 'utf8');
+    return a.length === b.length && timingSafeEqual(a, b);
+  };
+
+  const verifyWebhookSignature = (gateway: Gateway, rawBody: string, headerSignature: string, querySignature: string): boolean => {
+    const signature = headerSignature || querySignature;
+    if (!signature) return false;
+    if (gateway.provider === 'paymob' && gateway.values.hmacSecret) {
+      const expected = createHmac('sha512', open(gateway.values.hmacSecret)).update(rawBody).digest('hex');
+      return safeEqualHex(expected, signature);
+    }
+    if (gateway.provider === 'kashier' && gateway.values.secretKey) {
+      const expected = createHmac('sha256', open(gateway.values.secretKey)).update(rawBody).digest('hex');
+      return safeEqualHex(expected, signature);
+    }
+    if (gateway.provider === 'fawry' && gateway.values.securityKey) {
+      const expected = createHash('sha256').update(`${rawBody}${open(gateway.values.securityKey)}`).digest('hex');
+      return safeEqualHex(expected, signature);
+    }
+    return false;
   };
 
   function credentials(provider: string, body: Body, existing: Record<string, string>): Record<string, string> {
@@ -78,7 +114,7 @@ export function createSettingsRoutes(gatewayKeys: string | undefined, auditHooks
   };
 
   /** المستدعي تحقق من العضوية. ترجع false إن لم يطابق المسار */
-  return async function handle(
+  async function handle(
     request: IncomingMessage, response: ServerResponse, storeId: string,
     resource: string | undefined, path: string[], permissions: readonly Permission[], actorId: string,
   ): Promise<boolean> {
@@ -149,5 +185,73 @@ export function createSettingsRoutes(gatewayKeys: string | undefined, auditHooks
       send(response, 204);
     } else return false;
     return true;
+  }
+
+  /** معالج Webhooks لبوابات الدفع مع تحقق التوقيع ومنع التكرار */
+  handle.handleWebhook = async function handleWebhook(
+    request: IncomingMessage, response: ServerResponse, url: URL, storeId: string, provider: string,
+  ): Promise<void> {
+    if (!PROVIDERS.some((p) => p.id === provider)) throw invalid('provider');
+    const gateway = (gateways.get(storeId) ?? []).find((g) => g.provider === provider);
+    if (!gateway) throw new HttpError(404, 'NOT_FOUND');
+
+    const chunks: Buffer[] = [];
+    let bytes = 0;
+    for await (const chunk of request) {
+      bytes += chunk.length;
+      if (bytes > 256 * 1024) throw new HttpError(413, 'PAYLOAD_TOO_LARGE');
+      chunks.push(chunk as Buffer);
+    }
+    const rawBody = Buffer.concat(chunks).toString('utf8');
+
+    const headerSig = String(
+      request.headers['x-hmac-signature']
+        ?? request.headers['x-kashier-signature']
+        ?? request.headers['x-fawry-signature']
+        ?? '',
+    );
+    const querySig = url.searchParams.get('hmac') ?? '';
+    if (!verifyWebhookSignature(gateway, rawBody, headerSig, querySig)) {
+      throw new HttpError(401, 'INVALID_SIGNATURE');
+    }
+
+    let payload: Record<string, unknown>;
+    try {
+      const parsed = JSON.parse(rawBody || '{}');
+      if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) throw invalid('body');
+      payload = parsed as Record<string, unknown>;
+    } catch {
+      throw invalid('body');
+    }
+
+    const eventId = typeof payload.eventId === 'string' && payload.eventId.trim()
+      ? payload.eventId.trim()
+      : typeof payload.id === 'string' && payload.id.trim()
+        ? payload.id.trim()
+        : createHash('sha256').update(rawBody).digest('hex');
+
+    const dedupeKey = `${storeId}:${provider}:${eventId}`;
+    if (processedWebhooks.has(dedupeKey)) {
+      return send(response, 200, { received: true, duplicate: true });
+    }
+    processedWebhooks.add(dedupeKey);
+
+    if (auditHooks) {
+      auditHooks.record({
+        storeId, actorType: 'system', actorId: provider, actorName: provider,
+        action: 'gateway.webhook_received', target: `${provider}:${eventId}`,
+      });
+    } else {
+      const log = audit.get(storeId) ?? [];
+      audit.set(storeId, log);
+      log.push({
+        id: randomUUID(), actorType: 'system', actorId: provider,
+        action: 'gateway.webhook_received', target: `${provider}:${eventId}`,
+        createdAt: new Date().toISOString(),
+      });
+    }
+    send(response, 200, { received: true, duplicate: false });
   };
+
+  return handle;
 }

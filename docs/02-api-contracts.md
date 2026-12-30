@@ -11,6 +11,7 @@
 - Errors: `{ success: false, error: { code, details?: [{ field, code }] } }` | أكواد ثابتة تترجمها الواجهة.
 - Pagination: `?page=1&limit=20&sort=-createdAt&search=` و`meta: { page, limit, total, totalPages }`. الحد الأقصى `limit=100`. الفلاتر بأسماء الحقول.
 - كل endpoint قد يرجع `400 VALIDATION_ERROR` و`429 RATE_LIMITED`، والمحمي `401 UNAUTHENTICATED` أو `401 TOKEN_EXPIRED` (تستدعي الواجهة refresh) و`403 FORBIDDEN`.
+- التاجر المعطل من لوحة الأدمن: كل مساراته المحمية ترجع `403 ACCOUNT_SUSPENDED` (لا يفيد refresh).
 
 `Session = { accessToken, expiresIn, user: { id, name, email, locale } }`
 
@@ -19,7 +20,7 @@
 |---|---|---|---|---|
 | POST | /auth/register | name, email, password, locale, referralCode? | 201 `{ user }` (يربط `referredBy` إن طابق تاجراً، ويتجاهل الرمز غير المعروف) | 409 EMAIL_TAKEN |
 | POST | /auth/verify-email | token | 204 | 400 TOKEN_INVALID_OR_EXPIRED |
-| POST | /auth/login | email, password | 200 Session + cookie | 401 INVALID_CREDENTIALS, 403 EMAIL_NOT_VERIFIED |
+| POST | /auth/login | email, password | 200 Session + cookie | 401 INVALID_CREDENTIALS, 403 EMAIL_NOT_VERIFIED, 403 ACCOUNT_SUSPENDED |
 | POST | /auth/refresh | - (حد 60/دقيقة بمفتاح الجلسة) | 200 Session | 401 REFRESH_REUSED, 403 CSRF_INVALID |
 | POST | /auth/logout | - | 204 | 403 CSRF_INVALID |
 | POST | /auth/logout-all | - | 204 | |
@@ -136,7 +137,7 @@
 | cancelled, refunded | لا شيء |
 
 ## Themes
-- `GET /themes` ← `[{ id }]`: `theme-1, theme-2, atelier, volt, bloom`.
+- `GET /themes` ← `[{ id }]`: `theme-1, theme-2, atelier, volt, bloom, nexus, lumina`.
 - `GET /stores/:storeId/theme` (`themes:read`) ← `{ draft, published, publishedAt }` (كل منها قد يكون null).
 - `PATCH` نفس المسار (`themes:customize`): `ThemeConfig` كاملاً بالإصدار 2، يحفظ المسودة. الحقل الخاطئ يُرفض 400 ولا يُصحح؛ الصور والروابط `https` أو فارغة.
 - `POST .../theme/publish` ينشر المسودة؛ 409 NO_DRAFT.
@@ -209,19 +210,81 @@ POST topup-requests: `{ method: vodafone_cash|instapay, amount, senderName, send
 ### POST /stores/:storeId/payment-gateways/:id/verify
 ### DELETE /stores/:storeId/payment-gateways/:id
 
-## Admin
-### GET /admin/merchants
-### PATCH /admin/merchants/:id
-### PATCH /admin/merchants/:id/credit-limit
-`admin:wallet` | body: `{ creditLimit, reason }` (قيمة غير سالبة). يُسجل في audit.
-### GET /admin/stores
-### GET /admin/wallet/topup-requests
-### PATCH /admin/wallet/topup-requests/:id
-### GET /admin/audit-logs
-### GET /admin/pricing
-### PATCH /admin/pricing
+## Admin (لوحة الأدمن)
+هوية مستقلة عن التجار: البادئة `/admin`، ورمز الدخول `kind: admin`، وكوكي تجديد خاص `matgr_admin_rt` مساره `/v1/admin/auth`. رمز التاجر يُرفض بـ 403 في مسارات الأدمن والعكس. أدوار المنصة: `super_admin, admin, support, billing_admin, board` وصلاحياتها `admin:*`. كل تعديل إداري يُسجل في سجل التدقيق، ومعظمها يتطلب `reason` (2-500 حرف). عنوان IP في السجل من اتصال الطلب مباشرة، ولا تُقرأ ترويسة `x-forwarded-for` بلا وسيط موثوق.
+
+### Admin Auth
+| Method | Path | Body | Success | Errors |
+|---|---|---|---|---|
+| POST | /admin/auth/login | email, password | 200 `{ accessToken, expiresIn, user: { id, name, email, locale, role, kind: "admin" }, role, permissions[] }` + cookie | 401 INVALID_CREDENTIALS، 429 RATE_LIMITED (10/دقيقة لكل IP) |
+| POST | /admin/auth/refresh | - (cookie) | 200 نفس رد الدخول | 403 CSRF_INVALID، 401 REFRESH_REUSED (60/دقيقة بمفتاح الجلسة) |
+| POST | /admin/auth/logout | - | 204 | 403 CSRF_INVALID |
+| POST | /admin/auth/logout-all | - | 204 | |
+| GET | /admin/auth/me | - | `{ user, role, permissions[] }` | |
+
+**مدة جلسة الأدمن 30 يوماً (قرار صاحب المشروع | 2026-12-30):** رمز الدخول `expiresIn: 2592000` (30 يوماً)، وكوكي التجديد 30 يوماً مع تدوير عند كل تجديد. الخروج من كل الأجهزة (`logout-all`) وتعطيل الموظف يبطلان رموز الدخول الصادرة فوراً مهما طالت مدتها، وإعادة التفعيل لا تحيي رمزاً قديماً. رموز التاجر والعميل تبقى 15 دقيقة مع تجديد تلقائي.
+
+### التجار | `admin:merchants` (القراءة تكفيها `admin:merchants:read`)
+- `GET /admin/merchants`: `page, limit, sort, search, isActive`. الفرز: `-createdAt` (افتراضي)، `name, -name, stores, -stores, creditLimit, -creditLimit, createdAt`.
+- `Merchant = { id, userId, name, email, stores, balance, creditLimit, availableCredit, limitOverride, isActive, planKey, subscriptionEndsAt, createdAt }`.
+- `GET /admin/merchants/:id` ← `Merchant` مع `storesList[]`. خطأ: 404 NOT_FOUND.
+- `PATCH /admin/merchants/:id`: `{ businessName?, isActive?, reason? }` ← `Merchant`. تعطيل التاجر يمنع رموزه الصالحة وتسجيل دخوله بـ 403 `ACCOUNT_SUSPENDED`.
+- `PATCH /admin/merchants/:id/credit-limit` (`admin:wallet`): `{ creditLimit, reason }` (قيمة غير سالبة، و`null` يعيد التاجر لفئة الرصيد) ← `{ merchantId, balance, creditLimit, availableCredit, limitOverride, unlockedOrders }`. يُسجل في audit ويُشعر التاجر.
+
+### المتاجر | `admin:stores` (القراءة تكفيها `admin:stores:read`)
+- `GET /admin/stores`: `status, merchantId, search` + ترقيم. `Store = { id, name, subdomain, merchantId, ownerUserId, merchant, status, currency, defaultLocale, createdAt }`.
+- `GET /admin/stores/:id` ← `Store`. خطأ: 404 NOT_FOUND.
+- `PATCH /admin/stores/:id/status`: `{ status: active|suspended, reason }` ← `Store`. المتجر الموقوف تُرفض واجهة عملائه كلها بـ 403 `STORE_SUSPENDED`.
+
+### طلبات شحن المحفظة | `admin:wallet`
+- `GET /admin/wallet/topup-requests`: `status, merchantId, search` + ترقيم، الأحدث أولاً ← `{ id, merchantId, merchant, method, amount, senderName, senderPhone, receiptImageUrl, status, rejectionReason, reviewedBy, reviewedAt, createdAt }`.
+- `PATCH /admin/wallet/topup-requests/:id`: `{ approve, reason? }` والرفض يتطلب سبباً ← الطلب مع `balance, unlockedOrders`. القبول يضيف الرصيد ويفك حجب الطلبات الأقدم أولاً. خطأ: 409 TOPUP_ALREADY_REVIEWED، 404 NOT_FOUND.
+
+### التسعير | `admin:pricing`
+- `GET /admin/pricing` ← `{ freeOrdersPerMonth, extraOrderPrice, defaultCreditLimit, unlimitedPriceUsd, usdEgpRate, referralPercent, themeAuthorPercent, unlimitedPriceEgp, updatedAt }`.
+- `PATCH /admin/pricing`: تعديل جزئي لنفس الحقول (عدا `unlimitedPriceEgp` المحسوب) مع `reason` إلزامي ← نفس الرد مع `unlockedOrders`. المبالغ نص عشري.
+
+### فئات حد الدين | القراءة `admin:pricing` أو `admin:wallet`، التعديل `admin:pricing`
+- `GET /admin/credit-tiers` ← `[{ id, minTopup, creditLimit|null, updatedAt }]` مرتبة تصاعدياً.
+- `PUT /admin/credit-tiers/:minTopup`: `{ creditLimit|null, reason }` ← الفئة مع `unlockedOrders`.
+
+### سجل التدقيق | `admin:audit`
+- `GET /admin/audit-logs`: `action, actorId, actorType, storeId, target, from, to, search` + ترقيم، الأحدث أولاً ← `{ id, storeId|null, createdAt, actorType, actorId, actorName, action, target, metadata, ip? }`. التواريخ `YYYY-MM-DD` بتوقيت القاهرة.
+
+### طلبات المنصة | `admin:orders:read`
+- `GET /admin/orders`: `storeId, status, isLocked, from, to, search` + ترقيم ← `{ id, storeId, storeName, storeSubdomain, number, status, isLocked, total, currency, itemsCount, createdAt, customer }`. الطلب المحجوب `customer: null` والبحث لا يطابق بيانات عميله.
+
+### إحصائيات المنصة | أي صلاحية أدمن
+- `GET /admin/stats?period=today|week|month|year` ← `{ period, merchantsCount, storesCount, activeStoresCount, suspendedStoresCount, ordersCount, lockedOrdersCount, sales, deliveryRate|null, pendingTopupsCount, pendingTopupsAmount, activeSubscriptionsCount, current[], previous[], statuses: [{ status, count }], topStores: [{ storeId, name, subdomain, orders, sales }] }`. عنصر السلسلة `{ start, orders, sales, delivered, returned }` بتوقيت القاهرة، والمبيعات تستثني الملغي والمرتجع والمسترد.
+
+### الإشعارات
+- `GET /admin/notifications` (`admin:stores` أو `admin:merchants` أو `admin:wallet` أو صلاحية قراءة): `storeId, type` + ترقيم ← `{ id, storeId, storeName, userId, type, payload, readAt, createdAt }`.
+- `POST /admin/notifications` (`admin:stores` أو `admin:merchants`): `{ storeId, type, title, message, userId? }` ← 201 الإشعار مع `storeName`. خطأ: 404 STORE_NOT_FOUND.
+
+### سوق القوالب | `admin:themes`
+- `GET /admin/themes`: `status, search` + ترقيم ← `{ id, slug, version, ownerMerchantId, ownerName, status, priceEgp, isActive, definition, rejectionReason, purchasesCount, createdAt }`.
+- `PATCH /admin/themes/:id/review`: `{ approve, priceEgp, reason? }` والرفض يتطلب سبباً ← نفس العنصر. يُشعر صاحب القالب.
+- `PATCH /admin/themes/:id`: `{ priceEgp?, isActive?, reason? }` ← نفس العنصر.
+
+### الباقات والاشتراكات | `admin:pricing`
+- `GET /admin/plans` ← `[{ key, priceUsd, priceEgp, isActive }]` للباقتين `free` و`unlimited`.
+- `PATCH /admin/plans/unlimited`: `{ priceUsd?, isActive?, reason }` ← الباقة. تعطيلها يمنع اشتراكاً جديداً.
+- `GET /admin/subscriptions` (`admin:wallet` أو `admin:pricing`): `merchantId, active` + ترقيم ← `{ id, merchantId, merchantName, planKey, priceUsd, exchangeRate, amountEgp, startsAt, endsAt, createdAt }`.
+
+### التكاملات | `admin:stores` (القراءة تكفيها `admin:stores:read`)
+- `GET /admin/carriers` ← `[{ key, name, isActive }]`. `PATCH /admin/carriers/:key`: `{ name?, isActive?, reason? }`.
+- `GET /admin/platforms` ← `[{ key, name, kind: affiliate|dropshipping, isActive }]`. `PATCH /admin/platforms/:key`: `{ name?, kind?, isActive?, reason? }`. التعطيل يخفي الشركة أو المنصة عن التجار.
+
+### موظفو المنصة | `admin:staff` (super_admin فقط)
+- `Staff = { id, name, email, locale, role, isActive, createdAt }`.
+- `GET /admin/staff`: `search, role, isActive` + ترقيم، الأحدث أولاً.
+- `GET /admin/staff/roles` ← `[{ key, permissions[] }]` لأدوار المنصة.
+- `POST /admin/staff`: `{ name, email, password (8 على الأقل), role }` ← 201 `Staff`. خطأ: 409 EMAIL_TAKEN، 400 VALIDATION_ERROR (منه الدور غير الصالح).
+- `PATCH /admin/staff/:id`: `{ name?, role?, isActive?, reason }` ← `Staff`. التعطيل يبطل جلساته فوراً. خطأ: 404 NOT_FOUND، 409 SELF_UPDATE (لا يعدل الأدمن دوره أو تفعيله بنفسه)، 409 LAST_SUPER_ADMIN.
 
 ## Storefront (Public)
+المتجر الموقوف تُرفض كل مسارات واجهة عملائه (بما فيها التتبع ودخول العميل) بـ 403 `STORE_SUSPENDED`.
+
 ### GET /storefront/:subdomain/products
 ### GET /storefront/:subdomain/products/:slug
 ### POST /storefront/:subdomain/orders
@@ -262,7 +325,8 @@ body: `{ number, phone }` (الهاتف المسجل في الطلب). حد: 10 
 ### GET /stores/:storeId/i18n/:locale
 
 ## Rate Limits
-- Auth: 10 req/min لكل IP
+- Auth: 10 req/min لكل IP (وتجديد الجلسة 60/دقيقة بمفتاح الجلسة)
+- Admin auth login: 10 req/min لكل IP، وadmin refresh: 60/دقيقة بمفتاح الجلسة
 - API: 100 req/min per user
 - Storefront: 300 req/min per store
 
