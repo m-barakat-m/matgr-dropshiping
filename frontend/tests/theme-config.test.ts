@@ -20,18 +20,24 @@ describe("theme config", () => {
     expect(parseConfig(config, preset("volt"))).toEqual(config);
   });
 
+  it("falls back per language when one font is invalid", () => {
+    const base = preset("atelier");
+    const parsed = parseConfig({ fonts: { ar: "Cairo", en: "Nope" } }, base);
+    expect(parsed.fonts).toEqual({ ar: "Cairo", en: base.fonts.en });
+  });
+
   it("rejects unsafe or unknown values", () => {
     const base = preset("bloom");
     const parsed = parseConfig({
       colors: { light: { primary: "red; background:url(x)" } },
-      font: "Comic Sans",
+      fonts: { ar: "Comic Sans", en: "Comic Sans" },
       sizes: { heading: "huge" },
       logo: "javascript:alert(1)",
       banner: { image: "data:text/html;base64,PHA+" },
       sections: [{ type: "banner", enabled: false }, { type: "script", enabled: true }],
     }, base);
     expect(parsed.colors.light.primary).toBe(base.colors.light.primary);
-    expect([parsed.font, parsed.sizes]).toEqual([base.font, base.sizes]);
+    expect([parsed.fonts, parsed.sizes]).toEqual([base.fonts, base.sizes]);
     expect([parsed.logo, parsed.banner.image]).toEqual(["", ""]);
     expect(parsed.sections.map((s) => s.type)).toEqual(["banner", "hero", "topProducts", "latestProducts"]);
     expect(toConfig("{broken")).toBeUndefined();

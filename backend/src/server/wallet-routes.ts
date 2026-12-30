@@ -1,5 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { randomUUID } from 'node:crypto';
+import { formatDecimal, parseMillis, type PlatformState } from '../admin/platform-state.ts';
 import { r2Url, type R2Config } from '../storage/r2.ts';
 import { HttpError, invalid, readBody, send, text } from './http.ts';
 
@@ -7,35 +8,46 @@ const TYPES: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png',
 const MAX_BYTES = 5 * 1024 * 1024;
 const METHODS = ['vodafone_cash', 'instapay'];
 
-interface Topup {
-  id: string; method: string; amount: string; senderName: string; senderPhone: string;
-  status: 'pending' | 'approved' | 'rejected'; createdAt: string;
+interface WalletRoutesDeps {
+  state: PlatformState;
+  config: R2Config | undefined;
+  storesOfMerchant: (merchantId: string) => readonly { id: string; ownerUserId: string }[];
+  lockedCountOf: (storeIds: ReadonlySet<string>) => number;
 }
-interface Wallet { topups: Topup[]; receipts: Set<string> }
 
-/** محفظة لكل تاجر (في الذاكرة للتطوير). الأرقام تجريبية للحساب التجريبي */
-export function createWalletRoutes(config: R2Config | undefined) {
-  const wallets = new Map<string, Wallet>();
+/** محفظة التاجر مربوطة بحالة المنصة المشتركة لتتزامن مباشرة مع قرارات الأدمن */
+export function createWalletRoutes(deps: WalletRoutesDeps) {
+  const { state, config, storesOfMerchant, lockedCountOf } = deps;
 
   /** ترجع false إن لم يطابق المسار */
   return async function handle(
-    request: IncomingMessage, response: ServerResponse, action: string, userId: string, demo: boolean,
+    request: IncomingMessage,
+    response: ServerResponse,
+    action: string,
+    userId: string,
+    demo: boolean,
+    account?: { name: string; email: string },
   ): Promise<boolean> {
-    const wallet = wallets.get(userId) ?? { topups: [], receipts: new Set<string>() };
-    wallets.set(userId, wallet);
-    const balance = demo ? 200 : 0;
-    const creditLimit = 100;
+    const wallet = state.walletOfUser(userId, account?.name, account?.email, demo);
 
     switch (action) {
-      case 'GET /v1/wallet':
-        send(response, 200, { balance: balance.toFixed(2), creditLimit: creditLimit.toFixed(2),
-          availableCredit: (balance + creditLimit).toFixed(2), lockedOrders: demo ? 1 : 0 });
+      case 'GET /v1/wallet': {
+        const storeIds = new Set(storesOfMerchant(wallet.merchantId).map((s) => s.id));
+        send(response, 200, {
+          balance: formatDecimal(wallet.balanceMillis, 2),
+          creditLimit: formatDecimal(wallet.creditLimitMillis, 2),
+          availableCredit: formatDecimal(wallet.balanceMillis + wallet.creditLimitMillis, 2),
+          lockedOrders: lockedCountOf(storeIds),
+        });
         return true;
+      }
       case 'GET /v1/wallet/transactions':
-        send(response, 200, demo ? [{ id: 'sample', type: 'topup', amount: '200.00', createdAt: '2026-12-01T10:00:00.000Z' }] : []);
+        send(response, 200, wallet.transactions);
         return true;
       case 'GET /v1/wallet/topup-requests':
-        send(response, 200, wallet.topups);
+        send(response, 200, wallet.topups.map(({ id, method, amount, senderName, senderPhone, status, rejectionReason, createdAt }) => ({
+          id, method, amount, senderName, senderPhone, status, rejectionReason, createdAt,
+        })));
         return true;
       case 'POST /v1/wallet/receipts/upload-url': {
         // الإيصالات مستندات مالية: bucket خاص فقط
@@ -49,8 +61,12 @@ export function createWalletRoutes(config: R2Config | undefined) {
         if (wallet.receipts.size >= 20) throw new HttpError(429, 'RATE_LIMITED');
         const key = `receipts/${userId}/${randomUUID()}.${extension}`;
         wallet.receipts.add(key);
-        const uploadUrl = r2Url({ ...config, bucket: config.privateBucket }, 'PUT', key,
-          { 'content-type': contentType, 'content-length': String(size) });
+        const uploadUrl = r2Url(
+          { ...config, bucket: config.privateBucket },
+          'PUT',
+          key,
+          { 'content-type': contentType, 'content-length': String(size) },
+        );
         send(response, 201, { key, uploadUrl, headers: { 'Content-Type': contentType } });
         return true;
       }
@@ -58,15 +74,39 @@ export function createWalletRoutes(config: R2Config | undefined) {
         const body = await readBody(request);
         const method = text(body, 'method');
         if (!METHODS.includes(method)) throw invalid('method');
-        const amount = text(body, 'amount', 1, 12);
-        if (!/^\d{1,7}(\.\d{1,2})?$/.test(amount) || Number(amount) <= 0) throw invalid('amount');
-        const senderName = text(body, 'senderName', 2, 100);
-        const senderPhone = text(body, 'senderPhone', 8, 20);
+        const amount = text(body, 'amount', 1, 12).trim();
+        const amountMillis = parseMillis(amount, 2);
+        if (amountMillis === null || amountMillis <= 0) throw invalid('amount');
+        const senderName = text(body, 'senderName', 2, 100).trim();
+        const senderPhone = text(body, 'senderPhone', 8, 20).trim();
         // المفتاح يُستهلك مرة واحدة
-        if (!wallet.receipts.delete(text(body, 'receiptKey', 1, 200))) throw invalid('receiptKey');
-        const topup: Topup = { id: randomUUID(), method, amount, senderName, senderPhone,
-          status: 'pending', createdAt: new Date().toISOString() };
+        const receiptKey = text(body, 'receiptKey', 1, 200);
+        if (!wallet.receipts.delete(receiptKey)) throw invalid('receiptKey');
+        const receiptImageUrl = body.receiptImageUrl === undefined ? '' : text(body, 'receiptImageUrl', 1, 500).trim();
+        const topup = {
+          id: randomUUID(),
+          merchantId: wallet.merchantId,
+          merchant: state.merchants.get(wallet.merchantId)?.name ?? account?.name ?? userId,
+          method,
+          amount: formatDecimal(amountMillis, 2),
+          senderName,
+          senderPhone,
+          receiptImageUrl,
+          status: 'pending' as const,
+          rejectionReason: null,
+          reviewedBy: null,
+          reviewedAt: null,
+          createdAt: new Date().toISOString(),
+        };
         wallet.topups.push(topup);
+        for (const s of storesOfMerchant(wallet.merchantId)) {
+          state.pushNotification({
+            storeId: s.id,
+            userId: s.ownerUserId,
+            type: 'wallet.topup_requested',
+            payload: { requestId: topup.id, amount: topup.amount, method: topup.method },
+          });
+        }
         send(response, 201, topup);
         return true;
       }

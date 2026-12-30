@@ -6,7 +6,7 @@ $root = Split-Path $PSScriptRoot -Parent
 $paths = @(
     'db', 'scripts', 'data/geo', '.github/workflows/db.yml',
     'docs/03-db-schema.md', 'docs/11-wallet-shipping.md', 'docs/13-geo-data.md', 'docs/14-event-bus.md',
-    'docs/17-deployment-database.md', 'docs/21-roadmap.md', 'KAREM.md'
+    'docs/17-deployment-database.md', 'docs/21-roadmap.md', 'KAREM.md', 'DATABASE.md', 'THEMES-KAREM.md'
 )
 function Assert-Ok($step) { if ($LASTEXITCODE -ne 0) { throw "FAILED: $step" } }
 

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import { localized, priceSummary, totalStock } from "@/features/storefront/model";
 import { useStoreMoney } from "@/features/storefront/StorefrontShell";
-import { useStoreProducts } from "@/features/storefront/useStoreProducts";
+import { useHomeProducts } from "@/features/storefront/useStoreProducts";
 import { ErrorState, LoadingState } from "@/widgets/StateViews";
 import { ThemeFrame, type Layout, type ThemedProps } from "./ThemeFrame";
 
@@ -22,7 +22,12 @@ const card: Record<Layout["card"], { box: string; media: string }> = {
 export function ThemedStorefront({ productBase, ...frame }: ThemedProps) {
   const { t, i18n } = useTranslation();
   const { layout } = frame;
-  const { data, failure, reload } = useStoreProducts(frame.subdomain);
+  const home = useHomeProducts(frame.subdomain);
+  const homeData = home.data;
+  const data = homeData
+    ? [...homeData.latest, ...homeData.top.filter((product) => !homeData.latest.some((item) => item.slug === product.slug))]
+    : undefined;
+  const { failure, reload } = home;
   const money = useStoreMoney(data?.[0]?.currency);
   const products = data ?? [];
   const lead = products[0];

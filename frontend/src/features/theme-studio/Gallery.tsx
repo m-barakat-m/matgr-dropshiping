@@ -28,8 +28,9 @@ const action = "inline-flex min-h-11 flex-1 items-center justify-center rounded-
 /** صورة مصغرة مرسومة من إعداد القالب نفسه */
 function Thumbnail({ config }: { config: ThemeConfig }) {
   const { mode } = usePreferences();
+  const { i18n } = useTranslation();
   return (
-    <div aria-hidden style={themeVars(config, mode) as CSSProperties} className="flex h-48 flex-col gap-2 bg-bg p-3 text-text">
+    <div aria-hidden style={themeVars(config, mode, i18n.language) as CSSProperties} className="flex h-48 flex-col gap-2 bg-bg p-3 text-text">
       <div className="flex items-center justify-between rounded-[var(--store-radius)] bg-[var(--store-navbarBg)] px-2 py-1 text-[var(--store-navbarText)]">
         <span className="text-sm font-bold" style={{ fontFamily: "var(--store-font)" }}>Aa | أب</span>
         <span className="h-3 w-8 rounded-full bg-[var(--store-cartBg)]" />

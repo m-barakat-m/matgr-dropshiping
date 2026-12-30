@@ -13,6 +13,7 @@ import { Breadcrumbs } from "@/widgets/Breadcrumbs";
 import { Button } from "@/widgets/Button";
 import { ConfirmDialog } from "@/widgets/ConfirmDialog";
 import { ErrorState, LoadingState } from "@/widgets/StateViews";
+import { FormField } from "@/widgets/FormField";
 import { useToast } from "@/widgets/Toast";
 import { listGateways, listProviders, removeGateway, setGatewayActive, verifyGateway, type Gateway, type Provider } from "./api";
 import { ConnectGateway } from "./ConnectGateway";
@@ -64,6 +65,15 @@ function GatewaysContent() {
     }
   }
 
+  async function copy(url: string) {
+    try {
+      await navigator.clipboard.writeText(url);
+      toast(t("gateways.webhookCopied"), "success");
+    } catch {
+      toast(t("gateways.webhookCopyFailed"), "danger");
+    }
+  }
+
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-4 p-4 pt-0">
       <Breadcrumbs items={[{ label: t("nav.overview"), href: "/dashboard" }, { label: t("nav.gateways") }]} />
@@ -109,6 +119,18 @@ function GatewaysContent() {
                       </>
                     )}
                   </span>
+                  {gateway && (
+                    <div className="flex w-full flex-wrap items-end gap-2">
+                      <div className="min-w-0 flex-1">
+                        <FormField readOnly dir="ltr" label={t("gateways.webhook")} value={gateway.webhookUrl}
+                          onFocus={(event) => event.target.select()} />
+                      </div>
+                      <Button variant="secondary" aria-label={t("gateways.copyWebhookItem", { name })}
+                        onClick={() => void copy(gateway.webhookUrl)}>
+                        {t("gateways.copyWebhook")}
+                      </Button>
+                    </div>
+                  )}
                 </li>
               );
             })}

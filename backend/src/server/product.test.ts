@@ -30,7 +30,25 @@ test('products: create with variant pricing, update, delete', async () => {
   assert.equal((await call('POST', root, { name: { ar: 'x' } })).status, 400);
   assert.equal((await call('GET', root)).body.meta.total, 3);
   const path = `${root}/${created.body.data.id}`;
-  assert.equal((await call('PATCH', path, { basePrice: '110' })).body.data.variants[0].finalPrice, '110');
+  const initialVariantIds = created.body.data.variants.map((v: { id: string }) => v.id);
+  const patched = await call('PATCH', path, {
+    basePrice: '110',
+    variants: [
+      { values: ['M', 'blue'], stock: 5 },
+      { values: ['XL', 'red'], stock: 2 },
+      { values: ['XL', 'blue'], price: '95', stock: 1 },
+    ],
+  });
+  assert.equal(patched.body.data.variants[0].finalPrice, '110');
+  assert.deepEqual(patched.body.data.variants.map((v: { id: string }) => v.id), initialVariantIds);
+
+  // Arabic slug lookup on storefront
+  const arabicSlug = 'قميص-قطن';
+  assert.equal((await call('PATCH', path, { slug: arabicSlug })).status, 200);
+  const storefrontProduct = await call('GET', `/storefront/demo/products/${encodeURIComponent(arabicSlug)}`);
+  assert.equal(storefrontProduct.status, 200);
+  assert.equal(storefrontProduct.body.data.id, created.body.data.id);
+
   assert.equal((await call('DELETE', path)).status, 204);
   assert.equal((await call('GET', path)).status, 404);
   server.close();

@@ -29,6 +29,7 @@ export const storeGroups: { key: string; items: NavItem[] }[] = [
     key: "sales",
     items: [
       { key: "orders", href: "/dashboard/orders", icon: "bag", permission: "orders:read" },
+      { key: "customers", href: "/dashboard/customers", icon: "user", permission: "customers:read" },
       { key: "coupons", href: "/dashboard/coupons", icon: "ticket", permission: "coupons:manage" },
     ],
   },

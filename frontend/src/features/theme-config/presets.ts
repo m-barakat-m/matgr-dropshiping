@@ -1,4 +1,4 @@
-import type { StoreFont } from "./fonts";
+import type { ArabicFont, EnglishFont } from "./fonts";
 import { colorKeys, type Palette, type ProductCards, type ThemeConfig, type ThemeId } from "./model";
 
 /** القيم بترتيب colorKeys */
@@ -23,12 +23,14 @@ const orders: Record<ThemeId, Order> = {
   atelier: ["hero", "latestProducts", "banner", "topProducts"],
   volt: ["banner", "topProducts", "hero", "latestProducts"],
   bloom: ["hero", "topProducts", "latestProducts", "banner"],
+  nexus: ["hero", "latestProducts", "topProducts", "banner"],
+  lumina: ["banner", "hero", "latestProducts", "topProducts"],
 };
 
 interface Look {
   light: string;
   dark: string;
-  font: StoreFont;
+  fonts: { ar: ArabicFont; en: EnglishFont };
   corners: ThemeConfig["corners"];
   navbar: ThemeConfig["navbar"]["style"];
   hero: ThemeConfig["hero"]["style"];
@@ -39,34 +41,46 @@ interface Look {
 /* background text mutedText primary onPrimary border navbarBg navbarText buttonBg buttonText cartBg cartText cardBg productCardBg tabsBg footerBg footerText */
 const looks: Record<ThemeId, Look> = {
   "theme-1": {
-    light: "ffffff 0f172a 475569 1d4ed8 ffffff e2e8f0 ffffff 0f172a 1d4ed8 ffffff 0f172a ffffff f8fafc ffffff f1f5f9 0f172a f1f5f9",
-    dark: "0f172a f1f5f9 94a3b8 60a5fa 0f172a 334155 111c33 f1f5f9 60a5fa 0f172a f1f5f9 0f172a 1e293b 1e293b 1e293b 020617 cbd5e1",
-    font: "Cairo", corners: "soft", navbar: "classic", hero: "split",
+    light: "f7faff 0f1e3a 425475 1d4ed8 ffffff d6e2f5 ffffff 0f1e3a 1d4ed8 ffffff 163ba3 ffffff edf4ff ffffff e3ecfc 0b162b eaf0fb",
+    dark: "0a1222 ecf3ff 9db2d4 60a5fa 0a1222 1f3152 0e182e ecf3ff 60a5fa 0a1222 93c5fd 0a1222 111e36 152440 182947 060b14 dce7fa",
+    fonts: { ar: "Cairo", en: "Inter" }, corners: "soft", navbar: "classic", hero: "split",
     top: cards("bordered", "square", 4), latest: cards("bordered", "square", 4),
   },
   "theme-2": {
-    light: "fffbf5 3b2418 6b5145 9a3412 ffffff efdcc8 7c2d12 fff7ed 9a3412 ffffff fdba74 431407 fff4e6 ffffff ffedd5 431407 fed7aa",
-    dark: "1c1210 fdf2e9 d6bcae fb923c 1c1210 4a352c 2a1a15 fdf2e9 fb923c 1c1210 fdba74 431407 2a1a15 2a1a15 2a1a15 120b09 e7d3c5",
-    font: "Tajawal", corners: "soft", navbar: "centered", hero: "center",
-    top: cards("elevated", "square", 3), latest: cards("elevated", "square", 3),
+    light: "fbf7f2 2b1e14 6b5240 8a4b26 ffffff e8dac8 faf5ee 2b1e14 703c1d ffffff 2b1e14 fbf7f2 f3ebe0 ffffff ecdfd0 241810 f4e9dc",
+    dark: "16100b f7ede1 c9b39c df9c6b 16100b 38291d 1d150f f7ede1 df9c6b 16100b eab68e 16100b 211811 261c14 2b2017 0f0a07 ecdccb",
+    fonts: { ar: "IBM Plex Sans Arabic", en: "Work Sans" }, corners: "soft", navbar: "classic", hero: "split",
+    top: cards("bordered", "square", 3), latest: cards("elevated", "square", 4),
   },
   atelier: {
-    light: "faf9f7 1c1917 57534e 1c1917 ffffff e7e5e4 faf9f7 1c1917 1c1917 ffffff 1c1917 ffffff f5f5f4 faf9f7 f5f5f4 1c1917 e7e5e4",
-    dark: "141210 f5f5f4 a8a29e e7e5e4 1c1917 3a3531 141210 f5f5f4 e7e5e4 1c1917 e7e5e4 1c1917 1f1c19 141210 1f1c19 0c0a09 d6d3d1",
-    font: "IBM Plex Sans Arabic", corners: "none", navbar: "centered", hero: "editorial",
+    light: "faf9f6 1c1915 5c554b 5e503f ffffff e5dfd5 faf9f6 1c1915 1c1915 faf9f6 443a2e faf9f6 f2ede6 ffffff e9e2d8 161310 f0ebe3",
+    dark: "100e0c f5f1eb b8afa2 d6c2a8 100e0c 2e2923 151310 f5f1eb d6c2a8 100e0c e5d5bf 100e0c 1a1714 1f1b17 241f1a 0a0908 e8e1d7",
+    fonts: { ar: "El Messiri", en: "Playfair Display" }, corners: "soft", navbar: "classic", hero: "editorial",
     top: cards("minimal", "portrait", 3), latest: cards("minimal", "portrait", 4),
   },
   volt: {
-    light: "ffffff 09090b 52525b 4d7c0f ffffff e4e4e7 09090b fafafa 09090b bef264 bef264 09090b f4f4f5 ffffff f4f4f5 09090b d4d4d8",
-    dark: "09090b fafafa a1a1aa bef264 09090b 27272a 000000 fafafa bef264 09090b bef264 09090b 18181b 18181b 18181b 000000 d4d4d8",
-    font: "Readex Pro", corners: "none", navbar: "classic", hero: "split",
-    top: cards("bordered", "portrait", 4), latest: cards("bordered", "square", 4),
+    light: "f4faf7 0b231b 3d5c50 046c4e ffffff cfe3d9 ffffff 0b231b 046c4e ffffff 0b231b f4faf7 e8f4ee ffffff dceddf 071913 e4f3eb",
+    dark: "07120e ecfff6 8ebfb0 34d399 07120e 1c382e 0b1c16 ecfff6 34d399 07120e 6ee7b7 07120e 0f241c 132b22 163328 040c09 d6f5e6",
+    fonts: { ar: "Alexandria", en: "DM Sans" }, corners: "soft", navbar: "pill", hero: "split",
+    top: cards("bordered", "square", 4), latest: cards("elevated", "square", 4),
   },
   bloom: {
-    light: "fff7f9 3f1d2b 75505f a61e5b ffffff f6d5e1 ffffff 3f1d2b a61e5b ffffff 3f1d2b ffffff ffe9f0 ffffff ffe4ee 4a1d32 fbe7ee",
-    dark: "1f1016 fdeef3 d3aebc f472b6 1f1016 4c2b39 2b1620 fdeef3 f472b6 1f1016 fdeef3 3f1d2b 2b1620 2b1620 2b1620 150a0f ecd5de",
-    font: "Almarai", corners: "round", navbar: "pill", hero: "center",
+    light: "fff7fa 3b1526 73455a a61e5b ffffff f2d5e2 ffffff 3b1526 a61e5b ffffff 861648 ffffff fcecf2 ffffff f7dfe9 2e101e f9e4ec",
+    dark: "1a0c13 fcecf2 d4a8bb f472b6 1a0c13 422131 24111b fcecf2 f472b6 1a0c13 f9a8d4 1a0c13 29141e 301723 361a28 12070d f0d3e0",
+    fonts: { ar: "Almarai", en: "Nunito Sans" }, corners: "round", navbar: "pill", hero: "center",
     top: cards("elevated", "square", 4), latest: cards("elevated", "portrait", 3),
+  },
+  nexus: {
+    light: "f5f8fd 08142b 415475 0052cc ffffff d5e1f5 ffffff 08142b 0052cc ffffff 08142b f5f8fd eaf0fa ffffff e1eaf7 060f21 e3ecfa",
+    dark: "060c18 eff4ff 9bb2d9 60a5fa 060c18 1c2c4a 0b1426 eff4ff 60a5fa 060c18 93c5fd 060c18 0e192e 12203b 162645 040810 dbe6fa",
+    fonts: { ar: "Alexandria", en: "Inter" }, corners: "soft", navbar: "pill", hero: "split",
+    top: cards("bordered", "square", 4), latest: cards("elevated", "landscape", 3),
+  },
+  lumina: {
+    light: "fbf9f5 241b11 63523f 854d1e ffffff e6dccb fbf9f5 241b11 6e3f18 ffffff 241b11 fbf9f5 f2ece1 ffffff e9e0d1 1b140d f0e8db",
+    dark: "120d08 f7efe3 c4b199 e3a857 120d08 332619 19120c f7efe3 e3a857 120d08 f0c47f 120d08 1e160f 241b12 291f14 0c0805 e8dccb",
+    fonts: { ar: "El Messiri", en: "Playfair Display" }, corners: "soft", navbar: "centered", hero: "editorial",
+    top: cards("minimal", "portrait", 3), latest: cards("elevated", "square", 4),
   },
 };
 
@@ -76,7 +90,7 @@ export function preset(themeId: ThemeId): ThemeConfig {
     version: 2,
     themeId,
     colors: { light: palette(look.light), dark: palette(look.dark) },
-    font: look.font,
+    fonts: look.fonts,
     sizes: { heading: "md", description: "md", button: "md", productText: "md" },
     corners: look.corners,
     sections: orders[themeId].map((type) => ({ type, enabled: true })),

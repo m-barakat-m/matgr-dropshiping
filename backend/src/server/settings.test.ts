@@ -22,6 +22,7 @@ test('payment gateways and stats', async () => {
   const created = await call('POST', `${root}/payment-gateways`, gateway);
   assert.equal(created.status, 201);
   assert.deepEqual(created.body.data.configured, { merchantId: 'MID-1' });
+  assert.match(created.body.data.webhookUrl, /\/webhooks\/payment\/[^/]+\/kashier$/);
   assert.equal((await call('POST', `${root}/payment-gateways`, gateway)).body.error.code, 'GATEWAY_EXISTS');
   assert.equal((await call('POST', `${root}/payment-gateways`, { provider: 'fawry', credentials: {} })).status, 400);
   assert.ok(!(await call('GET', `${root}/payment-gateways`)).raw.includes('12345678'));
@@ -29,6 +30,24 @@ test('payment gateways and stats', async () => {
   assert.equal((await call('PATCH', path, { isActive: true })).body.error.code, 'NOT_VERIFIED');
   assert.equal((await call('POST', `${path}/verify`)).status, 501);
   assert.equal((await call('GET', `${root}/audit-logs`)).body.data.length, 1);
+
+  // Webhooks: تحقق التوقيع ومنع التكرار لبوابة Kashier
+  const { createHmac } = await import('node:crypto');
+  const webhookPath = new URL(created.body.data.webhookUrl).pathname.replace(/^\/v1/, '');
+  const payload = JSON.stringify({ eventId: 'evt-1', status: 'paid' });
+  const badSig = await fetch(base + webhookPath, { method: 'POST', headers: { 'x-kashier-signature': 'bad' }, body: payload });
+  assert.equal(badSig.status, 401);
+  assert.equal((await badSig.json()).error.code, 'INVALID_SIGNATURE');
+  const validSig = createHmac('sha256', 'secret-12345678').update(payload).digest('hex');
+  const first = await fetch(base + webhookPath, { method: 'POST', headers: { 'x-kashier-signature': validSig }, body: payload });
+  assert.equal(first.status, 200);
+  assert.deepEqual((await first.json()).data, { received: true, duplicate: false });
+  const dup = await fetch(base + webhookPath, { method: 'POST', headers: { 'x-kashier-signature': validSig }, body: payload });
+  assert.equal(dup.status, 200);
+  assert.deepEqual((await dup.json()).data, { received: true, duplicate: true });
+  const missingGateway = await fetch(`${base}/webhooks/payment/unknown-store/kashier`, { method: 'POST', body: payload });
+  assert.equal(missingGateway.status, 404);
+  assert.equal((await call('GET', `${root}/audit-logs`)).body.data.length, 2);
 
   const stats = (await call('GET', `${root}/stats`)).body.data;
   assert.equal(stats.orders, 5);

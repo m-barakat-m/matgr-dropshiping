@@ -1,7 +1,8 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
 export type Principal =
-  | { kind: 'merchant' | 'admin'; subjectId: string }
+  | { kind: 'merchant'; subjectId: string }
+  | { kind: 'admin'; subjectId: string; epoch?: number }
   | { kind: 'customer'; subjectId: string; storeId: string };
 
 const TTL_SECONDS = 15 * 60;
@@ -9,8 +10,8 @@ const encode = (value: object): string => Buffer.from(JSON.stringify(value)).toS
 const HEADER = encode({ alg: 'HS256', typ: 'JWT' });
 const sign = (data: string, secret: string): Buffer => createHmac('sha256', secret).update(data).digest();
 
-export function issueAccessToken(principal: Principal, secret: string, now = Date.now()): string {
-  const exp = Math.floor(now / 1000) + TTL_SECONDS;
+export function issueAccessToken(principal: Principal, secret: string, now = Date.now(), ttlSeconds = TTL_SECONDS): string {
+  const exp = Math.floor(now / 1000) + ttlSeconds;
   const data = `${HEADER}.${encode({ ...principal, exp })}`;
   return `${data}.${sign(data, secret).toString('base64url')}`;
 }

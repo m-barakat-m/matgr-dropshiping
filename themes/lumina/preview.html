@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LUMINA | قالب ديكورات المنزل وأنظمة الإضاءة المعمارية</title>
+  <style>
+    :root {
+      --bg: #faf8f4;
+      --surface: #f3eee6;
+      --card: #ffffff;
+      --tabs: #ede6db;
+      --text: #1c1714;
+      --muted: #5d524a;
+      --primary: #854d1e;
+      --on-primary: #ffffff;
+      --border: #e6dfd5;
+      --nav-bg: rgba(250, 248, 244, 0.9);
+      --nav-text: #1c1714;
+      --btn-bg: #1c1714;
+      --btn-text: #faf8f4;
+      --cart-bg: #854d1e;
+      --cart-text: #ffffff;
+      --footer-bg: #1c1714;
+      --footer-text: #f3eee6;
+      --footer-muted: #c9bfb2;
+      --aura: rgba(227, 168, 87, 0.22);
+      --radius-sm: 8px;
+      --radius-md: 16px;
+      --radius-lg: 28px;
+      --radius-pill: 999px;
+      --shadow-soft: 0 12px 32px rgba(28, 23, 20, 0.06);
+      --font-ar: "El Messiri", "Segoe UI", Tahoma, Georgia, serif;
+      --font-en: "Playfair Display", Georgia, serif;
+      --font-ui: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    }
+
+    html[data-mode="dark"] {
+      --bg: #110e0c;
+      --surface: #1a1512;
+      --card: #1e1915;
+      --tabs: #1c1713;
+      --text: #f5efe6;
+      --muted: #bfb3a4;
+      --primary: #e3a857;
+      --on-primary: #110e0c;
+      --border: #2e2620;
+      --nav-bg: rgba(23, 19, 16, 0.9);
+      --nav-text: #f5efe6;
+      --btn-bg: #e3a857;
+      --btn-text: #110e0c;
+      --cart-bg: #f5efe6;
+      --cart-text: #110e0c;
+      --footer-bg: #0b0907;
+      --footer-text: #e6dcd0;
+      --footer-muted: #a6998a;
+      --aura: rgba(227, 168, 87, 0.26);
+      --shadow-soft: 0 14px 36px rgba(0, 0, 0, 0.42);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-ui);
+      line-height: 1.6;
+      overflow-x: hidden;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+    h1, h2, h3, .brand {
+      font-family: var(--font-ar), var(--font-en);
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    html[dir="ltr"] h1, html[dir="ltr"] h2, html[dir="ltr"] h3, html[dir="ltr"] .brand {
+      font-family: var(--font-en), var(--font-ar);
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; cursor: pointer; border: 0; background: none; color: inherit; }
+
+    .container { width: min(1240px, calc(100% - 36px)); margin-inline: auto; }
+
+    /* TICKER */
+    .ticker {
+      background: var(--footer-bg);
+      color: var(--footer-text);
+      font-size: 12.5px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+    }
+    .ticker-track {
+      display: flex;
+      gap: 56px;
+      white-space: nowrap;
+      animation: marquee 30s linear infinite;
+      padding-inline: 24px;
+    }
+    html[dir="ltr"] .ticker-track { animation-name: marquee-ltr; }
+    .ticker:hover .ticker-track { animation-play-state: paused; }
+    .ticker-item { display: inline-flex; align-items: center; gap: 10px; }
+    .ticker-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--primary); }
+    @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(50%); } }
+    @keyframes marquee-ltr { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+    /* CENTERED EDITORIAL NAVBAR */
+    header.site-nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--nav-bg);
+      color: var(--nav-text);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 0;
+    }
+    .nav-links { display: flex; align-items: center; gap: 20px; font-size: 13.5px; color: var(--muted); }
+    .nav-links a:hover, .nav-links a.active { color: var(--text); border-bottom: 1px solid var(--primary); }
+    .brand {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1;
+      font-size: 24px;
+      letter-spacing: 0.16em;
+    }
+    .brand small {
+      font-family: var(--font-ui);
+      font-size: 9.5px;
+      letter-spacing: 0.24em;
+      color: var(--muted);
+      margin-top: 4px;
+      text-transform: uppercase;
+    }
+    .nav-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+    .pill-btn {
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .cart-pill {
+      padding: 7px 16px;
+      border-radius: var(--radius-pill);
+      background: var(--cart-bg);
+      color: var(--cart-text);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* MAIN */
+    main { display: flex; flex-direction: column; gap: 72px; padding: 32px 0 96px; }
+
+    /* EDITORIAL HERO */
+    .hero-editorial {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      align-items: center;
+      gap: 48px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 52px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-editorial::after {
+      content: "";
+      position: absolute;
+      inset-inline-end: -90px;
+      top: -90px;
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--aura) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .eyebrow {
+      display: inline-block;
+      font-size: 11.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--primary);
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .hero-copy h1 {
+      font-size: clamp(32px, 4.4vw, 54px);
+      line-height: 1.16;
+      margin-bottom: 16px;
+    }
+    .hero-copy p { color: var(--muted); font-size: 15.5px; max-width: 440px; margin-bottom: 24px; }
+    .hero-meta {
+      display: flex;
+      gap: 24px;
+      margin-top: 26px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .hero-meta strong { display: block; color: var(--text); font-size: 14px; }
+    .cta-row { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .btn-primary {
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      padding: 13px 28px;
+      border-radius: var(--radius-pill);
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: opacity 0.2s ease, transform 0.15s ease;
+    }
+    .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-outline {
+      border: 1px solid var(--border);
+      padding: 12px 24px;
+      border-radius: var(--radius-pill);
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .hero-arch {
+      position: relative;
+      z-index: 2;
+      aspect-ratio: 4 / 5;
+      max-height: 460px;
+      width: 100%;
+      margin-inline: auto;
+      border-radius: 200px 200px 18px 18px;
+      background: linear-gradient(180deg, var(--card) 0%, var(--tabs) 100%);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      box-shadow: var(--shadow-soft);
+      overflow: hidden;
+    }
+
+    /* ROOM LIGHTING MOOD BAR */
+    .mood-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .mood-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .swatch {
+      width: 34px;
+      height: 10px;
+      border-radius: 99px;
+      margin-bottom: 6px;
+    }
+    .mood-card strong { font-size: 14.5px; }
+    .mood-card span { font-size: 12.5px; color: var(--muted); }
+
+    /* SECTION HEAD */
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .section-head h2 { font-size: clamp(24px, 3vw, 34px); }
+    .section-head p { color: var(--muted); font-size: 14px; }
+    .toggle-group {
+      display: inline-flex;
+      background: var(--tabs);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 4px;
+      gap: 4px;
+    }
+    .toggle-btn {
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .toggle-btn.active { background: var(--card); color: var(--text); }
+
+    /* SLIDER */
+    .slider-wrap {
+      position: relative;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      background: var(--card);
+      overflow: hidden;
+    }
+    .slider-track { display: flex; transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+    .slide {
+      min-width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 36px;
+      padding: 42px 52px;
+    }
+    .slide-art {
+      aspect-ratio: 4 / 3;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+    }
+    .slide-copy h3 { font-size: clamp(22px, 2.8vw, 34px); margin-bottom: 10px; }
+    .slide-copy p { color: var(--muted); font-size: 14.5px; margin-bottom: 20px; max-width: 420px; }
+    .slider-nav {
+      position: absolute;
+      bottom: 18px;
+      inset-inline-end: 24px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); }
+    .dot.active { width: 22px; border-radius: 99px; background: var(--primary); }
+
+    /* PRODUCTS */
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+    .products-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .card:hover { transform: translateY(-3px); border-color: var(--primary); }
+    .card-media {
+      position: relative;
+      aspect-ratio: 4 / 5;
+      border-radius: 12px;
+      background: var(--surface);
+      display: grid;
+      place-items: center;
+    }
+    .badge {
+      position: absolute;
+      top: 10px;
+      inset-inline-start: 10px;
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .card-cat { font-size: 11.5px; color: var(--muted); }
+    .card-title { font-size: 16px; font-weight: 600; }
+    .card-desc { font-size: 12.5px; color: var(--muted); }
+    .card-rating { font-size: 12px; color: var(--muted); }
+    .card-rating .stars { color: #c5892d; }
+    .card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 8px;
+    }
+    .price { font-size: 15.5px; font-weight: 700; }
+    .add-btn {
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .hide-price .price, .hide-badge .badge, .hide-cart .add-btn, .hide-desc .card-desc, .hide-rating .card-rating { display: none; }
+
+    /* DROP CAMPAIGN */
+    .drop {
+      background: linear-gradient(135deg, #1b1410 0%, #2d2119 60%, #4d3017 100%);
+      color: #f5efe6;
+      border: 1px solid #4a3728;
+      border-radius: var(--radius-lg);
+      padding: 44px;
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      align-items: center;
+      gap: 28px;
+    }
+    .drop h2 { font-size: clamp(24px, 3vw, 38px); margin: 10px 0; }
+    .drop p { color: #d8cbbe; max-width: 480px; }
+    .countdown { display: flex; justify-content: flex-end; gap: 10px; }
+    .time-box {
+      min-width: 78px;
+      padding: 14px 10px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      text-align: center;
+    }
+    .time-box strong { display: block; font-size: 26px; font-variant-numeric: tabular-nums; }
+    .time-box span { font-size: 11px; color: #d8cbbe; }
+
+    /* BANNERS */
+    .banners { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; }
+    .banner {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+    }
+    .banner.full { grid-column: 1 / -1; background: var(--card); flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+    .banner h3 { font-size: 22px; }
+    .banner p { color: var(--muted); font-size: 13.5px; max-width: 440px; }
+
+    /* FOOTER */
+    footer {
+      background: var(--footer-bg);
+      color: var(--footer-text);
+      padding: 56px 0 28px;
+      border-top: 1px solid var(--border);
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 1fr;
+      gap: 28px;
+      padding-bottom: 36px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .footer-col h4 { font-size: 14px; margin-bottom: 12px; color: #ffffff; }
+    .footer-col p, .footer-col a { font-size: 13px; color: var(--footer-muted); display: block; margin-bottom: 8px; }
+    .socials { display: flex; gap: 10px; margin-top: 14px; }
+    .social-link {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+    .social-link img { width: 20px; height: 20px; object-fit: contain; }
+    .footer-bottom {
+      padding-top: 20px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--footer-muted);
+    }
+
+    /* STUDIO DOCK */
+    .dock {
+      position: fixed;
+      bottom: 14px;
+      inset-inline-start: 14px;
+      z-index: 60;
+      background: var(--nav-bg);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11.5px;
+      box-shadow: var(--shadow-soft);
+      max-width: calc(100vw - 28px);
+    }
+    .dock-btn {
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+    }
+    .dock-btn.on { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+
+    .toast {
+      position: fixed;
+      top: 86px;
+      inset-inline-end: 20px;
+      background: var(--text);
+      color: var(--bg);
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 12.5px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 70;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 1024px) {
+      .hero-editorial, .slide, .drop, .banners { grid-template-columns: 1fr; }
+      .mood-grid, .products-grid, .products-grid.cols-3, .footer-grid { grid-template-columns: repeat(2, 1fr); }
+      .nav-inner { grid-template-columns: auto 1fr; }
+      .nav-links { display: none; }
+      .countdown { justify-content: flex-start; }
+    }
+    @media (max-width: 640px) {
+      .hero-editorial { padding: 28px; }
+      .mood-grid, .footer-grid { grid-template-columns: 1fr; }
+      .products-grid, .products-grid.cols-3 { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .card { padding: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="ticker-above"></div>
+
+  <header class="site-nav">
+    <div class="container nav-inner">
+      <nav class="nav-links" aria-label="التنقل">
+        <a href="#hero" class="active" data-i18n="navHome">الرئيسية</a>
+        <a href="#latest" data-i18n="navLatest">الأحدث</a>
+        <a href="#top-products" data-i18n="navTop">الأعلى مبيعا</a>
+        <a href="#drop" data-i18n="navDrop">الإصدار المحدود</a>
+      </nav>
+      <a href="#hero" class="brand">LUMINA<small>LIGHTING &amp; DECOR</small></a>
+      <div class="nav-actions">
+        <button class="pill-btn" id="modeBtn" type="button">داكن</button>
+        <button class="pill-btn" id="langBtn" type="button">EN</button>
+        <button class="cart-pill" type="button"><span data-i18n="cart">السلة</span> (<span id="cartCount">0</span>)</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="ticker-below"></div>
+
+  <main class="container">
+    <section id="hero" class="hero-editorial">
+      <div class="hero-copy">
+        <span class="eyebrow" data-i18n="heroTag">مجموعة الإضاءة المعمارية 2026</span>
+        <h1 data-i18n="heroTitle">إضاءة هادئة تعيد رسم ملامح مساحتك.</h1>
+        <p data-i18n="heroText">نجف معلّق، أباجورات من الرخام والنحاس المصقول، وقطع ديكور صُممت لتمنح كل غرفة دفئا واتزانا بصريا يدوم.</p>
+        <div class="cta-row">
+          <a href="#latest" class="btn-primary" data-i18n="heroCta">استكشف المجموعة</a>
+          <a href="#slider" class="btn-outline" data-i18n="heroSec">عرض القطع المختارة</a>
+        </div>
+        <div class="hero-meta">
+          <div><strong>2700K</strong><span data-i18n="meta1">إضاءة دافئة طبيعية</span></div>
+          <div><strong>CRI 95+</strong><span data-i18n="meta2">دقة ألوان عالية</span></div>
+          <div><strong>3 سنوات</strong><span data-i18n="meta3">ضمان المحول والهيكل</span></div>
+        </div>
+      </div>
+      <div class="hero-arch" aria-label="Lumina Pendant Lamp">
+        <svg width="260" height="320" viewBox="0 0 260 320" fill="none">
+          <line x1="130" y1="0" x2="130" y2="108" stroke="var(--text)" stroke-width="3"/>
+          <rect x="114" y="102" width="32" height="14" rx="4" fill="var(--primary)"/>
+          <path d="M58 178C58 134 90 114 130 114C170 114 202 134 202 178H58Z" fill="var(--text)"/>
+          <ellipse cx="130" cy="178" rx="72" ry="12" fill="var(--primary)" opacity="0.32"/>
+          <circle cx="130" cy="196" r="24" fill="#e3a857" opacity="0.9"/>
+          <ellipse cx="130" cy="276" rx="88" ry="20" fill="#e3a857" opacity="0.18"/>
+        </svg>
+      </div>
+    </section>
+
+    <section class="mood-grid" aria-label="درجات الإضاءة">
+      <div class="mood-card">
+        <div class="swatch" style="background: linear-gradient(90deg,#d98a36,#f4c783);"></div>
+        <strong>2700K دافئة</strong>
+        <span data-i18n="m1">لغرف النوم والمعيشة الهادئة</span>
+      </div>
+      <div class="mood-card">
+        <div class="swatch" style="background: linear-gradient(90deg,#e8cfa3,#f7ebd4);"></div>
+        <strong>3000K محايدة</strong>
+        <span data-i18n="m2">للمطابخ وصالات الطعام</span>
+      </div>
+      <div class="mood-card">
+        <div class="swatch" style="background: linear-gradient(90deg,#cbd5e1,#f8fafc);"></div>
+        <strong>4000K طبيعية</strong>
+        <span data-i18n="m3">للمكاتب وزوايا القراءة</span>
+      </div>
+      <div class="mood-card">
+        <div class="swatch" style="background: linear-gradient(90deg,#854d1e,#d4a373);"></div>
+        <strong data-i18n="m4t">خامات طبيعية</strong>
+        <span data-i18n="m4">رخام، ألاباستر ونحاس مطفي</span>
+      </div>
+    </section>
+
+    <section id="slider" class="slider-wrap" aria-label="سلايدر المنتجات">
+      <div class="slider-track" id="sliderTrack">
+        <div class="slide">
+          <div class="slide-copy">
+            <span class="eyebrow" data-i18n="s1Tag">إصدار 01 | إضاءة معلقة</span>
+            <h3 data-i18n="s1Title">ثريا Solis الزجاجية المنفوخة</h3>
+            <p data-i18n="s1Text">توزيع ضوئي ناعم بدون وهج مباشر، مثالية لطاولات الطعام والمداخل المرتفعة.</p>
+            <button class="btn-primary add-trigger" data-product="Solis Pendant" data-i18n="addCart">أضف للسلة</button>
+          </div>
+          <div class="slide-art">
+            <svg width="160" height="160" viewBox="0 0 160 160" fill="none">
+              <line x1="80" y1="0" x2="80" y2="50" stroke="var(--text)" stroke-width="3"/>
+              <circle cx="80" cy="86" r="38" fill="#f3e0be" stroke="var(--primary)" stroke-width="3"/>
+              <circle cx="80" cy="86" r="14" fill="#e3a857"/>
+            </svg>
+          </div>
+        </div>
+        <div class="slide">
+          <div class="slide-copy">
+            <span class="eyebrow" data-i18n="s2Tag">إصدار 02 | أباجورات مكتبية</span>
+            <h3 data-i18n="s2Title">أباجورة Dome من النحاس المصقول</h3>
+            <p data-i18n="s2Text">تحكم تدريجي بالسطوع بلمسة واحدة مع قاعدة ثقيلة متزنة.</p>
+            <button class="btn-primary add-trigger" data-product="Dome Brass Lamp" data-i18n="addCart">أضف للسلة</button>
+          </div>
+          <div class="slide-art">
+            <svg width="160" height="160" viewBox="0 0 160 160" fill="none">
+              <ellipse cx="80" cy="128" rx="34" ry="8" fill="var(--text)"/>
+              <rect x="74" y="72" width="12" height="56" fill="var(--primary)"/>
+              <path d="M36 74C36 46 56 32 80 32C104 32 124 46 124 74H36Z" fill="var(--text)"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div class="slider-nav">
+        <button class="dot active" data-slide="0" type="button" aria-label="1"></button>
+        <button class="dot" data-slide="1" type="button" aria-label="2"></button>
+      </div>
+    </section>
+
+    <section id="latest">
+      <div class="section-head">
+        <div>
+          <h2 data-i18n="latestTitle">أحدث القطع</h2>
+          <p data-i18n="latestSub">تشكيلة مختارة من الإضاءة المعمارية وقطع الديكور الهادئ.</p>
+        </div>
+        <div class="toggle-group">
+          <button class="toggle-btn" id="col3Btn" type="button">3 أعمدة</button>
+          <button class="toggle-btn active" id="col4Btn" type="button">4 أعمدة</button>
+        </div>
+      </div>
+      <div class="products-grid" id="latestGrid"></div>
+    </section>
+
+    <section id="drop" class="drop">
+      <div>
+        <span class="eyebrow" style="color:#e3a857;">إسقاط خاص | campaign: warm-season-26</span>
+        <h2 data-i18n="dropTitle">طقم إضاءة غرفة المعيشة الكامل بخصم 20%</h2>
+        <p data-i18n="dropText">يشمل نجفة معلقة وأباجورة طاولة ووحدة إضاءة جدارية بتنسيق ألوان موحد.</p>
+        <div class="cta-row" style="margin-top:16px;">
+          <button class="btn-primary add-trigger" data-product="Warm Living Bundle" style="background:#e3a857; color:#110e0c;" data-i18n="dropCta">اطلب الطقم الآن</button>
+        </div>
+      </div>
+      <div class="countdown">
+        <div class="time-box"><strong id="cdH">11</strong><span data-i18n="hours">ساعة</span></div>
+        <div class="time-box"><strong id="cdM">28</strong><span data-i18n="mins">دقيقة</span></div>
+        <div class="time-box"><strong id="cdS">45</strong><span data-i18n="secs">ثانية</span></div>
+      </div>
+    </section>
+
+    <section id="top-products">
+      <div class="section-head">
+        <div>
+          <h2 data-i18n="topTitle">الأعلى مبيعا</h2>
+          <p data-i18n="topSub">القطع الأكثر حضورا في منازل عملائنا وتصاميم المهندسين.</p>
+        </div>
+      </div>
+      <div class="products-grid cols-3" id="topGrid"></div>
+    </section>
+
+    <section class="banners">
+      <article class="banner">
+        <span class="eyebrow">lg</span>
+        <h3 data-i18n="b1Title">إضاءة جدارية مخفية</h3>
+        <p data-i18n="b1Text">تبرز ملمس الحجر والدهانات المطفيّة بتوزيع جانبي ناعم.</p>
+      </article>
+      <article class="banner">
+        <span class="eyebrow">sm</span>
+        <h3 data-i18n="b2Title">فازات سيراميك غير لامع</h3>
+        <p data-i18n="b2Text">مقاسات متدرجة لتكوين زاوية دافئة على الكونسول.</p>
+      </article>
+      <article class="banner full">
+        <div>
+          <span class="eyebrow">full</span>
+          <h3 data-i18n="b3Title">خدمة توزيع الإضاءة للمشاريع والمهندسين</h3>
+          <p data-i18n="b3Text">شاركنا مخطط مساحتك لنقترح نقاط الإضاءة والدرجات الحرارية الأنسب.</p>
+        </div>
+        <a href="#footer" class="btn-outline" data-i18n="contactUs">تواصل معنا</a>
+      </article>
+    </section>
+  </main>
+
+  <footer id="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div class="brand" style="align-items:flex-start; color:#fff; margin-bottom:10px;">LUMINA</div>
+          <p data-i18n="footAbout">متجر متخصص في الإضاءة المعمارية وديكورات المنزل الهادئ بخامات طبيعية.</p>
+          <div class="socials">
+            <a class="social-link" href="#footer" aria-label="Facebook"><img src="../../public/social/facebook.webp" alt="Facebook" onerror="this.outerHTML='f'" /></a>
+            <a class="social-link" href="#footer" aria-label="Instagram"><img src="../../public/social/insta.webp" alt="Instagram" onerror="this.outerHTML='ig'" /></a>
+            <a class="social-link" href="#footer" aria-label="TikTok"><img src="../../public/social/tiktok.webp" alt="TikTok" onerror="this.outerHTML='tt'" /></a>
+            <a class="social-link" href="#footer" aria-label="YouTube"><img src="../../public/social/youtube.webp" alt="YouTube" onerror="this.outerHTML='yt'" /></a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4 data-i18n="footShop">المجموعات</h4>
+          <a href="#latest" data-i18n="navLatest">الأحدث</a>
+          <a href="#top-products" data-i18n="navTop">الأعلى مبيعا</a>
+          <a href="#drop" data-i18n="navDrop">الإصدار المحدود</a>
+        </div>
+        <div class="footer-col">
+          <h4 data-i18n="footHelp">الخدمة</h4>
+          <a href="#footer" data-i18n="footShip">الشحن الآمن للزجاج</a>
+          <a href="#footer" data-i18n="footWarranty">الضمان والصيانة</a>
+        </div>
+        <div class="footer-col">
+          <h4 data-i18n="footContact">التواصل</h4>
+          <p>studio@lumina-home.test</p>
+          <p>+20 100 000 0000</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 LUMINA.</span>
+        <span>Theme ID: lumina | WCAG Light >= 6.43:1 | Dark >= 9.16:1</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="dock" aria-label="أدوات المعاينة">
+    <strong style="color:var(--primary);">LUMINA</strong>
+    <button class="dock-btn on" data-toggle="price" type="button">السعر</button>
+    <button class="dock-btn on" data-toggle="badge" type="button">الشارة</button>
+    <button class="dock-btn on" data-toggle="cart" type="button">السلة</button>
+    <button class="dock-btn on" data-toggle="desc" type="button">الوصف</button>
+    <button class="dock-btn on" data-toggle="rating" type="button">التقييم</button>
+    <button class="dock-btn" id="tickerBtn" type="button">الشريط: أعلى النافبار</button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const items = [
+      { id: 1, cAr: "معلق", cEn: "Pendant", nAr: "نجفة Aura زجاج أوبال", nEn: "Aura Opal Pendant", dAr: "كرة زجاجية ناعمة بتفصيل نحاسي.", dEn: "Soft opal glass with brass collar.", p: 2450, bAr: "جديد", bEn: "New", r: "4.9" },
+      { id: 2, cAr: "أباجورة", cEn: "Table Lamp", nAr: "أباجورة Travertine Cone", nEn: "Travertine Cone Lamp", dAr: "حجر ترافرتين طبيعي مع مظلة كتان.", dEn: "Natural travertine base and linen shade.", p: 1890, bAr: "الأكثر طلبا", bEn: "Popular", r: "4.8" },
+      { id: 3, cAr: "جداري", cEn: "Wall Sconce", nAr: "أبليك Linear نحاس", nEn: "Linear Brass Sconce", dAr: "إضاءة مزدوجة للأعلى والأسفل.", dEn: "Dual up-and-down warm beam.", p: 1120, bAr: "معماري", bEn: "Arch", r: "4.9" },
+      { id: 4, cAr: "ديكور", cEn: "Decor", nAr: "فازة Terra سيراميك", nEn: "Terra Ceramic Vase", dAr: "ملمس رملي دافئ لزاوية المعيشة.", dEn: "Matte sand texture for living corners.", p: 680, bAr: "يدوي", bEn: "Artisan", r: "4.7" },
+      { id: 5, cAr: "أرضي", cEn: "Floor Lamp", nAr: "لامبادير Arc مطفي", nEn: "Matte Arc Floor Lamp", dAr: "ذراع منحنية فوق الكنبة للقراءة.", dEn: "Graceful curved arm over sofas.", p: 3450, bAr: "الأعلى مبيعا", bEn: "Top", r: "4.9" },
+      { id: 6, cAr: "ديكور", cEn: "Decor", nAr: "مرآة Arch بإطار برونز", nEn: "Bronze Arch Mirror", dAr: "تعكس الضوء وتوسع الإحساس بالمساحة.", dEn: "Reflects light and opens the room.", p: 2150, bAr: "محدود", bEn: "Limited", r: "4.8" },
+      { id: 7, cAr: "شموع", cEn: "Objects", nAr: "مجموعة شمعدان رخام", nEn: "Marble Holder Set", dAr: "ثلاث قطع متدرجة للطاولة الجانبية.", dEn: "Three tiered stone candle holders.", p: 890, bAr: "هدية", bEn: "Gift", r: "4.8" }
+    ];
+    const t = {
+      ar: {
+        navHome: "الرئيسية", navLatest: "الأحدث", navTop: "الأعلى مبيعا", navDrop: "الإصدار المحدود", cart: "السلة",
+        heroTag: "مجموعة الإضاءة المعمارية 2026", heroTitle: "إضاءة هادئة تعيد رسم ملامح مساحتك.",
+        heroText: "نجف معلّق، أباجورات من الرخام والنحاس المصقول، وقطع ديكور صُممت لتمنح كل غرفة دفئا واتزانا بصريا يدوم.",
+        heroCta: "استكشف المجموعة", heroSec: "عرض القطع المختارة", meta1: "إضاءة دافئة طبيعية", meta2: "دقة ألوان عالية", meta3: "ضمان المحول والهيكل",
+        m1: "لغرف النوم والمعيشة الهادئة", m2: "للمطابخ وصالات الطعام", m3: "للمكاتب وزوايا القراءة", m4t: "خامات طبيعية", m4: "رخام، ألاباستر ونحاس مطفي",
+        s1Tag: "إصدار 01 | إضاءة معلقة", s1Title: "ثريا Solis الزجاجية المنفوخة", s1Text: "توزيع ضوئي ناعم بدون وهج مباشر، مثالية لطاولات الطعام والمداخل المرتفعة.",
+        s2Tag: "إصدار 02 | أباجورات مكتبية", s2Title: "أباجورة Dome من النحاس المصقول", s2Text: "تحكم تدريجي بالسطوع بلمسة واحدة مع قاعدة ثقيلة متزنة.",
+        latestTitle: "أحدث القطع", latestSub: "تشكيلة مختارة من الإضاءة المعمارية وقطع الديكور الهادئ.",
+        topTitle: "الأعلى مبيعا", topSub: "القطع الأكثر حضورا في منازل عملائنا وتصاميم المهندسين.",
+        dropTitle: "طقم إضاءة غرفة المعيشة الكامل بخصم 20%", dropText: "يشمل نجفة معلقة وأباجورة طاولة ووحدة إضاءة جدارية بتنسيق ألوان موحد.",
+        dropCta: "اطلب الطقم الآن", hours: "ساعة", mins: "دقيقة", secs: "ثانية",
+        b1Title: "إضاءة جدارية مخفية", b1Text: "تبرز ملمس الحجر والدهانات المطفيّة بتوزيع جانبي ناعم.",
+        b2Title: "فازات سيراميك غير لامع", b2Text: "مقاسات متدرجة لتكوين زاوية دافئة على الكونسول.",
+        b3Title: "خدمة توزيع الإضاءة للمشاريع والمهندسين", b3Text: "شاركنا مخطط مساحتك لنقترح نقاط الإضاءة والدرجات الحرارية الأنسب.",
+        contactUs: "تواصل معنا", footAbout: "متجر متخصص في الإضاءة المعمارية وديكورات المنزل الهادئ بخامات طبيعية.",
+        footShop: "المجموعات", footHelp: "الخدمة", footShip: "الشحن الآمن للزجاج", footWarranty: "الضمان والصيانة", footContact: "التواصل",
+        addCart: "أضف للسلة", cur: "ج.م", added: "تمت الإضافة:"
+      },
+      en: {
+        navHome: "Home", navLatest: "Latest", navTop: "Best Sellers", navDrop: "Drop", cart: "Cart",
+        heroTag: "Architectural Lighting 2026", heroTitle: "Quiet light that reshapes your space.",
+        heroText: "Sculptural pendants, travertine lamps, and matte brass objects crafted to bring lasting warmth to every room.",
+        heroCta: "Explore Collection", heroSec: "Featured Pieces", meta1: "Natural warm glow", meta2: "High color accuracy", meta3: "Driver & body warranty",
+        m1: "For restful bedrooms & lounges", m2: "For dining & kitchen islands", m3: "For studios & reading nooks", m4t: "Natural Materials", m4: "Travertine, alabaster & brass",
+        s1Tag: "Edition 01 | Pendants", s1Title: "Solis Blown Glass Chandelier", s1Text: "Glare-free diffused glow designed for dining tables and tall entryways.",
+        s2Tag: "Edition 02 | Table Lamps", s2Title: "Dome Brushed Brass Lamp", s2Text: "Smooth touch dimming paired with a weighted solid base.",
+        latestTitle: "Latest Pieces", latestSub: "Curated architectural lighting and serene home objects.",
+        topTitle: "Best Sellers", topSub: "Most chosen pieces across homes and interior studios.",
+        dropTitle: "Complete Living Room Lighting Set, 20% Off", dropText: "Includes pendant, table lamp, and matching wall sconce in one warm palette.",
+        dropCta: "Order Set Now", hours: "Hours", mins: "Mins", secs: "Secs",
+        b1Title: "Architectural Wall Washers", b1Text: "Accentuate stone and plaster textures with soft indirect beams.",
+        b2Title: "Matte Ceramic Vessels", b2Text: "Graduated silhouettes for balanced console styling.",
+        b3Title: "Lighting Layout Support for Architects", b3Text: "Share your floor plan for tailored fixture and color temperature advice.",
+        contactUs: "Contact Us", footAbout: "Specialized in architectural lighting and calm home decor crafted from natural materials.",
+        footShop: "Collections", footHelp: "Service", footShip: "Insured glass shipping", footWarranty: "Warranty & care", footContact: "Contact",
+        addCart: "Add to cart", cur: "EGP", added: "Added:"
+      }
+    };
+
+    let lang = "ar", cart = 0, slide = 0, tickerPos = 0;
+
+    function art(id) {
+      const svgs = [
+        `<line x1="60" y1="0" x2="60" y2="38" stroke="var(--text)" stroke-width="2.5"/><circle cx="60" cy="64" r="26" fill="#f3e0be" stroke="var(--primary)" stroke-width="2.5"/>`,
+        `<path d="M44 106H76L70 70H50L44 106Z" fill="#c9bfb2" stroke="var(--text)" stroke-width="2"/><path d="M30 70L44 38H76L90 70H30Z" fill="#f3eee6" stroke="var(--primary)" stroke-width="2"/>`,
+        `<rect x="48" y="28" width="24" height="64" rx="12" fill="var(--primary)"/><ellipse cx="60" cy="24" rx="18" ry="8" fill="#e3a857" opacity="0.35"/><ellipse cx="60" cy="96" rx="18" ry="8" fill="#e3a857" opacity="0.35"/>`,
+        `<path d="M42 104C36 82 38 62 50 48V34H70V48C82 62 84 82 78 104H42Z" fill="#d8c8b6" stroke="var(--text)" stroke-width="2"/>`,
+        `<ellipse cx="60" cy="108" rx="26" ry="7" fill="var(--text)"/><path d="M42 106V42C42 26 78 26 78 44" fill="none" stroke="var(--text)" stroke-width="3"/><circle cx="78" cy="52" r="10" fill="#e3a857"/>`,
+        `<path d="M34 104V52C34 34 86 34 86 52V104H34Z" fill="#e6dfd5" stroke="var(--primary)" stroke-width="4"/>`,
+        `<rect x="34" y="68" width="14" height="36" rx="4" fill="#d8c8b6"/><rect x="53" y="48" width="14" height="56" rx="4" fill="var(--primary)"/><rect x="72" y="78" width="14" height="26" rx="4" fill="var(--text)"/>`
+      ];
+      return `<svg width="120" height="120" viewBox="0 0 120 120" fill="none">${svgs[(id - 1) % svgs.length]}</svg>`;
+    }
+
+    function renderTicker() {
+      const msgs = lang === "ar"
+        ? ["تغليف آمن ومضمون لجميع قطع الزجاج والإضاءة", "شحن مجاني للطلبات فوق 2,500 ج.م", "إسقاط warm-season-26 متاح الآن بخصم 20%"]
+        : ["Insured protective packaging for glass fixtures", "Free shipping on orders above 2,500 EGP", "warm-season-26 lighting set is live at 20% off"];
+      const html = `<div class="ticker"><div class="ticker-track">${[...msgs, ...msgs].map(m => `<span class="ticker-item"><span class="ticker-dot"></span>${m}</span>`).join("")}</div></div>`;
+      document.getElementById("ticker-above").innerHTML = tickerPos === 0 ? html : "";
+      document.getElementById("ticker-below").innerHTML = tickerPos === 1 ? html : "";
+    }
+
+    function renderProducts() {
+      const d = t[lang];
+      const card = p => `
+        <article class="card">
+          <div class="card-media"><span class="badge">${lang === "ar" ? p.bAr : p.bEn}</span>${art(p.id)}</div>
+          <span class="card-cat">${lang === "ar" ? p.cAr : p.cEn}</span>
+          <h3 class="card-title">${lang === "ar" ? p.nAr : p.nEn}</h3>
+          <p class="card-desc">${lang === "ar" ? p.dAr : p.dEn}</p>
+          <div class="card-rating"><span class="stars">★★★★★</span> ${p.r}</div>
+          <div class="card-foot">
+            <span class="price">${p.p.toLocaleString()} ${d.cur}</span>
+            <button class="add-btn add-trigger" data-product="${lang === "ar" ? p.nAr : p.nEn}" type="button">${d.addCart}</button>
+          </div>
+        </article>`;
+      document.getElementById("latestGrid").innerHTML = items.slice(0, 4).map(card).join("");
+      document.getElementById("topGrid").innerHTML = items.slice(4, 7).map(card).join("");
+    }
+
+    function applyLang() {
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      document.getElementById("langBtn").textContent = lang === "ar" ? "EN" : "AR";
+      document.querySelectorAll("[data-i18n]").forEach(el => { if (t[lang][el.dataset.i18n]) el.textContent = t[lang][el.dataset.i18n]; });
+      renderTicker();
+      renderProducts();
+      updateSlide();
+    }
+
+    function updateSlide() {
+      const sign = lang === "ar" ? 1 : -1;
+      document.getElementById("sliderTrack").style.transform = `translateX(${sign * slide * 100}%)`;
+      document.querySelectorAll(".dot").forEach((d, i) => d.classList.toggle("active", i === slide));
+    }
+
+    document.addEventListener("click", e => {
+      const btn = e.target.closest(".add-trigger");
+      if (btn) {
+        cart += 1;
+        document.getElementById("cartCount").textContent = cart;
+        const toast = document.getElementById("toast");
+        toast.textContent = `${t[lang].added} ${btn.dataset.product}`;
+        toast.classList.add("show");
+        clearTimeout(window.luminaToast);
+        window.luminaToast = setTimeout(() => toast.classList.remove("show"), 2000);
+      }
+    });
+
+    document.getElementById("modeBtn").addEventListener("click", () => {
+      const next = document.documentElement.dataset.mode === "light" ? "dark" : "light";
+      document.documentElement.dataset.mode = next;
+      document.getElementById("modeBtn").textContent = next === "dark" ? (lang === "ar" ? "فاتح" : "Light") : (lang === "ar" ? "داكن" : "Dark");
+    });
+    document.getElementById("langBtn").addEventListener("click", () => { lang = lang === "ar" ? "en" : "ar"; applyLang(); });
+    document.getElementById("col3Btn").addEventListener("click", () => {
+      document.getElementById("latestGrid").classList.add("cols-3");
+      document.getElementById("col3Btn").classList.add("active");
+      document.getElementById("col4Btn").classList.remove("active");
+    });
+    document.getElementById("col4Btn").addEventListener("click", () => {
+      document.getElementById("latestGrid").classList.remove("cols-3");
+      document.getElementById("col4Btn").classList.add("active");
+      document.getElementById("col3Btn").classList.remove("active");
+    });
+    document.querySelectorAll(".dock-btn[data-toggle]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        btn.classList.toggle("on");
+        document.body.classList.toggle(`hide-${btn.dataset.toggle}`, !btn.classList.contains("on"));
+      });
+    });
+    document.getElementById("tickerBtn").addEventListener("click", () => {
+      tickerPos = (tickerPos + 1) % 3;
+      document.getElementById("tickerBtn").textContent = ["الشريط: أعلى النافبار", "الشريط: أسفل النافبار", "الشريط: مخفي"][tickerPos];
+      renderTicker();
+    });
+    document.querySelectorAll(".dot").forEach(d => d.addEventListener("click", () => { slide = Number(d.dataset.slide); updateSlide(); }));
+    setInterval(() => { if (window.innerWidth > 640) { slide = (slide + 1) % 2; updateSlide(); } }, 6000);
+
+    let remain = 11 * 3600 + 28 * 60 + 45;
+    setInterval(() => {
+      remain = Math.max(0, remain - 1);
+      document.getElementById("cdH").textContent = String(Math.floor(remain / 3600)).padStart(2, "0");
+      document.getElementById("cdM").textContent = String(Math.floor((remain % 3600) / 60)).padStart(2, "0");
+      document.getElementById("cdS").textContent = String(remain % 60).padStart(2, "0");
+    }, 1000);
+
+    applyLang();
+  </script>
+</body>
+</html>

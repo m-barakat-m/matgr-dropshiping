@@ -35,6 +35,9 @@ const known = [
   "IMAGE_LIMIT",
   "STORAGE_ERROR",
   "UPLOADS_UNAVAILABLE",
+  "TOPUP_ALREADY_REVIEWED",
+  "THEME_NOT_FOR_SALE",
+  "THEME_ALREADY_OWNED",
 ];
 
 /** مفتاح الترجمة لكود الخطأ القادم من الخادم */
