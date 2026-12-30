@@ -85,7 +85,7 @@ export function Overview() {
               value={formatCount(data.activeSubscriptionsCount, i18n.language)}
             />
           </section>
-          <section className="grid gap-4 lg:grid-cols-2">
+          <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <div className="rounded-lg border border-line p-4">
               <AxisChart
                 title={t("admin.analytics.sales")}

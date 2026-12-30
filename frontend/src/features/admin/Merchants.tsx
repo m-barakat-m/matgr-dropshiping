@@ -211,7 +211,7 @@ export function Merchants() {
         columns={[
           { key: "name", header: t("admin.merchant"), render: (row) => <span className="font-bold">{row.name}</span> },
           { key: "email", header: t("admin.email"), hideOnMobile: true, render: (row) => <span dir="ltr">{row.email}</span> },
-          { key: "stores", header: t("admin.stores"), render: (row) => row.stores },
+          { key: "stores", header: t("admin.nav.stores"), render: (row) => row.stores },
           { key: "balance", header: t("admin.merchants.balance"), hideOnMobile: true, render: (row) => formatMoney(row.balance, i18n.language) },
           {
             key: "creditLimit",

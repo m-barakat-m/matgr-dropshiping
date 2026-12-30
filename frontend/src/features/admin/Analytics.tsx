@@ -65,7 +65,7 @@ export function Analytics() {
             <StatCard label={t("admin.analytics.returned")} value={formatCount(current.returned, i18n.language)}
               change={changeOf(growth(current.returned, previous.returned))} comparedTo={t("admin.overview.compared")} />
           </section>
-          <section className="grid gap-4 lg:grid-cols-2">
+          <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <div className="rounded-lg border border-line p-4">
               <AxisChart title={t("admin.analytics.sales")} kind="bar"
                 points={data.current.map((bucket) => ({ label: bucketLabel(bucket.start, period), value: bucket.sales }))}
