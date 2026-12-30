@@ -41,7 +41,8 @@
     "results_two": "نتيجتان",
     "results_few": "{{count}} نتائج",
     "results_many": "{{count}} نتيجة",
-    "results_other": "{{count}} نتيجة"
+    "results_other": "{{count}} نتيجة",
+    "pagination": "ترقيم الصفحات"
   },
   "showcase": {
     "title": "معرض المكونات",
@@ -125,6 +126,7 @@
     "overview": "نظرة عامة",
     "products": "المنتجات",
     "orders": "الطلبات",
+    "customers": "العملاء",
     "team": "فريق العمل",
     "themes": "القوالب",
     "wallet": "المحفظة",
@@ -326,7 +328,10 @@
     "SLUG_TAKEN": "الرابط مستخدم لعنصر آخر",
     "IMAGE_LIMIT": "وصلت للحد الأقصى من الصور",
     "STORAGE_ERROR": "تعذر الوصول إلى تخزين الصور",
-    "UPLOADS_UNAVAILABLE": "رفع الصور غير متاح حالياً"
+    "UPLOADS_UNAVAILABLE": "رفع الصور غير متاح حالياً",
+    "TOPUP_ALREADY_REVIEWED": "تمت مراجعة الطلب من قبل",
+    "THEME_NOT_FOR_SALE": "القالب غير متاح للشراء",
+    "THEME_ALREADY_OWNED": "تمتلك هذا القالب بالفعل"
   },
   "stores": {
     "create": "إنشاء متجر",
@@ -752,6 +757,11 @@
     "verified": "تم التحقق من المفاتيح",
     "notVerified": "تحقق من المفاتيح قبل التفعيل",
     "verifyUnavailable": "التحقق من المزود غير متاح على الخادم بعد. المفاتيح محفوظة",
+    "webhook": "رابط Webhook",
+    "copyWebhook": "نسخ الرابط",
+    "copyWebhookItem": "نسخ رابط Webhook الخاص بـ {{name}}",
+    "webhookCopied": "نُسخ رابط Webhook",
+    "webhookCopyFailed": "تعذر النسخ. انسخ الرابط يدويا",
     "fields": {
       "secretKey": "المفتاح السري",
       "publicKey": "المفتاح العام",
@@ -778,10 +788,39 @@
     "empty": "لا توجد طلبات في هذه الفترة",
     "unavailable": "الإحصائيات غير متاحة على الخادم بعد."
   },
+  "customers": {
+    "help": "العملاء مجمعون من طلبات هذا المتجر فقط. الإنفاق يستثني الملغي والمرتجع والمسترد.",
+    "ordersCount": "عدد الطلبات",
+    "totalSpent": "إجمالي الإنفاق",
+    "lastOrder": "آخر طلب",
+    "truncated": "يظهر أول {{count}} عميل فقط. استخدم البحث لتضييق النتائج.",
+    "unavailable": "قائمة العملاء غير متاحة على الخادم بعد."
+  },
   "admin": {
     "title": "لوحة الإدارة",
-    "merchants": "التجار",
-    "stores": "المتاجر",
+    "merchants": {
+      "description": "إدارة التجار وحدود الائتمان وحالة الحساب.",
+      "businessName": "اسم النشاط التجاري",
+      "editMerchant": "تعديل التاجر: {{name}}",
+      "currentBalance": "الرصيد الحالي",
+      "resetLimit": "إعادة الحد إلى فئة الرصيد",
+      "balance": "الرصيد",
+      "override": "حد يدوي",
+      "availableCredit": "المتاح",
+      "plan": "الباقة"
+    },
+    "stores": {
+      "description": "متابعة المتاجر وإيقاف أو تفعيل أي متجر.",
+      "currency": "العملة",
+      "locale": "اللغة الافتراضية",
+      "suspend": "إيقاف",
+      "activate": "تفعيل",
+      "suspendHint": "سيمنع إيقاف المتجر من الوصول إليه حتى يُفعل مجدداً.",
+      "activateHint": "سيعود المتجر إلى العمل بعد التفعيل.",
+      "toggleItem": "إيقاف أو تفعيل {{name}}",
+      "suspendTitle": "إيقاف المتجر: {{name}}",
+      "activateTitle": "تفعيل المتجر: {{name}}"
+    },
     "merchant": "التاجر",
     "store": "المتجر",
     "email": "البريد",
@@ -791,13 +830,18 @@
     "suspended": "موقوف",
     "creditLimit": "حد الائتمان",
     "actions": "إجراءات",
-    "edit": "تعديل الحد",
+    "edit": "تعديل",
     "editLimit": "تعديل الحد: {{name}}",
     "reason": "سبب التعديل",
     "invalidLimit": "أدخل رقماً غير سالب بمنزلتين عشريتين على الأكثر",
     "notSaved": "لم يُحفظ التعديل: الحفظ غير متاح بعد",
-    "pricing": "الأسعار",
-    "topups": "طلبات الشحن",
+    "pricing": {
+      "description": "قواعد التسعير والحد المجاني للطلبات وسعر الباقة وسعر الصرف.",
+      "updatedAt": "آخر تحديث"
+    },
+    "topups": {
+      "description": "مراجعة طلبات شحن المحفظة: القبول يضيف المبلغ إلى رصيد التاجر."
+    },
     "invalidValue": "أدخل رقماً صحيحاً ضمن الحدود",
     "planInEgp": "سعر الباقة غير المحدودة: {{price}} شهرياً",
     "amount": "المبلغ",
@@ -823,9 +867,215 @@
       "defaultCreditLimit": "حد الائتمان الابتدائي بالجنيه",
       "unlimitedPriceUsd": "سعر الباقة غير المحدودة بالدولار",
       "usdEgpRate": "سعر صرف الدولار بالجنيه",
-      "referralPercent": "عمولة الإحالة (%)"
+      "referralPercent": "عمولة الإحالة (%)",
+      "themeAuthorPercent": "نسبة مؤلف القالب (%)"
     },
-    "audit": "سجل التدقيق"
+    "audit": {
+      "action": "العملية",
+      "actorType": "نوع المنفذ",
+      "from": "من تاريخ",
+      "to": "إلى تاريخ",
+      "details": "التفاصيل",
+      "showDetails": "عرض"
+    },
+    "apiMissing": "واجهة الخادم غير مضبوطة: عيّن NEXT_PUBLIC_API_URL لتشغيل لوحة الإدارة.",
+    "loginHint": "إن كنت تاجراً فادخل من صفحة دخول المتاجر.",
+    "all": "الكل",
+    "reset": "إعادة ضبط",
+    "inactive": "غير نشط",
+    "reasonInvalid": "السبب مطلوب من حرفين إلى 500 حرف",
+    "roles": {
+      "super_admin": "مدير عام المنصة",
+      "admin": "مدير المنصة",
+      "support": "دعم فني",
+      "billing_admin": "مسؤول مالي",
+      "board": "مجلس الإدارة"
+    },
+    "groups": {
+      "main": "نظرة عامة",
+      "network": "الشبكة",
+      "finance": "المالية",
+      "content": "المحتوى",
+      "operations": "العمليات",
+      "system": "النظام"
+    },
+    "nav": {
+      "overview": "النظرة العامة",
+      "merchants": "التجار",
+      "stores": "المتاجر",
+      "topups": "المحافظ وطلبات الشحن",
+      "pricing": "التسعير",
+      "creditTiers": "فئات حد الدين",
+      "plans": "الباقات",
+      "subscriptions": "الاشتراكات",
+      "themes": "القوالب",
+      "notifications": "الإشعارات",
+      "orders": "المبيعات",
+      "analytics": "التحليلات",
+      "audit": "سجل التدقيق",
+      "integrations": "التكاملات",
+      "staff": "الموظفين"
+    },
+    "login": {
+      "title": "دخول لوحة الإدارة",
+      "subtitle": "هذه اللوحة لموظفي المنصة فقط. استخدم بريدك الإداري.",
+      "submit": "دخول"
+    },
+    "overview": {
+      "description": "ملخص أداء المنصة: التجار والمتاجر والطلبات والمحافظ والاشتراكات.",
+      "metrics": "مؤشرات المنصة",
+      "sales": "المبيعات",
+      "orders": "الطلبات",
+      "compared": "مقارنة بالفترة السابقة المماثلة",
+      "merchants": "التجار",
+      "stores": "المتاجر",
+      "activeStores": "نشط",
+      "suspendedStores": "موقوف",
+      "deliveryRate": "نسبة التسليم",
+      "notAvailable": "غير متاح",
+      "lockedOrders": "طلبات محجوبة",
+      "pendingTopups": "طلبات شحن معلقة",
+      "activeSubscriptions": "اشتراكات نشطة",
+      "topStores": "أعلى المتاجر مبيعاً"
+    },
+    "analytics": {
+      "description": "اتجاهات المبيعات والطلبات خلال الفترة مقارنة بالفترة السابقة.",
+      "bucket": "الفترة",
+      "sales": "المبيعات",
+      "orders": "الطلبات",
+      "delivered": "مستلمة",
+      "returned": "مرتجعة",
+      "previousSales": "مبيعات الفترة السابقة",
+      "previousOrders": "طلبات الفترة السابقة",
+      "statuses": "توزيع حالات الطلبات",
+      "topStores": "أعلى المتاجر مبيعاً",
+      "serviceLevel": "مستوى الخدمة"
+    },
+    "sort": {
+      "label": "الترتيب",
+      "newest": "الأحدث",
+      "oldest": "الأقدم",
+      "nameAsc": "الاسم (أ - ي)",
+      "mostStores": "الأكثر متاجر",
+      "highestLimit": "الأعلى حداً"
+    },
+    "themes": {
+      "description": "مراجعة القوالب المنشورة في سوق القوالب وإدارة أسعارها وتفعيلها.",
+      "slug": "المعرف",
+      "owner": "المالك",
+      "platform": "المنصة",
+      "price": "السعر",
+      "active": "مفعل",
+      "inactive": "معطل",
+      "purchases": "مرات الشراء",
+      "statuses": {
+        "pending": "بانتظار المراجعة",
+        "approved": "معتمد",
+        "rejected": "مرفوض"
+      },
+      "review": "مراجعة",
+      "reviewItem": "مراجعة {{slug}}",
+      "editItem": "تعديل {{slug}}",
+      "reviewTitle": "مراجعة القالب: {{slug}}",
+      "editTitle": "تعديل القالب: {{slug}}",
+      "reviewHint": "القالب {{slug}} من {{owner}}. حدد القرار والسعر.",
+      "decision": "القرار",
+      "note": "ملاحظة",
+      "rejectReason": "سبب الرفض"
+    },
+    "topupStatus": {
+      "pending": "قيد المراجعة",
+      "approved": "مقبول",
+      "rejected": "مرفوض"
+    },
+    "creditTiers": {
+      "description": "فئات حد الدين حسب إجمالي الشحن في الشهر السابق.",
+      "add": "إضافة فئة",
+      "minTopup": "أقل إجمالي شحن",
+      "limit": "حد الدين",
+      "default": "الحد الافتراضي",
+      "emptyLimitHint": "اترك حد الدين فارغاً لتستخدم الفئة الحد الافتراضي.",
+      "updatedAt": "آخر تحديث",
+      "addTitle": "إضافة فئة",
+      "editTitle": "تعديل الفئة: {{amount}}",
+      "editItem": "تعديل فئة {{amount}}"
+    },
+    "plans": {
+      "description": "الباقات المتاحة للتجار وأسعارها وحالة تفعيلها.",
+      "active": "مفعلة",
+      "inactive": "معطلة",
+      "price": "السعر بالدولار والجنيه"
+    },
+    "subscriptions": {
+      "description": "اشتراكات التجار في الباقة غير المحدودة وحالتها.",
+      "plan": "الباقة",
+      "priceUsd": "السعر بالدولار",
+      "amountEgp": "المبلغ بالجنيه",
+      "startsAt": "تاريخ البداية",
+      "endsAt": "تاريخ النهاية",
+      "activeNow": "نشط الآن",
+      "notActive": "غير نشط"
+    },
+    "notifications": {
+      "description": "إشعارات المتاجر الصادرة من المنصة، وإرسال إشعار جديد.",
+      "send": "إرسال إشعار",
+      "type": "النوع",
+      "notificationTitle": "عنوان الإشعار",
+      "message": "نص الإشعار",
+      "content": "المحتوى",
+      "readState": "حالة القراءة",
+      "read": "مقروء",
+      "unread": "غير مقروء",
+      "sendTitle": "إرسال إشعار جديد"
+    },
+    "notificationTypes": {
+      "wallet_credit_limit": "تعديل حد الائتمان",
+      "store_status": "تغير حالة المتجر",
+      "wallet_topup_approved": "قبول شحن المحفظة",
+      "wallet_topup_rejected": "رفض شحن المحفظة",
+      "theme_sold": "بيع قالب",
+      "theme_reviewed": "مراجعة قالب",
+      "admin_message": "رسالة من الإدارة"
+    },
+    "orders": {
+      "description": "كل الطلبات على المنصة مع البحث والفلترة حسب المتجر والحالة.",
+      "locked": "الطلبات المحجوبة",
+      "lockedOnly": "محجوب",
+      "unlockedOnly": "غير محجوب",
+      "number": "رقم الطلب",
+      "customer": "العميل",
+      "hiddenCustomer": "بيانات مخفية",
+      "total": "الإجمالي",
+      "items": "عدد المنتجات"
+    },
+    "integrations": {
+      "description": "شركات الشحن ومنصات الأفلييت والدروب شيبينغ المتاحة للمتاجر.",
+      "carriers": "شركات الشحن",
+      "platforms": "منصات التكامل",
+      "name": "الاسم",
+      "key": "المفتاح",
+      "kind": "النوع",
+      "kinds": {
+        "affiliate": "أفلييت",
+        "dropshipping": "دروب شيبينغ"
+      },
+      "editItem": "تعديل {{name}}",
+      "editTitle": "تعديل: {{name}}"
+    },
+    "staff": {
+      "description": "إدارة موظفي المنصة وأدوارهم.",
+      "pendingTitle": "هذا القسم قيد التجهيز",
+      "pendingBody": "شاشة موظفي المنصة تنتظر واجهات الخادم من فريق الباك اند.",
+      "pendingItem1": "عرض موظفي المنصة وأدوارهم وحالة حساباتهم.",
+      "pendingItem2": "إضافة موظف وتعديل دوره وتعطيل حسابه.",
+      "pendingItem3": "حماية العمليات الحساسة بصلاحية admin:merchants وربطها بسجل التدقيق."
+    },
+    "actorTypes": {
+      "platform_admin": "إدارة المنصة",
+      "user": "تاجر أو عضو متجر",
+      "customer": "عميل",
+      "system": "النظام"
+    }
   },
   "account": {
     "menu": "{{name}} | قائمة الحساب",
@@ -1077,14 +1327,24 @@
       "bloom": {
         "name": "بلوم",
         "description": "ناعم بحواف دائرية للجمال والعناية."
+      },
+      "nexus": {
+        "name": "نيكسس",
+        "description": "تصميم تقني دقيق للإلكترونيات والإكسسوارات الذكية بتخطيط بنتو وألوان تيتانيوم وكوبالت."
+      },
+      "lumina": {
+        "name": "لومينا",
+        "description": "هوية تحريرية دافئة لديكورات المنزل وأنظمة الإضاءة المعمارية بألوان الترافرتين والنحاس المصقول."
       }
     },
     "storeFont": "خط المتجر",
     "sizesTitle": "أحجام النصوص",
     "fontName": "الخط",
+    "fontArabic": "الخط العربي",
+    "fontEnglish": "الخط الإنجليزي",
     "fontBoth": "{{name}} (عربي وإنجليزي)",
     "fontLatin": "{{name}} (إنجليزي)",
-    "fontHint": "خط واحد لكل نصوص المتجر. الخطوط الإنجليزية لا تحوي حروفاً عربية، فتظهر العربية معها بخط Tahoma أو أقرب بديل.",
+    "fontHint": "خطان للمتجر: عربي للمحتوى العربي وإنجليزي للمحتوى الإنجليزي. خط لغة العرض أولا، والآخر احتياطي للحروف التي لا يغطيها.",
     "notSavedDraft": "لم تُحفظ المسودة على الخادم.",
     "invalidField": "الحقل غير مقبول: {{field}}"
   },
@@ -1104,7 +1364,24 @@
       "credit_limit_updated": "تعديل حد الرصيد",
       "gateway_created": "ربط بوابة دفع",
       "gateway_updated": "تعديل بوابة دفع",
-      "gateway_deleted": "حذف بوابة دفع"
+      "gateway_deleted": "حذف بوابة دفع",
+      "merchant_updated": "تعديل تاجر",
+      "wallet_credit_limit": "تعديل حد ائتمان تاجر",
+      "store_status": "تغيير حالة متجر",
+      "topup_approved": "قبول طلب شحن",
+      "topup_rejected": "رفض طلب شحن",
+      "pricing_updated": "تعديل قواعد التسعير",
+      "wallet_credit_tier": "تعديل فئة حد الائتمان",
+      "notification_sent": "إرسال إشعار",
+      "theme_review": "مراجعة قالب",
+      "theme_updated": "تعديل قالب",
+      "plan_updated": "تعديل باقة",
+      "carrier_updated": "تعديل شركة شحن",
+      "platform_updated": "تعديل منصة تكامل",
+      "integration_ad_updated": "تعديل تكامل إعلاني",
+      "integration_ad_deleted": "حذف تكامل إعلاني",
+      "api_key_created": "إنشاء مفتاح API",
+      "api_key_revoked": "إلغاء مفتاح API"
     }
   }
 }

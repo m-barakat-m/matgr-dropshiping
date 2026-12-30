@@ -61,4 +61,4 @@ Monorepo: `backend/` و`frontend/` (Next.js) و`db/` و`scripts/` و`locales/` �
 - Production: platform.com + *.platform.com
 
 ## المكدس التقني
-(يُحدّد بالاتفاق مع الفريق — انظر 16-coding-standards.md)
+(يُحدّد بالاتفاق مع الفريق | انظر 16-coding-standards.md)

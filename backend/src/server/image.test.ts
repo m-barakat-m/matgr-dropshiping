@@ -39,3 +39,22 @@ test('images: unavailable without R2 settings', async () => {
   assert.equal((await call('POST', `${images}/upload-url`, {})).body.error.code, 'UPLOADS_UNAVAILABLE');
   close();
 });
+
+test('images: delete network error returns 502 STORAGE_ERROR', async () => {
+  const { createImageRoutes } = await import('./image-routes.ts');
+  const handler = createImageRoutes(
+    { accountId: 'acc', accessKeyId: 'id', secretAccessKey: 'key', bucket: 'b', publicUrl: 'https://cdn.test' },
+    async () => { throw new TypeError('fetch failed'); },
+  );
+  const product = { id: 'p1', name: { en: 'Shirt' }, images: ['https://cdn.test/demo/shirt-p1/img.png'] };
+  const req = {
+    method: 'DELETE',
+    async *[Symbol.asyncIterator]() { yield Buffer.from(JSON.stringify({ url: product.images[0] })); },
+  } as unknown as import('node:http').IncomingMessage;
+  const res = {} as unknown as import('node:http').ServerResponse;
+  await assert.rejects(
+    () => handler(req, res, 'demo', product, undefined),
+    (error: unknown) => (error as { status?: number; message?: string }).status === 502
+      && (error as { message?: string }).message === 'STORAGE_ERROR',
+  );
+});

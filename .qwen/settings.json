@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dir *)",
+      "Bash(npm run *)",
+      "Bash(npm test)",
+      "Bash(npx *)",
+      "Bash(git diff *)",
+      "mcp__qbc_browser__browser_context",
+      "mcp__qbc_browser__browser_execute",
+      "mcp__qbc_browser__browser_tab_status",
+      "mcp__qbc_browser__browser_snapshot",
+      "mcp__qbc_browser__browser_screenshot",
+      "mcp__qbc_browser__browser_panel",
+      "mcp__qbc_browser__browser_navigate",
+      "mcp__qbc_browser__browser_click",
+      "mcp__qbc_browser__browser_input_text",
+      "mcp__qbc_browser__browser_press_key",
+      "Bash(..\\frontend\\node_modules\\.bin\\tsc.cmd *)"
+    ]
+  },
+  "$version": 4
+}

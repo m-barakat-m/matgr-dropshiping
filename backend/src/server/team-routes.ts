@@ -9,6 +9,9 @@ export interface Account { id: string; name: string; email: string }
 interface Role { id: string; key: string; permissions: readonly Permission[] }
 interface Store {
   id: string; name: string; subdomain: string; defaultLocale: string; currency: string;
+  status: 'active' | 'suspended';
+  ownerUserId: string;
+  createdAt: string;
   /** userId إلى معرفات الأدوار */
   members: Map<string, string[]>;
 }
@@ -17,6 +20,7 @@ interface Invitation { id: string; storeId: string; token: string; email: string
 interface Options {
   webOrigin: string;
   account: (userId: string) => Account | undefined;
+  ensureMerchant?: (userId: string) => { id: string; name: string };
   openStore: (storeId: string, withSamples: boolean) => void;
   rolesOf: (storeId: string) => readonly Role[];
 }
@@ -37,10 +41,22 @@ export function createTeamRoutes(options: Options) {
   const stores = new Map<string, Store>();
   const invitations: Invitation[] = [];
 
-  function add(ownerId: string, data: Omit<Store, 'id' | 'members'>, withSamples = false): Store {
+  function add(
+    ownerId: string,
+    data: Omit<Store, 'id' | 'members' | 'status' | 'ownerUserId' | 'createdAt'>,
+    withSamples = false,
+  ): Store {
     if (!isValidSubdomain(data.subdomain)) throw invalid('subdomain');
     if (bySubdomain(data.subdomain)) throw new HttpError(409, 'SUBDOMAIN_TAKEN');
-    const store = { ...data, id: randomUUID(), members: new Map([[ownerId, ['owner']]]) };
+    options.ensureMerchant?.(ownerId);
+    const store: Store = {
+      ...data,
+      id: randomUUID(),
+      status: 'active',
+      ownerUserId: ownerId,
+      createdAt: new Date().toISOString(),
+      members: new Map([[ownerId, ['owner']]]),
+    };
     stores.set(store.id, store);
     options.openStore(store.id, withSamples);
     return store;
@@ -200,5 +216,35 @@ export function createTeamRoutes(options: Options) {
 
   const defaultLocaleOf = (storeId: string) => stores.get(storeId)!.defaultLocale;
 
-  return { add, defaultLocaleOf, bySubdomain, permissionsOf, storesOf, isRoleInUse, handle };
+  function setStatus(storeId: string, status: 'active' | 'suspended'): boolean {
+    const store = stores.get(storeId);
+    if (!store) return false;
+    store.status = status;
+    return true;
+  }
+
+  function allStores() {
+    return [...stores.values()].map((s) => {
+      const owner = options.account(s.ownerUserId);
+      const merchant = options.ensureMerchant?.(s.ownerUserId);
+      return {
+        id: s.id,
+        name: s.name,
+        subdomain: s.subdomain,
+        merchantId: merchant?.id ?? s.ownerUserId,
+        ownerUserId: s.ownerUserId,
+        merchant: merchant?.name ?? owner?.name ?? s.ownerUserId,
+        status: s.status,
+        currency: s.currency,
+        defaultLocale: s.defaultLocale,
+        createdAt: s.createdAt,
+      };
+    });
+  }
+
+  function storesOfMerchant(merchantId: string) {
+    return allStores().filter((s) => s.merchantId === merchantId);
+  }
+
+  return { add, defaultLocaleOf, bySubdomain, permissionsOf, storesOf, isRoleInUse, setStatus, allStores, storesOfMerchant, handle };
 }

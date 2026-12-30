@@ -56,8 +56,13 @@ function options(value: unknown): Option[] {
   });
 }
 
-function variants(value: unknown, available: readonly Option[]): Product['variants'] {
+function variants(
+  value: unknown,
+  available: readonly Option[],
+  existing: readonly Product['variants'][number][] = [],
+): Product['variants'] {
   const seen = new Set<string>();
+  const existingByKey = new Map(existing.map((item) => [JSON.stringify(item.values), item.id]));
   return list(value, 'variants', 200).map((variant) => {
     if (!isObject(variant)) throw invalid('variants');
     const values = list(variant.values, 'variants', 3).map((v) => word(v, 'variants'));
@@ -67,7 +72,7 @@ function variants(value: unknown, available: readonly Option[]): Product['varian
     if (!available.length || !known || seen.has(key)) throw invalid('variants');
     seen.add(key);
     const price = variant.price === undefined ? {} : { price: money(variant.price, 'variants') };
-    return { id: randomUUID(), values, stock: count(variant.stock, 'variants'), ...price };
+    return { id: existingByKey.get(key) ?? randomUUID(), values, stock: count(variant.stock, 'variants'), ...price };
   });
 }
 
@@ -85,7 +90,7 @@ function build(body: Body, current: Product, defaultLocale: string): Product {
     isActive: pick('isActive', (v) => v === true, current.isActive),
     categoryIds: pick('categoryIds', (v) => list(v, 'categoryIds', 20).map((c) => word(c, 'categoryIds')), current.categoryIds),
     options: nextOptions,
-    variants: pick('variants', (v) => variants(v, nextOptions), current.variants),
+    variants: pick('variants', (v) => variants(v, nextOptions, current.variants), current.variants),
     stock: pick('stock', (v) => count(v, 'stock'), current.stock),
   };
   if (!next.name[defaultLocale]) throw invalid('name');
@@ -168,7 +173,27 @@ export function createProductRoutes(defaultLocaleOf: (storeId: string) => string
     throw new HttpError(404, 'NOT_FOUND');
   }
 
+  function seed(storeId: string, input: { slug: string; name: Localized; description: Localized; basePrice: string; stock: number; images?: string[] }): Product {
+    const products = stores.get(storeId) ?? [];
+    const product: Product = {
+      id: randomUUID(),
+      slug: input.slug,
+      name: input.name,
+      description: input.description,
+      basePrice: input.basePrice,
+      images: input.images ?? [],
+      isActive: true,
+      categoryIds: [],
+      options: [],
+      variants: [],
+      stock: input.stock,
+    };
+    products.push(product);
+    stores.set(storeId, products);
+    return product;
+  }
+
   const productsOf = (storeId: string) => stores.get(storeId) ?? [];
 
-  return { open, handle, productsOf };
+  return { open, handle, productsOf, seed };
 }
